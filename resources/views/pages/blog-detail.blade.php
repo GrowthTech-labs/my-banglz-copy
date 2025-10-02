@@ -18,39 +18,6 @@
             <div class="about-hero-section blog-detail-hearo">
                 <h1>Welcome To Blogs</h1>
             </div>
-
-
-            <!-- <div class="container">
-                <div class="blog-detail-main-wrapper">
-                    <div class="back-button">
-                        <img src="{{asset('assets/images/slide-left.png')}}" alt="missing">
-                        <a href="{{ url('about-us') }}?tab=blogs">Back</a>
-                    </div>
-                    <div class="blog-detal-img">
-                        <img src="{{asset('assets/images/diwali-2020.jpg')}}" alt="missing image">
-                    </div>
-                    <div class="blog-detail-content">
-                        <h1>Diwali: The Festival of Lights</h1>
-                        <p><small>October 12, 2023 | Maria Gomez</small></small></p>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Amet ullam beatae error recusandae, quisquam, perferendis pariatur eum quasi eveniet molestiae quo repudiandae facere? Harum porro commodi et quod dolores enim, consequatur tempore eveniet quam beatae voluptatem earum, iste repellat corporis rem optio sit inventore ipsum doloremque pariatur quibusdam iure debitis!</p>
-                    </div>
-                </div>
-
-                <div class="blog-detail-main-wrapper">
-                    <div class="blog-detal-img">
-                        <img src="{{asset('assets/images/diwali-2020.jpg')}}" alt="missing image">
-                    </div>
-                    <div class="blog-detail-content">
-                        <h1>Diwali: The Festival of Lights</h1>
-                        <p><small>October 12, 2023 | Maria Gomez</small></small></p>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Amet ullam beatae error recusandae, quisquam, perferendis pariatur eum quasi eveniet molestiae quo repudiandae facere? Harum porro commodi et quod dolores enim, consequatur tempore eveniet quam beatae voluptatem earum, iste repellat corporis rem optio sit inventore ipsum doloremque pariatur quibusdam iure debitis!</p>
-                    </div>
-                </div>
-                <div class="back-button">
-                        <a href="{{ url('about-us') }}?tab=blogs">Next</a>
-                        <img src="{{asset('assets/images/slide-right.png')}}" alt="missing">
-                    </div>
-            </div> -->
 <div class="container">
     <div class="blog-detal-main-wrapper">
         <div class="back-button">

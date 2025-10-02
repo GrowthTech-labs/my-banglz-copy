@@ -37,4 +37,11 @@ return [
  'google' => [
         'maps_api_key' => env('GOOGLE_MAPS_API_KEY'),
     ],
+
+      'gift_cards' => collect(explode(',', env('GIFT_CARD_PRICES', '1:10,2:20,3:25,4:50,5:75,6:100,7:150,8:250,9:500')))
+        ->mapWithKeys(function ($item) {
+            [$id, $price] = explode(':', $item);
+            return [(int) $id => (int) $price];
+        })
+        ->toArray(),
 ];

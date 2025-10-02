@@ -133,7 +133,7 @@ class BundleController extends Controller
     public function addToCart(Request $request)
     {
         $request->validate([
-            'type'         => 'required_without:id|in:product,bundle',
+            'type'         => 'required_without:id|in:product,bundle,gift-card',
             'type_id'      => 'required_without:id|integer',
             'id'           => 'required_without:type|integer|exists:carts,id',
             'qty'          => 'nullable|integer|min:1',
@@ -172,25 +172,25 @@ class BundleController extends Controller
         // 🔹 Case 2: Add new item
         $userId    = Auth::check() ? Auth::id() : null;
         $sessionId = session()->get('cart_session_id');
-   if($userId){
-    $rewardType = $request->input('reward_type');   
-$rewardValue = $request->input('reward_value');
-    if ($request->type === 'bundle' && $rewardType) {
-    UserReward::create([
-        'user_id'   => auth()->id(),
-        'bundle_id' => $request->type_id,
-        'type'      => $rewardType,
-        'type_value'=>$rewardValue ,
-        'status'    => 'pending',
-    ]);
-        $user = auth()->user();
-      if ($rewardType == 'points') {
-        $user->increment('total_points', $rewardValue);
-    } elseif ($rewardType == 'shipping') {
-        $user->increment('total_shippings');
-    }
-}
-   }
+        if ($userId) {
+            $rewardType = $request->input('reward_type');
+            $rewardValue = $request->input('reward_value');
+            if ($request->type === 'bundle' && $rewardType) {
+                UserReward::create([
+                    'user_id'   => auth()->id(),
+                    'bundle_id' => $request->type_id,
+                    'type'      => $rewardType,
+                    'type_value' => $rewardValue,
+                    'status'    => 'pending',
+                ]);
+                $user = auth()->user();
+                if ($rewardType == 'points') {
+                    $user->increment('total_points', $rewardValue);
+                } elseif ($rewardType == 'shipping') {
+                    $user->increment('total_shippings');
+                }
+            }
+        }
         if (!$sessionId) {
             $sessionId = Str::uuid()->toString();
             session()->put('cart_session_id', $sessionId);
@@ -230,6 +230,55 @@ $rewardValue = $request->input('reward_value');
             ->first();
 
         $qtyFromRequest = (int) $request->input('qty', 1);
+         if ($request->type === 'gift-card') {
+        $giftCardOptions = config('services.gift_cards'); // comes from services.php
+        $priceId = $request->type_id;
+
+        if (!array_key_exists($priceId, $giftCardOptions)) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Invalid gift card option selected.',
+            ], 422);
+        }
+
+        $qtyFromRequest = (int) $request->input('qty', 1);
+
+        // Check if already exists in cart
+        $existingCart = Cart::where('type', 'gift-card')
+            ->where('type_id', $priceId)
+            ->where(function ($q) use ($userId, $sessionId) {
+                if ($userId) {
+                    $q->where('user_id', $userId);
+                } else {
+                    $q->where('session_id', $sessionId);
+                }
+            })
+            ->first();
+
+        if ($existingCart) {
+            $existingCart->qty += $qtyFromRequest;
+            if ($userId && !$existingCart->user_id) {
+                $existingCart->user_id = $userId; // merge guest → user
+            }
+            $existingCart->save();
+            $cartItem = $existingCart;
+        } else {
+            $cartItem = Cart::create([
+                'type'           => 'gift-card',
+                'type_id'        => $priceId,
+                'user_id'        => $userId,
+                'session_id'     => $sessionId,
+                'qty'            => $qtyFromRequest,
+                'recipient_email'=> $request->input('recipient_email', null),
+            ]);
+        }
+
+        return response()->json([
+            'status'   => 'ok',
+            'message'  => 'Gift Card added to cart',
+            'cartItem' => $cartItem,
+        ]);
+    }
 
         if ($existingCart) {
             $existingCart->qty += $qtyFromRequest;
@@ -270,41 +319,56 @@ $rewardValue = $request->input('reward_value');
 
 
 
-    public function getCart()
-    {
-        $userId    = Auth::check() ? Auth::id() : null;
-        $sessionId = session()->get('cart_session_id');
+ public function getCart()
+{
+    $userId    = Auth::check() ? Auth::id() : null;
+    $sessionId = session()->get('cart_session_id');
 
-        $query = Cart::query();
-        $topListedProducts = Product::where('is_top_listed', true)->get();
+    $query = Cart::query();
+    $topListedProducts = Product::where('is_top_listed', true)->get();
 
-        if ($userId) {
-            $query->where('user_id', $userId);
-        } elseif ($sessionId) {
-            $query->where('session_id', $sessionId);
-        } else {
-            // No user and no session → return empty
-            $products = collect();
-            $bundles  = collect();
-            return view('pages.cart', compact('products', 'bundles', 'topListedProducts'));
-        }
-
-        // Products
-        $products = (clone $query)
-            ->where('type', 'product')
-            ->with(['product', 'variation'])
-            ->get();
-
-        // Bundles
-        $bundles = (clone $query)
-            ->where('type', 'bundle')
-            ->with([
-                'bundle.bundleProducts.product',
-                'bundle.bundleProducts.variation'
-            ])
-            ->get();
-        return view('pages.cart', compact('products', 'bundles','topListedProducts'));
+    if ($userId) {
+        $query->where('user_id', $userId);
+    } elseif ($sessionId) {
+        $query->where('session_id', $sessionId);
+    } else {
+        // No user and no session → return empty
+        $products   = collect();
+        $bundles    = collect();
+        $giftCards  = collect();
+        return view('pages.cart', compact('products', 'bundles', 'giftCards', 'topListedProducts'));
     }
+
+    // Products
+    $products = (clone $query)
+        ->where('type', 'product')
+        ->with(['product', 'variation'])
+        ->get();
+
+    // Bundles
+    $bundles = (clone $query)
+        ->where('type', 'bundle')
+        ->with([
+            'bundle.bundleProducts.product',
+            'bundle.bundleProducts.variation'
+        ])
+        ->get();
+
+    // Gift Cards
+    $giftCardConfig = config('services.gift_cards'); // id => price mapping
+    $giftCards = (clone $query)
+        ->where('type', 'gift-card')
+        ->get()
+        ->map(function ($cartItem) use ($giftCardConfig) {
+            $giftCardId = (int) $cartItem->type_id;
+            $cartItem->gift_card_price = $giftCardConfig[$giftCardId] ?? 0;
+            return $cartItem;
+        });
+
+    return view('pages.cart', compact('products', 'bundles', 'giftCards', 'topListedProducts'));
+}
+
+
 
 
 
@@ -334,18 +398,18 @@ $rewardValue = $request->input('reward_value');
         if ($cartItem->type == 'bundle') {
             $bundle = $cartItem->bundle;
             if ($bundle) {
-                 $userRewards = UserReward::where('bundle_id', $bundle->id)->get();
+                $userRewards = UserReward::where('bundle_id', $bundle->id)->get();
 
-    foreach ($userRewards as $reward) {
-        $user = $reward->user;
-        if ($reward->type == 'points') {
-            $user->decrement('total_points', $reward->type_value);
-        } elseif ($reward->type === 'shipping') {
-            if ($user->total_shippings > 0) {
-                $user->decrement('total_shippings');
-            }
-        }
-    }
+                foreach ($userRewards as $reward) {
+                    $user = $reward->user;
+                    if ($reward->type == 'points') {
+                        $user->decrement('total_points', $reward->type_value);
+                    } elseif ($reward->type === 'shipping') {
+                        if ($user->total_shippings > 0) {
+                            $user->decrement('total_shippings');
+                        }
+                    }
+                }
                 UserReward::where('bundle_id', $bundle->id)->delete();
                 $bundle->bundleProducts()->delete();
                 $bundle->delete();

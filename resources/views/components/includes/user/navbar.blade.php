@@ -26,6 +26,12 @@
 
 
         <div class="nav-icons-section">
+     
+          <div class="nav-icon-div" style="top: 4px !important;">
+ <a href="{{ route('gift-card.show') }}" title="Gift Cards">
+            <i class="fas fa-gift" style="font-size: 20px; color: #333;"></i>
+        </a>
+</div>
             <div class="nav-icons">
                 <div class="nav-icon-div" id="userDropdown">
                     <img src="{{ asset('assets/images/user.png') }}" alt="user icon" width="32">

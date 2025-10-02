@@ -770,6 +770,44 @@
               @endforeach
             </section>
 
+<h3 class="mt-3">Cart Gift Cards</h3>
+<section id="cart">
+  @foreach($giftCards as $giftCard)
+   <article class="product gift-card">
+      <header>
+         <a href="#" class="remove" data-id="{{ $giftCard->id }}">
+            <h3>Remove Gift Card</h3>
+         </a>
+      </header>
+
+      <div class="content">
+         {{-- Instead of image, we only show text --}}
+         <h1>Gift Card</h1>
+         <p>Value: ${{ number_format($giftCard->gift_card_price, 2) }}</p>
+
+         {{-- ✅ Show email if available --}}
+         @if(!empty($giftCard->recipient_email))
+            <p><strong>Recipient:</strong> {{ $giftCard->recipient_email }}</p>
+         @endif
+      </div>
+
+      <footer class="content">
+         <div class="plus-minus-button">
+            <span class="qt-minus" data-type="gift-card" data-id="{{ $giftCard->id }}">-</span>
+            <span class="qt">{{ $giftCard->qty }}</span>
+            <span class="qt-plus" data-type="gift-card" data-id="{{ $giftCard->id }}">+</span>
+         </div>
+
+         <div class="product-price">
+            <h2 class="full-price">$ {{ number_format($giftCard->gift_card_price * $giftCard->qty, 2) }}</h2>
+            <h2 class="price">$ {{ number_format($giftCard->gift_card_price, 2) }}</h2>
+         </div>
+      </footer>
+   </article>
+  @endforeach
+</section>
+
+
 
             <div class="best-seller-product">
               <h1>Top Seller</h1>
@@ -1085,18 +1123,19 @@
             .then(function(res) {
               return res.json().catch(() => ({})).then(function(data) {
                 if (res.ok) {
+                  
                   // animate removal (matches your existing animation)
                   $article.addClass('removed');
                   setTimeout(function() {
                     $article.slideUp('fast', function() {
                       $article.remove();
-
                       // If cart is empty, show fallback text (same as your original logic)
                       if ($(".product").length === 0) {
                         $("#cart").html("<h1>No products!</h1>");
                       }
 
                       // Update totals
+                      
                       if (typeof changeTotal === 'function') changeTotal();
                     });
                   }, 200);

@@ -22,6 +22,7 @@ use App\Http\Controllers\PageSettingController;
 use App\Http\Controllers\AboutUsController;
 use App\Http\Controllers\admin\CustomersController;
 use App\Http\Controllers\ContactUsController;
+use App\Http\Controllers\GiftCardController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\PayPalController;
@@ -278,3 +279,6 @@ Route::get('/test-email', function () {
 
     return 'Test email sent!';
 });
+
+
+Route::get('gift-card',[GiftCardController::class,'showGiftCards'])->name('gift-card.show');

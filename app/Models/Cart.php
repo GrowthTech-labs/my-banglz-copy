@@ -17,7 +17,8 @@ class Cart extends Model
         'user_id',
         'session_id',
         'qty',
-        'variation_id'
+        'variation_id',
+        'recipient_email'
     ];
 
       public function product()
