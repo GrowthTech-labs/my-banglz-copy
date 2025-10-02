@@ -79,7 +79,7 @@ Route::middleware(['auth:web'])->group(function () {
         ->name('profile.update');
 });
 Route::post('logout', [ControllersAuthController::class, 'logout'])->name('user.logout');
-        Route::get('category-details/{id}', [ProductController::class, 'details'])->name('category.show.details');
+Route::get('category-details/{id}', [ProductController::class, 'details'])->name('category.show.details');
 
 
 
@@ -169,23 +169,24 @@ Route::prefix('admin')->group(function () {
         })->name('admin.page-setting');
         Route::get('get-page-setting-list', [PageSettingController::class, 'get_page_list'])->name('admin.get-page-setting-list');
         Route::get('/setting-create', [PageSettingController::class, 'create'])->name('admin.page-settings.create');
-       Route::post('/page-settings/store', [PageSettingController::class, 'store'])->name('admin.page-settings.store');
-       Route::get('/setting-details/{id}', [PageSettingController::class, 'details'])->name('admin.page-settings.details');
-       Route::delete('/setting-delete/{id}', [PageSettingController::class, 'delete'])->name('admin.page-settings.delete');
-       Route::get('/setting-edit/{id}', [PageSettingController::class, 'edit'])->name('admin.page-settings.edit');
-       Route::get('/setting-edit/{id}', [PageSettingController::class, 'createOrEdit'])->name('admin.page-settings.edit');
+        Route::post('/page-settings/store', [PageSettingController::class, 'store'])->name('admin.page-settings.store');
+        Route::get('/setting-details/{id}', [PageSettingController::class, 'details'])->name('admin.page-settings.details');
+        Route::delete('/setting-delete/{id}', [PageSettingController::class, 'delete'])->name('admin.page-settings.delete');
+        Route::get('/setting-edit/{id}', [PageSettingController::class, 'edit'])->name('admin.page-settings.edit');
+        Route::get('/setting-edit/{id}', [PageSettingController::class, 'createOrEdit'])->name('admin.page-settings.edit');
 
-Route::get('customers', function () {
-    return view('admin.customer.customer');
-})->name('admin.customers.list');
-Route::get('get-customers-list', [CustomersController::class, 'get_customers_list'])->name('admin.get-customers-list');
-Route::get('/customer-details/{id}', [CustomersController::class, 'details'])->name('admin.customer.details');  });
-Route::get('customer-orders/{id}', [CustomersController::class, 'customer_orders'])
-    ->name('admin.customer.orders');
-Route::post('/customer/update-points', [CustomersController::class, 'updatePoints'])->name('admin.customer.updatePoints');
+        Route::get('customers', function () {
+            return view('admin.customer.customer');
+        })->name('admin.customers.list');
+        Route::get('get-customers-list', [CustomersController::class, 'get_customers_list'])->name('admin.get-customers-list');
+        Route::get('/customer-details/{id}', [CustomersController::class, 'details'])->name('admin.customer.details');
+    });
+    Route::get('customer-orders/{id}', [CustomersController::class, 'customer_orders'])
+        ->name('admin.customer.orders');
+    Route::post('/customer/update-points', [CustomersController::class, 'updatePoints'])->name('admin.customer.updatePoints');
 
-Route::get('get-customer-orders-list/{id}', [CustomersController::class, 'get_customer_orders_list'])->name('admin.get-customer-orders-list');
- Route::get('orders/{id}', [CustomersController::class, 'show'])->name('admin.orders.show');
+    Route::get('get-customer-orders-list/{id}', [CustomersController::class, 'get_customer_orders_list'])->name('admin.get-customer-orders-list');
+    Route::get('orders/{id}', [CustomersController::class, 'show'])->name('admin.orders.show');
     Route::post('orders/{id}/status', [CustomersController::class, 'updateStatus'])->name('admin.orders.updateStatus');
 });
 
@@ -243,9 +244,9 @@ Route::get('/resource', [ResourceController::class, 'index'])->name('resource');
 Route::get('/contact-us', [ContactUsController::class, 'index'])->name('contact-us');
 Route::get('/user-orders', [OrderController::class, 'userOrders'])->name('user.orders');
 Route::get('/cart/summary', [OrderController::class, 'getCartCount'])->name('cart.count');
-        Route::get('/categories/{id}/boxes', [CategoriesController::class, 'getBoxes'])
+Route::get('/categories/{id}/boxes', [CategoriesController::class, 'getBoxes'])
     ->name('categories.getBoxes');
-        Route::get('/categories/{slug}/boxes/slug', [CategoriesController::class, 'getBoxesbyslug'])
+Route::get('/categories/{slug}/boxes/slug', [CategoriesController::class, 'getBoxesbyslug'])
     ->name('categories.getBoxes.slug');
 Route::post('/product/notify', [ProductsController::class, 'notify'])->name('product.notify');
 
@@ -255,7 +256,7 @@ Route::get('/success', [PayPalController::class, 'success'])->name('payment.succ
 Route::get('/error', [PayPalController::class, 'error'])->name('payment.error');
 
 
- Route::get('/payment-conform', function () {
+Route::get('/payment-conform', function () {
     return view('pages.conformation', [
         'transactionId' => session('transactionId'),
         'date'          => session('date'),

@@ -23,6 +23,10 @@
     <x-includes.user.navbar />
     {{ $content ?? '' }}
     <x-includes.user.footer />
+    
+    <!-- Chatbot Component -->
+    <x-chatbot />
+    
     {{ $insertjavascript ?? '' }}
 </body>
 
