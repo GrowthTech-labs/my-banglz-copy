@@ -3,6 +3,18 @@
         <link rel="stylesheet" href="{{ asset('assets/css/extra.css') }}">
 
         <style>
+            #applied-gift-card-row {
+    margin: 0; /* optional, keep consistent */
+}
+#applied-gift-card-amount {
+    font-weight: bold;
+}
+#remove-gift-card {
+    text-decoration: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+
             .d-none {
                 display: none !important;
             }
@@ -169,39 +181,39 @@
                 <div class="checkout-section-body">
                     <div class="left-checkout-form-wrapper">
                         <form id="checkoutForm" onsubmit="return false;">
-                            <h1>Personal information:</h1>
-                            <div class="name-fields">
-                                <div class="input-field">
-                                    <input type="text" name="name" placeholder="First name" value="{{ $user->name ?? '' }}">
-                                    <span id="error-name" class="field-error text-danger"></span>
-                                </div>
-                                <div class="input-field">
-                                    <input type="text" name="last_name" placeholder="Last name" value="{{ $user->last_name ?? '' }}">
-                                    <span id="error-last_name" class="field-error text-danger"></span>
-                                </div>
-                            </div>
+                           <h1 style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">Personal information:</h1>
+<div class="name-fields" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
+    <div class="input-field">
+        <input type="text" name="name" placeholder="First name" value="{{ $user->name ?? '' }}">
+        <span id="error-name" class="field-error text-danger"></span>
+    </div>
+    <div class="input-field">
+        <input type="text" name="last_name" placeholder="Last name" value="{{ $user->last_name ?? '' }}">
+        <span id="error-last_name" class="field-error text-danger"></span>
+    </div>
+</div>
 
-                            <div class="name-fields">
-                                <div class="input-field">
-                                    <input type="text" name="phone" placeholder="Phone number" value="{{ $user->mobile ?? '' }}">
-                                    <span id="error-phone" class="field-error text-danger"></span>
-                                </div>
-                                <div class="input-field">
-                                    <input type="text" name="user_email" placeholder="Email" value="{{ $user->email ?? '' }}" @if($user) readonly @endif>
-                                    <span id="error-email" class="field-error text-danger"></span>
-                                </div>
-                            </div>
+<div class="name-fields" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
+    <div class="input-field">
+        <input type="text" name="phone" placeholder="Phone number" value="{{ $user->mobile ?? '' }}">
+        <span id="error-phone" class="field-error text-danger"></span>
+    </div>
+    <div class="input-field">
+        <input type="text" name="user_email" placeholder="Email" value="{{ $user->email ?? '' }}" @if($user) readonly @endif>
+        <span id="error-email" class="field-error text-danger"></span>
+    </div>
+</div>
 
-                          <h1>Delivery Details:</h1>
+<h1 style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">Delivery Details:</h1>
 
 <!-- Main Autocomplete Field -->
-<div class="input-field">
+<div class="input-field" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
     <input id="autocomplete" type="text" placeholder="Search your full address">
     <span id="error-autocomplete" class="field-error text-danger"></span>
 </div>
 
 <!-- Other Auto-Filled Fields -->
-<div class="name-fields">
+<div class="name-fields" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
     <div class="input-field">
         <input type="text" id="country" name="country" placeholder="Country / Region" readonly>
         <span id="error-country" class="field-error text-danger"></span>
@@ -212,7 +224,7 @@
     </div>
 </div>
 
-<div class="name-fields">
+<div class="name-fields" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
     <div class="input-field">
         <input type="text" id="state" name="state" placeholder="State / Province" readonly>
         <span id="error-state" class="field-error text-danger"></span>
@@ -223,7 +235,7 @@
     </div>
 </div>
 
-<div class="name-fields">
+<div class="name-fields" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
     <div class="input-field">
         <input type="text" id="street" name="street" placeholder="Street" readonly>
         <span id="error-street" class="field-error text-danger"></span>
@@ -234,6 +246,7 @@
 <input type="hidden" id="latitude" name="latitude">
 <input type="hidden" id="longitude" name="longitude">
 <input type="hidden" id="country_iso" name="country_iso">
+
 
                             <h1>Payment:</h1>
                             <div class="payment-types">
@@ -381,19 +394,41 @@
 
                     <div class="right-cart-items-detail">
                         <h1>Order Summary</h1>
-                        <div class="cart-items-total">
-                            <p>Sub-total <span id="subtotal-amount">${{ number_format($subTotal, 2) }}</span></p>
-                            <p>Tax (5%) <span id="tax-amount">${{ number_format($tax, 2) }}</span></p>
-                            <p>Delivery charges <span id="delivery-amount">${{ number_format($delivery, 2) }}</span></p>
+                       <div class="cart-items-total">
+    <p style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
+        Sub-total <span id="subtotal-amount">${{ number_format($subTotal, 2) }}</span>
+    </p>
+    <p style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
+        Tax (5%) <span id="tax-amount">${{ number_format($tax, 2) }}</span>
+    </p>
+    <p style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
+        Delivery charges <span id="delivery-amount">${{ number_format($delivery, 2) }}</span>
+    </p>
 
-                            {{-- Hidden by default, will be shown when points are applied --}}
-                            <p id="discount-row" class="d-none">
-                                Rewards Discount <span id="discount-amount">-$0.00</span>
-                            </p>
-                            <p id="us-import-duties-row" class="d-none">U.S Import Duties & Fees
-                                <span id="us-import-duties-amount">$0.00</span>
-                            </p>
-                        </div>
+    {{-- Hidden by default, will be shown when points are applied --}}
+    <p id="us-import-duties-row" class="d-none" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
+        U.S Import Duties & Fees
+        <span id="us-import-duties-amount">$0.00</span>
+    </p>
+    <p id="discount-row" class="d-none" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
+        Rewards Discount <span id="discount-amount">-$0.00</span>
+    </p>
+
+    <p style="{{ $type === 'product' ? 'display:none;' : '' }}">
+        Gift Card Total Price<span id="gift-card-amount">${{ number_format($giftCardsTotal, 2) }}</span>
+    </p>
+ <p id="applied-gift-card-row" class="d-none d-flex justify-content-between align-items-center">
+    <span>Applied Gift Card</span>
+    <span>
+        <span id="applied-gift-card-amount">-$0.00</span>
+        <a href="javascript:void(0)" id="remove-gift-card" class="text-danger ms-2">✕</a>
+    </span>
+</p>
+
+
+
+</div>
+
 
                         <!-- Terms and Conditions Checkbox -->
                        <div class="terms-checkbox">
@@ -404,7 +439,13 @@
                         </div>
 
                         <div class="cart-total-payment">
-                            <h1>Total: <span id="grand-total">${{ number_format($total, 2) }}</span></h1>
+                            <h1>Total: 
+    <span id="grand-total">
+        ${{ number_format($total, 2) }}
+    </span>
+</h1>
+
+                            <!-- <h1>Total: <span id="grand-total">${{ number_format($total, 2) }}</span></h1> -->
                             <div class="cart-footer-buttons">
                                 <div class="common-button-light">
                                     <button id="cancelBtn" class="btn cancel-btn">Cancel</button>
@@ -432,6 +473,11 @@
             window.SHIPPING_FEE = parseFloat("{{ $delivery ?? 0 }}") || 0;
             window.BASE_SHIPPING_FEE = parseFloat("{{ $delivery ?? 0 }}") || 0;
             window.CURRENCY = 'usd';
+            window.GIFT_CARDS_TOTAL = {{ $giftCardsTotal ?? 0 }};
+            window.TYPE = '{{ $type ?? '' }}';
+            window. appliedGiftCardAmount = 0;
+            window. appliedGiftCardMax = 0; // server gift card total for this code
+            
         </script>
 
         <!-- Stripe -->
@@ -477,7 +523,7 @@
 
                 // Product metadata from server (keep structure provided by controller)
                 const PRODUCTS_META = @json($product_meta_data);
-
+                const GIFT_CARD_META = @json($gift_card_mata_data);
                 // server-side totals
                 const TAX = parseFloat("{{ $tax ?? 0 }}") || 0;
                 const CURRENCY = 'usd';
@@ -727,6 +773,9 @@
                     if (selectedSavedCardId) {
                         $.post("{{ route('checkout.createPaymentIntent') }}", {
                             amount: FINAL_TOTAL,
+                            giftCardsTotal:window.GIFT_CARDS_TOTAL || 0,
+                            appliedGiftCardAmount: window.appliedGiftCardAmount || 0,
+                           type: window.TYPE || "",
                             us_import_duties: US_DUTIES,
                             rewards_discount: $('#discount-amount').text().replace('$', '').replace('-', '').replace(',', '') || 0,
                             subtotal: $('#subtotal-amount').text().replace('$', '').replace(',', '') || 0,
@@ -736,6 +785,7 @@
                                 Products: [],
                                 Bundle: []
                             }),
+                            gift_card_meta_data: JSON.stringify(GIFT_CARD_META || []),
                             users_meta_data: JSON.stringify(formDataParts.users_meta_data),
                             delivery_meta_data: JSON.stringify(formDataParts.delivery_meta_data),
                             tax: TAX,
@@ -818,11 +868,16 @@
 
                         $.post("{{ route('checkout.createPaymentIntent') }}", {
                             amount: FINAL_TOTAL,
+                            giftCardsTotal:window.GIFT_CARDS_TOTAL || 0,
+                           type: window.TYPE || "",
+                            appliedGiftCardAmount: window.appliedGiftCardAmount || 0,
+
                             us_import_duties: US_DUTIES,
                             rewards_discount: $('#discount-amount').text().replace('$', '').replace('-', '').replace(',', '') || 0,
                             subtotal: $('#subtotal-amount').text().replace('$', '').replace(',', '') || 0,
                             currency: currency,
                             save_card: saveCard,
+                            gift_card_meta_data: JSON.stringify(GIFT_CARD_META || []),
                             payment_method_id: result.paymentMethod.id,
                             products_meta_data: JSON.stringify(PRODUCTS_META || {
                                 Products: [],
@@ -979,59 +1034,154 @@
             let DELIVERY_FOR_CHECKOUT = BASE_SHIPPING_FEE;
             let usedPoints=0;
 
-            function updateTotals(userPoints = 0, userShippings = 0) {
-                const subtotal = window.AMOUNT;
-                const tax = window.TAX;
-                const delivery = appliedShipping ? 0 : BASE_SHIPPING_FEE;
+            // function updateTotals(userPoints = 0, userShippings = 0) {
+            //     const subtotal = window.AMOUNT;
+            //     const tax = window.TAX;
+            //     const delivery = appliedShipping ? 0 : BASE_SHIPPING_FEE;
+            //     const giftCardsTotal = window.GIFT_CARDS_TOTAL || 0;
+            //     // pre-discount total (what we must cover)
+            //     const preDiscountTotal = subtotal + tax + delivery+US_DUTIES;
 
-                // pre-discount total (what we must cover)
-                const preDiscountTotal = subtotal + tax + delivery+US_DUTIES;
+            //     // how much $ can be provided by user's points
+            //     const maxDiscountFromPoints = userPoints / 100; // convert points -> dollars
 
-                // how much $ can be provided by user's points
-                const maxDiscountFromPoints = userPoints / 100; // convert points -> dollars
+            //     // discount actually applied from points:
+            //     // - cannot exceed what user chose (appliedPointsDollar)
+            //     // - cannot exceed invoice preDiscountTotal
+            //     // - cannot exceed points-available (maxDiscountFromPoints)
+            //     const discountFromPoints = Math.min(appliedPointsDollar, preDiscountTotal, maxDiscountFromPoints);
 
-                // discount actually applied from points:
-                // - cannot exceed what user chose (appliedPointsDollar)
-                // - cannot exceed invoice preDiscountTotal
-                // - cannot exceed points-available (maxDiscountFromPoints)
-                const discountFromPoints = Math.min(appliedPointsDollar, preDiscountTotal, maxDiscountFromPoints);
+            //     usedPoints = Math.floor(discountFromPoints * 100);
+            //     const total = preDiscountTotal - discountFromPoints;
 
-                usedPoints = Math.floor(discountFromPoints * 100);
-                const total = preDiscountTotal - discountFromPoints;
+            //     FINAL_TOTAL = total;
+            //     USED_POINTS_FOR_CHECKOUT = usedPoints;
+            //     DELIVERY_FOR_CHECKOUT = delivery;
 
-                FINAL_TOTAL = total;
-                USED_POINTS_FOR_CHECKOUT = usedPoints;
-                DELIVERY_FOR_CHECKOUT = delivery;
+            //     document.getElementById("subtotal-amount").textContent = `$${subtotal.toFixed(2)}`;
+            //     document.getElementById("tax-amount").textContent = `$${tax.toFixed(2)}`;
+            //     document.getElementById("delivery-amount").textContent = appliedShipping ? "Free" : `$${BASE_SHIPPING_FEE.toFixed(2)}`;
 
-                document.getElementById("subtotal-amount").textContent = `$${subtotal.toFixed(2)}`;
-                document.getElementById("tax-amount").textContent = `$${tax.toFixed(2)}`;
-                document.getElementById("delivery-amount").textContent = appliedShipping ? "Free" : `$${BASE_SHIPPING_FEE.toFixed(2)}`;
+            //     if (discountFromPoints > 0) {
+            //         document.getElementById("discount-row").classList.remove("d-none");
+            //         document.getElementById("discount-amount").textContent = `-$${discountFromPoints.toFixed(2)}`;
+            //     } else {
+            //         document.getElementById("discount-row").classList.add("d-none");
+            //     }
 
-                if (discountFromPoints > 0) {
-                    document.getElementById("discount-row").classList.remove("d-none");
-                    document.getElementById("discount-amount").textContent = `-$${discountFromPoints.toFixed(2)}`;
-                } else {
-                    document.getElementById("discount-row").classList.add("d-none");
-                }
+            //     document.getElementById("grand-total").textContent = `$${total.toFixed(2)}`;
 
-                document.getElementById("grand-total").textContent = `$${total.toFixed(2)}`;
+            //     if (userPoints > 0) {
+            //         const remainingPoints = Math.max(0, userPoints - usedPoints);
+            //         const pointsBox = document.querySelector("#points-box .reward-remaining");
+            //         if (pointsBox) {
+            //             pointsBox.innerHTML = `You have <strong>${remainingPoints}</strong> points left`;
+            //         }
+            //     }
 
-                if (userPoints > 0) {
-                    const remainingPoints = Math.max(0, userPoints - usedPoints);
-                    const pointsBox = document.querySelector("#points-box .reward-remaining");
-                    if (pointsBox) {
-                        pointsBox.innerHTML = `You have <strong>${remainingPoints}</strong> points left`;
-                    }
-                }
+            //     if (userShippings > 0) {
+            //         const remainingShipping = Math.max(0, userShippings - (appliedShipping ? 1 : 0));
+            //         const shippingBox = document.querySelector("#shipping-box .reward-remaining");
+            //         if (shippingBox) {
+            //             shippingBox.innerHTML = `You have <strong>${remainingShipping}</strong> shipping credit(s) left`;
+            //         }
+            //     }
+            // }
+          function updateTotals(userPoints = 0, userShippings = 0) {
+    const subtotal = window.AMOUNT;
+    const tax = window.TAX;
+    const giftCardsTotal = window.GIFT_CARDS_TOTAL || 0; // purchased gift card products
+    const type = window.TYPE || ""; 
 
-                if (userShippings > 0) {
-                    const remainingShipping = Math.max(0, userShippings - (appliedShipping ? 1 : 0));
-                    const shippingBox = document.querySelector("#shipping-box .reward-remaining");
-                    if (shippingBox) {
-                        shippingBox.innerHTML = `You have <strong>${remainingShipping}</strong> shipping credit(s) left`;
-                    }
-                }
-            }
+    const delivery = type === "gift_card" ? 0 : (appliedShipping ? 0 : BASE_SHIPPING_FEE);
+
+    const preDiscountTotal = subtotal + tax + delivery + US_DUTIES;
+
+    const maxDiscountFromPoints = userPoints / 100;
+    const discountFromPoints = Math.min(appliedPointsDollar, preDiscountTotal, maxDiscountFromPoints);
+    usedPoints = Math.floor(discountFromPoints * 100);
+
+    const totalWithoutGiftCards = preDiscountTotal - discountFromPoints;
+
+    // ✅ Final total = products + gift cards (purchased) - applied gift card balance
+    const totalWithGiftCardProducts = totalWithoutGiftCards + giftCardsTotal;
+    const totalAfterGiftCardUsage = Math.max(0, totalWithGiftCardProducts - appliedGiftCardAmount);
+
+    FINAL_TOTAL = totalAfterGiftCardUsage;
+    USED_POINTS_FOR_CHECKOUT = usedPoints;
+    DELIVERY_FOR_CHECKOUT = delivery;
+
+    // Update DOM
+    document.getElementById("subtotal-amount").textContent = `$${subtotal.toFixed(2)}`;
+    document.getElementById("tax-amount").textContent = `$${tax.toFixed(2)}`;
+
+    if (type != "gift_card") {
+        document.getElementById("delivery-amount").textContent = delivery === 0 ? "Free" : `$${delivery.toFixed(2)}`;
+    }
+
+    if (discountFromPoints > 0) {
+        document.getElementById("discount-row").classList.remove("d-none");
+        document.getElementById("discount-amount").textContent = `-$${discountFromPoints.toFixed(2)}`;
+    } else {
+        document.getElementById("discount-row").classList.add("d-none");
+    }
+
+    document.getElementById("grand-total").textContent = `$${FINAL_TOTAL.toFixed(2)}`;
+}
+
+
+// function updateTotals(userPoints = 0, userShippings = 0) {
+//     const subtotal = window.AMOUNT;
+//     const tax = window.TAX;
+//     const giftCardsTotal = window.GIFT_CARDS_TOTAL || 0;
+//     const type = window.TYPE || ""; // e.g. "gift_card"
+
+//     // 🚨 if cart type is gift card => no delivery
+//     const delivery = type === "gift_card" ? 0 : (appliedShipping ? 0 : BASE_SHIPPING_FEE);
+
+//     // normal cart items total (products/bundles only, without gift cards)
+//     const preDiscountTotal = subtotal + tax + delivery + US_DUTIES;
+
+//     // max discount user can apply with points
+//     const maxDiscountFromPoints = userPoints / 100;
+
+//     // discount actually applied
+//     const discountFromPoints = Math.min(appliedPointsDollar, preDiscountTotal, maxDiscountFromPoints);
+
+//     usedPoints = Math.floor(discountFromPoints * 100);
+
+//     // ✅ gift cards are added AFTER all other totals
+//     const totalWithoutGiftCards = preDiscountTotal - discountFromPoints;
+//     FINAL_TOTAL = totalWithoutGiftCards;
+//     const grandTotal = totalWithoutGiftCards + giftCardsTotal;
+//     USED_POINTS_FOR_CHECKOUT = usedPoints;
+//     DELIVERY_FOR_CHECKOUT = delivery;
+
+//     // Update DOM
+//     document.getElementById("subtotal-amount").textContent = `$${subtotal.toFixed(2)}`;
+//     document.getElementById("tax-amount").textContent = `$${tax.toFixed(2)}`;
+    
+//     // hide delivery row completely if type is gift_card
+//     if (type == "gift_card") {
+//         // document.getElementById("delivery-row").classList.add("d-none");
+//     } else {
+//         // document.getElementById("delivery-row").classList.remove("d-none");
+//         document.getElementById("delivery-amount").textContent = delivery === 0 ? "Free" : `$${delivery.toFixed(2)}`;
+//     }
+
+//         // alert('hehehe');
+//     if (discountFromPoints > 0) {
+//         document.getElementById("discount-row").classList.remove("d-none");
+//         document.getElementById("discount-amount").textContent = `-$${discountFromPoints.toFixed(2)}`;
+//     } else {
+//         document.getElementById("discount-row").classList.add("d-none");
+//     }
+//     // alert(grandTotal);
+
+//     // ✅ Final total includes gift cards, but tax/shipping/discounts don't affect them
+//     document.getElementById("grand-total").textContent = `$${grandTotal.toFixed(2)}`;
+// }
+
 
             document.addEventListener("click", function(e) {
                 if (e.target.closest("#points-box")) {
@@ -1153,6 +1303,7 @@
         // Recalculate grand total
         let grandTotal = subtotal + tax + delivery + duties - discount;
         grandTotalEl.textContent = `$${grandTotal.toFixed(2)}`;
+        updateTotals();
     }
 
     google.maps.event.addDomListener(window, 'load', initAutocomplete);
@@ -1203,6 +1354,87 @@ function gatherFormData() {
     };
 }
 </script>
+<script>
+    document.querySelector(".apply-btn").addEventListener("click", function () {
+    const code = document.querySelector("input[name='gift_card_code']").value.trim();
+    if (!code) {
+        Toast.fire({ icon: 'error', title: 'Please enter a gift card code' });
+        return;
+    }
+ const checkGiftCardUrl = "{{ route('giftcards.check') }}";
+    // 🚨 Example AJAX call to backend
+    fetch(`${checkGiftCardUrl}?code=${code}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.valid) {
+                appliedGiftCardMax = data.amount;
 
+                // Show modal to ask how much to use
+                Swal.fire({
+                    title: "Gift Card Found",
+                    html: `
+                        <p>Gift Card Balance: <strong>$${appliedGiftCardMax}</strong></p>
+                        <input id="giftCardUsage" type="number" class="swal2-input" 
+                               placeholder="Enter amount to use" min="1" max="${appliedGiftCardMax}">
+                    `,
+                    confirmButtonText: "Apply",
+                    showCancelButton: true,
+                    preConfirm: () => {
+                        const val = parseFloat(document.getElementById("giftCardUsage").value);
+                        if (isNaN(val) || val <= 0) {
+                            Swal.showValidationMessage("Amount must be greater than 0");
+                            return false;
+                        }
+                        if (val > appliedGiftCardMax) {
+                            Swal.showValidationMessage(`You can use up to $${appliedGiftCardMax}`);
+                            return false;
+                        }
+                        return val;
+                    }
+                }).then(result => {
+                   if (result.isConfirmed) {
+    // get current grand total before applying gift card
+    const grandTotalEl = document.getElementById('grand-total');
+    const currentTotal = parseFloat(
+        (grandTotalEl?.textContent || grandTotalEl?.innerText || '0').replace(/[^0-9.-]+/g, "")
+    ) || 0;
+
+    // cap usage to not exceed gift card balance OR order total
+    appliedGiftCardAmount = Math.min(result.value, appliedGiftCardMax, currentTotal);
+
+    document.getElementById("applied-gift-card-row").classList.remove("d-none");
+    document.getElementById("applied-gift-card-amount").textContent = `-$${appliedGiftCardAmount.toFixed(2)}`;
+
+    updateTotals(
+        parseInt(document.getElementById("points-box")?.dataset.value || 0),
+        parseInt(document.getElementById("shipping-box")?.dataset.value || 0)
+    );
+
+    Toast.fire({
+        icon: 'success',
+        title: `Gift Card Applied: $${appliedGiftCardAmount.toFixed(2)}`
+    });
+}
+
+                });
+            } else {
+                Toast.fire({ icon: 'error', title: 'Invalid or expired gift card code' });
+            }
+        });
+});
+document.addEventListener("click", function(e) {
+    if (e.target.closest("#remove-gift-card")) {
+        appliedGiftCardAmount = 0;
+        appliedGiftCardMax = 0;
+        document.getElementById("applied-gift-card-row").classList.add("d-none");
+        updateTotals(
+            parseInt(document.getElementById("points-box")?.dataset.value || 0),
+            parseInt(document.getElementById("shipping-box")?.dataset.value || 0)
+        );
+        Toast.fire({ icon: 'info', title: 'Gift Card Removed' });
+    }
+});
+
+</script>
     </x-slot>
 </x-layouts.user-default>

@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\GiftCardMail;
 use App\Models\Bundle;
 use App\Models\BundleProduct;
 use App\Models\Card;
 use App\Models\Cart;
+use App\Models\GiftCardCodes;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariation;
@@ -14,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Stripe\StripeClient;
 use Illuminate\Support\Str;
@@ -59,6 +62,7 @@ class CheckOutController extends Controller
         $metadata = [
             'Products' => [],
             'Bundle'   => [],
+            'GiftCards'  => [],
         ];
 
         // Helper: calculate correct price
@@ -137,20 +141,55 @@ class CheckOutController extends Controller
                 ],
             ];
         }
+        $giftCards = (clone $query)
+            ->where('type', 'gift-card')
+            ->get();
+
+        $giftCardsTotal = 0;
+
+        foreach ($giftCards as $cartItem) {
+            // ✅ Lookup price from config using stored type_id
+            $price = config('services.gift_cards')[$cartItem->type_id] ?? 0;
+
+            $lineTotal = $price * $cartItem->qty;
+            $giftCardsTotal += $lineTotal;
+
+            $metadata['GiftCards'][] = [
+                'cart_id'     => $cartItem->id,
+                'qty'         => $cartItem->qty,
+                'final_price' => $price,
+                'line_total'  => $lineTotal,
+                'email'       => $cartItem->recipient_email, // updated key name
+            ];
+        }
 
         // Totals
         $tax      = $subTotal * 0.05;
         $delivery = 5.00;
-        $total    = $subTotal + $tax + $delivery;
         // dd('total',$total,'subTotal',$subTotal,'tax',$tax,'delivery',$delivery 
         // );
+        $isGiftOnly = ($subTotal == 0 && empty($metadata['Products']) && empty($metadata['Bundle']) && !empty($metadata['GiftCards']));
+        $isProductOnly = (!empty($metadata['Products']) || !empty($metadata['Bundle'])) && empty($metadata['GiftCards']);
+        $isMixed = (!empty($metadata['Products']) || !empty($metadata['Bundle'])) && !empty($metadata['GiftCards']);
+        if ($isGiftOnly) {
+            $type = 'gift_card';
+        } elseif ($isProductOnly) {
+            $type = 'product';
+        } elseif ($isMixed) {
+            $type = 'both';
+        } else {
+            $type = 'empty';
+        }
         return view('pages.check-out', [
             'subTotal'          => $subTotal,
             'tax'               => $tax,
             'delivery'          => $delivery,
             'total'             => $subTotal,
             'user'              => $user,
+            'giftCardsTotal'    => $giftCardsTotal,
             'product_meta_data' => $metadata,
+            'gift_card_mata_data'    => $metadata['GiftCards'],
+            'type'        =>  $type
         ]);
     }
 
@@ -158,7 +197,7 @@ class CheckOutController extends Controller
 
     public function createPaymentIntent(Request $request)
     {
-        // dd('hello');
+        dd($request->all());
         $productsMeta   = is_string($request->products_meta_data) ? json_decode($request->products_meta_data, true) : $request->products_meta_data;
         $usersMeta      = is_string($request->users_meta_data) ? json_decode($request->users_meta_data, true) : $request->users_meta_data;
         $deliveryMeta   = is_string($request->delivery_meta_data) ? json_decode($request->delivery_meta_data, true) : $request->delivery_meta_data;
@@ -168,89 +207,119 @@ class CheckOutController extends Controller
             'users_meta_data'    => $usersMeta ?? [],
             'delivery_meta_data' => $deliveryMeta ?? [],
         ]);
+        if ($request->type == 'gift_card') {
+            // gift card branch - no validation
+        } else {
+            try {
+                $request->validate([
+                    'amount'             => 'required|numeric|min:0',
+                    'currency'           => 'nullable|string',
+                    'use_saved_card_id'  => 'nullable|integer',
+                    'save_card'          => 'nullable|boolean',
+                    'billing'            => 'nullable|array',
+                    'products_meta_data' => 'required|array|min:1',
+                    'tax'                => 'nullable|numeric',
+                    'shipping_fee'       => 'nullable|numeric',
+                    'email'              => 'required|email',
 
-        try {
-            $request->validate([
-                'amount'             => 'required|numeric|min:0',
-                'currency'           => 'nullable|string',
-                'use_saved_card_id'  => 'nullable|integer',
-                'save_card'          => 'nullable|boolean',
-                'billing'            => 'nullable|array',
-                'products_meta_data' => 'required|array|min:1',
-                'tax'                => 'nullable|numeric',
-                'shipping_fee'       => 'nullable|numeric',
-                'email'              => 'required|email',
+                    // User info required
+                    'users_meta_data'                 => 'required|array',
+                    'users_meta_data.name'            => 'required|string|max:255',
+                    'users_meta_data.last_name'       => 'required|string|max:255',
+                    'users_meta_data.phone'           => 'required|string|max:20',
 
-                // User info required
-                'users_meta_data'                 => 'required|array',
-                'users_meta_data.name'            => 'required|string|max:255',
-                'users_meta_data.last_name'       => 'required|string|max:255',
-                'users_meta_data.phone'           => 'required|string|max:20',
+                    'delivery_meta_data'              => 'required|array',
 
-                'delivery_meta_data'              => 'required|array',
+                    'delivery_meta_data.address'      => 'required|string',
+                    'delivery_meta_data.country'      => 'required|string',
+                    'delivery_meta_data.country_iso'  => 'required|string',
+                    'delivery_meta_data.state_province' => 'required|string',
+                    'delivery_meta_data.city'         => 'required|string',
+                    'delivery_meta_data.street'       => 'required|string',
+                    'delivery_meta_data.postcode'     => 'nullable|string',
 
-                'delivery_meta_data.address'      => 'required|string',
-                'delivery_meta_data.country'      => 'required|string',
-                'delivery_meta_data.country_iso'  => 'required|string',
-                'delivery_meta_data.state_province' => 'required|string',
-                'delivery_meta_data.city'         => 'required|string',
-                'delivery_meta_data.street'       => 'required|string',
-                'delivery_meta_data.postcode'     => 'nullable|string',
+                    'delivery_meta_data.latitude'     => 'required|numeric',
+                    'delivery_meta_data.longitude'    => 'required|numeric',
+                ], [
+                    // 🔹 Custom messages
+                    'amount.required'             => 'Please enter the amount.',
+                    'amount.numeric'              => 'Amount must be a number.',
+                    'amount.min'                  => 'Amount must be at least 0.5.',
 
-                'delivery_meta_data.latitude'     => 'required|numeric',
-                'delivery_meta_data.longitude'    => 'required|numeric',
-            ], [
-                // 🔹 Custom messages
-                'amount.required'             => 'Please enter the amount.',
-                'amount.numeric'              => 'Amount must be a number.',
-                'amount.min'                  => 'Amount must be at least 0.5.',
+                    'email.required'              => 'Please enter your email address.',
+                    'email.email'                 => 'Please enter a valid email address.',
 
-                'email.required'              => 'Please enter your email address.',
-                'email.email'                 => 'Please enter a valid email address.',
+                    'products_meta_data.required' => 'Please add products before placing order.',
+                    'products_meta_data.array'    => 'Products data is not valid.',
+                    'products_meta_data.min'      => 'At least one product is required.',
 
-                'products_meta_data.required' => 'Please add products before placing order.',
-                'products_meta_data.array'    => 'Products data is not valid.',
-                'products_meta_data.min'      => 'At least one product is required.',
-
-                'currency.string'             => 'Currency must be a valid string.',
-                'use_saved_card_id.integer'   => 'Invalid saved card selected.',
-                'save_card.boolean'           => 'Invalid save card option.',
-                'billing.array'               => 'Billing data must be an array.',
-                'tax.numeric'                 => 'Tax must be a valid number.',
-                'shipping_fee.numeric'        => 'Shipping fee must be a valid number.',
-            ]);
-        } catch (ValidationException $e) {
-            return response()->json([
-                'status'  => false,
-                'message' => 'Please Fill the form correctly.',
-                'errors'  => $e->errors(), // 🔹 Sends proper field-specific errors
-            ], 422);
+                    'currency.string'             => 'Currency must be a valid string.',
+                    'use_saved_card_id.integer'   => 'Invalid saved card selected.',
+                    'save_card.boolean'           => 'Invalid save card option.',
+                    'billing.array'               => 'Billing data must be an array.',
+                    'tax.numeric'                 => 'Tax must be a valid number.',
+                    'shipping_fee.numeric'        => 'Shipping fee must be a valid number.',
+                ]);
+            } catch (ValidationException $e) {
+                return response()->json([
+                    'status'  => false,
+                    'message' => 'Please Fill the form correctly.',
+                    'errors'  => $e->errors(), // 🔹 Sends proper field-specific errors
+                ], 422);
+            }
         }
 
-
+        $gift_meta_data = is_string($request->gift_card_meta_data) ? json_decode($request->gift_card_meta_data, true) : $request->gift_card_meta_data;
         $user = Auth::user();
         $amount = round($request->input('amount') * 100); // cents
         $currency = $request->input('currency', 'usd');
         $sessionId = $user ? null : session()->getId(); // for guest users
+        $gift_cards_total = $request->input('giftCardsTotal', 0);
+        $amount = $amount + ($gift_cards_total * 100);
+
         if ($amount <= 0) {
-            $order = $this->StoreOrder([
-                'user_id' => $user ? $user->id : null,
-                'session_id' => $sessionId,
-                'products_meta_data' => json_encode($request->input('products_meta_data')),
-                'delivery_meta_data' => json_encode($request->input('delivery_meta_data')),
-                'total_amount' => 0,
-                'tax' => $request->input('tax'),
-                'shipping_fee' => $request->input('shipping_fee'),
-                'us_import_duties' => $request->input('us_import_duties', 0),
-                'status' => 'pending',
-                'email' => $request->input('email'),
-                'payment_status' => 'paid',
-                'user_meta_data' => json_encode($request->input('users_meta_data')),
-                'applied_points' => $request->input('applied_points', 0),
-                'applied_shipping' => $request->input('applied_shipping', false),
-                'rewards_discount' => $request->input('rewards_discount', 0),
-                'sub_total' => $request->input('subtotal', 0),
-            ]);
+            if ($request->type == 'gift_card') {
+                $giftcard = $this->giftCardOrder($gift_meta_data);
+            } else if ($request->type == 'product') {
+                $order = $this->StoreOrder([
+                    'user_id' => $user ? $user->id : null,
+                    'session_id' => $sessionId,
+                    'products_meta_data' => json_encode($request->input('products_meta_data')),
+                    'delivery_meta_data' => json_encode($request->input('delivery_meta_data')),
+                    'total_amount' => 0,
+                    'tax' => $request->input('tax'),
+                    'shipping_fee' => $request->input('shipping_fee'),
+                    'us_import_duties' => $request->input('us_import_duties', 0),
+                    'status' => 'pending',
+                    'email' => $request->input('email'),
+                    'payment_status' => 'paid',
+                    'user_meta_data' => json_encode($request->input('users_meta_data')),
+                    'applied_points' => $request->input('applied_points', 0),
+                    'applied_shipping' => $request->input('applied_shipping', false),
+                    'rewards_discount' => $request->input('rewards_discount', 0),
+                    'sub_total' => $request->input('subtotal', 0),
+                ]);
+            } else if ($request->type == 'both') {
+                $giftcard = $this->giftCardOrder($gift_meta_data);
+                $order = $this->StoreOrder([
+                    'user_id' => $user ? $user->id : null,
+                    'session_id' => $sessionId,
+                    'products_meta_data' => json_encode($request->input('products_meta_data')),
+                    'delivery_meta_data' => json_encode($request->input('delivery_meta_data')),
+                    'total_amount' => 0,
+                    'tax' => $request->input('tax'),
+                    'shipping_fee' => $request->input('shipping_fee'),
+                    'us_import_duties' => $request->input('us_import_duties', 0),
+                    'status' => 'pending',
+                    'email' => $request->input('email'),
+                    'payment_status' => 'paid',
+                    'user_meta_data' => json_encode($request->input('users_meta_data')),
+                    'applied_points' => $request->input('applied_points', 0),
+                    'applied_shipping' => $request->input('applied_shipping', false),
+                    'rewards_discount' => $request->input('rewards_discount', 0),
+                    'sub_total' => $request->input('subtotal', 0),
+                ]);
+            }
 
             return response()->json([
                 'status'  => 'ok',
@@ -260,6 +329,7 @@ class CheckOutController extends Controller
                 'is_free' => true,
             ]);
         }
+
         // If user selected a saved card (server will attempt off-session)
         if ($request->filled('use_saved_card_id') && $user) {
             $card = Card::where('id', $request->use_saved_card_id)
@@ -295,26 +365,58 @@ class CheckOutController extends Controller
                 ]);
 
                 // Store order with delivery_meta_data and session_id
-                $order = $this->StoreOrder([
-                    'user_id' => $user->id,
-                    'session_id' => null,
-                    'products_meta_data' => json_encode($request->input('products_meta_data')),
-                    'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
-                    'total_amount' => $request->input('amount'),
-                    'tax' => $request->input('tax'),
-                    'shipping_fee' => $request->input('shipping_fee'),
-                    'us_import_duties' => $request->input('us_import_duties', 0),
-                    'status' => 'pending',
-                    'email' => $request->input('email'),
-                    'payment_status' => 'paid',
-                    'user_meta_data' => json_encode($request->input('users_meta_data')),
-                    'applied_points' => $request->input('applied_points', 0),
-                    'applied_shipping' => $request->input('applied_shipping', false),
-                                'rewards_discount' => $request->input('rewards_discount', 0),
-                'sub_total' => $request->input('subtotal', 0),
+
+                if ($request->type == 'gift_card') {
+                    $giftcard = $this->giftCardOrder(
+                        $gift_meta_data
+                    );
+                } else if ($request->type == 'product') {
+                    $order = $this->StoreOrder([
+                        'user_id' => $user->id,
+                        'session_id' => null,
+                        'products_meta_data' => json_encode($request->input('products_meta_data')),
+                        'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
+                        'total_amount' => $request->input('amount'),
+                        'tax' => $request->input('tax'),
+                        'shipping_fee' => $request->input('shipping_fee'),
+                        'us_import_duties' => $request->input('us_import_duties', 0),
+                        'status' => 'pending',
+                        'email' => $request->input('email'),
+                        'payment_status' => 'paid',
+                        'user_meta_data' => json_encode($request->input('users_meta_data')),
+                        'applied_points' => $request->input('applied_points', 0),
+                        'applied_shipping' => $request->input('applied_shipping', false),
+                        'rewards_discount' => $request->input('rewards_discount', 0),
+                        'sub_total' => $request->input('subtotal', 0),
 
 
-                ]);
+                    ]);
+                } else if ($request->type == 'both') {
+                    $giftcard = $this->giftCardOrder(
+                        $gift_meta_data
+                    );
+                    $order = $this->StoreOrder([
+                        'user_id' => $user->id,
+                        'session_id' => null,
+                        'products_meta_data' => json_encode($request->input('products_meta_data')),
+                        'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
+                        'total_amount' => $request->input('amount'),
+                        'tax' => $request->input('tax'),
+                        'shipping_fee' => $request->input('shipping_fee'),
+                        'us_import_duties' => $request->input('us_import_duties', 0),
+                        'status' => 'pending',
+                        'email' => $request->input('email'),
+                        'payment_status' => 'paid',
+                        'user_meta_data' => json_encode($request->input('users_meta_data')),
+                        'applied_points' => $request->input('applied_points', 0),
+                        'applied_shipping' => $request->input('applied_shipping', false),
+                        'rewards_discount' => $request->input('rewards_discount', 0),
+                        'sub_total' => $request->input('subtotal', 0),
+
+
+                    ]);
+                }
+
 
                 return response()->json([
                     'status' => 'ok',
@@ -342,33 +444,62 @@ class CheckOutController extends Controller
             ]);
 
             // Store order for guest or new card
-            $order = $this->StoreOrder([
-                'user_id' => $user ? $user->id : null,
-                'session_id' => $sessionId,
-                'products_meta_data' => json_encode($request->input('products_meta_data')),
-                'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
-                'total_amount' => $request->input('amount'),
-                'tax' => $request->input('tax'),
-                'shipping_fee' => $request->input('shipping_fee'),
-                'us_import_duties' => $request->input('us_import_duties', 0),
-                'status' => 'pending',
-                'email' => $request->input('email'),
-                'payment_status' => 'paid',
-                'user_meta_data' => json_encode($request->input('users_meta_data')),
-                'applied_points' => $request->input('applied_points', 0),
-                'applied_shipping' => $request->input('applied_shipping', false),
-                                'rewards_discount' => $request->input('rewards_discount', 0),
-                'sub_total' => $request->input('subtotal', 0),
+            if ($request->type == 'gift_card') {
+                $giftcard = $this->giftCardOrder(
+                    $gift_meta_data
+                );
+            } else if ($request->type == 'product') {
+                $order = $this->StoreOrder([
+                    'user_id' => $user ? $user->id : null,
+                    'session_id' => $sessionId,
+                    'products_meta_data' => json_encode($request->input('products_meta_data')),
+                    'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
+                    'total_amount' => $request->input('amount'),
+                    'tax' => $request->input('tax'),
+                    'shipping_fee' => $request->input('shipping_fee'),
+                    'us_import_duties' => $request->input('us_import_duties', 0),
+                    'status' => 'pending',
+                    'email' => $request->input('email'),
+                    'payment_status' => 'paid',
+                    'user_meta_data' => json_encode($request->input('users_meta_data')),
+                    'applied_points' => $request->input('applied_points', 0),
+                    'applied_shipping' => $request->input('applied_shipping', false),
+                    'rewards_discount' => $request->input('rewards_discount', 0),
+                    'sub_total' => $request->input('subtotal', 0),
 
 
-            ]);
+                ]);
+            } else if ($request->type == 'both') {
+                $giftcard = $this->giftCardOrder(
+                    $gift_meta_data
+                );
+                $order = $this->StoreOrder([
+                    'user_id' => $user ? $user->id : null,
+                    'session_id' => $sessionId,
+                    'products_meta_data' => json_encode($request->input('products_meta_data')),
+                    'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
+                    'total_amount' => $request->input('amount'),
+                    'tax' => $request->input('tax'),
+                    'shipping_fee' => $request->input('shipping_fee'),
+                    'us_import_duties' => $request->input('us_import_duties', 0),
+                    'status' => 'pending',
+                    'email' => $request->input('email'),
+                    'payment_status' => 'paid',
+                    'user_meta_data' => json_encode($request->input('users_meta_data')),
+                    'applied_points' => $request->input('applied_points', 0),
+                    'applied_shipping' => $request->input('applied_shipping', false),
+                    'rewards_discount' => $request->input('rewards_discount', 0),
+                    'sub_total' => $request->input('subtotal', 0),
+
+
+                ]);
+            }
 
             return response()->json(['status' => 'ok', 'client_secret' => $paymentIntent->client_secret]);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
         }
     }
-
     private function StoreOrder($orderData)
     {
         $order = Order::create($orderData);
@@ -487,5 +618,49 @@ class CheckOutController extends Controller
 
 
         return $order;
+    }
+
+
+
+
+    private function giftCardOrder($giftOrderData)
+    {
+        $created = [];
+
+        if (!empty($giftOrderData) && is_array($giftOrderData)) {
+            foreach ($giftOrderData as $giftCard) {
+                $qty = $giftCard['qty'] ?? 1;
+
+                // Generate one order_id per giftCard batch
+                $orderId = 'ORDCD-' . strtoupper(Str::random(6));
+
+                $batchCodes = [];
+
+                for ($i = 0; $i < $qty; $i++) {
+                    $card = GiftCardCodes::create([
+                        'recipient_email' => $giftCard['email'] ?? null,
+                        'amount'          => $giftCard['final_price'] ?? 0,
+                        'status'          => 'active',
+                        'code'            => strtoupper(Str::random(8)),
+                        'order_id'        => $orderId,
+                    ]);
+
+                    $created[]   = $card;
+                    $batchCodes[] = $card; // collect for mail
+                }
+
+                // ✅ Send one email for the whole batch
+                if (!empty($giftCard['email'])) {
+                    Mail::to($giftCard['email'])->send(
+                        new GiftCardMail($batchCodes, $orderId)
+                    );
+                }
+                if (!empty($giftCard['cart_id'])) {
+                    Cart::where('id', $giftCard['cart_id'])->delete();
+                }
+            }
+        }
+
+        return $created;
     }
 }

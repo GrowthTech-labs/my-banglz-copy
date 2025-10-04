@@ -2,6 +2,14 @@
   <x-slot name="insertstyle">
 
     <style>
+      .price-tag {
+        color: wheat !important;
+        padding: 8px !important;
+    font-size: 30px;        /* make it larger */
+    font-weight: bold;      /* bold for emphasis */
+    color: #333;            /* darker color */
+}
+
       .blog-detail-hearo {
         margin-bottom: 0px
       }
@@ -774,11 +782,15 @@
 <section id="cart">
   @foreach($giftCards as $giftCard)
    <article class="product gift-card">
-      <header>
-         <a href="#" class="remove" data-id="{{ $giftCard->id }}">
-            <h3>Remove Gift Card</h3>
-         </a>
-      </header>
+<header style="display: flex; align-items: center !important; justify-content: space-between;">
+    <div class="bundle-images price-tag">
+        ${{ number_format($giftCard->gift_card_price, 2) }}
+    </div>
+    <a href="#" class="remove" data-id="{{ $giftCard->id }}">
+        <h3>Remove Gift Card</h3>
+    </a>
+</header>
+
 
       <div class="content">
          {{-- Instead of image, we only show text --}}
