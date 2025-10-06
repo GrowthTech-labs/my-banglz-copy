@@ -132,6 +132,7 @@
 
     topNavItems.forEach((li) => {
       li.addEventListener("mouseenter", () => {
+        if (li.id === "redeemGiftCardBtn") return;
         clearTimeout(smallTimeout);
         hoverSectionSmall.style.display = "block";
 

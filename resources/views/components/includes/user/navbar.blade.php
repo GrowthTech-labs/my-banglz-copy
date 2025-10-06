@@ -17,6 +17,16 @@
                         Resource
                     </a>
                 </li>
+ <li id="redeemGiftCardBtn" style="cursor: pointer;">
+    <span href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#giftCardModal">
+        Redeem Gift Card
+</span>
+</li>
+
+
+<!-- Gift Card Modal -->
+
+
             </ul>
         </div>
         <div class="discount-section">
@@ -157,6 +167,7 @@
 
             </ul>
         </div>
+        
     </div>
     <div class="top-navbar">
         <div class="nav-logo-main">
@@ -443,7 +454,29 @@
 
 
 
+<div class="modal fade" id="giftCardModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="giftCardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="giftCardModalLabel">Redeem Gift Card</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
 
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="giftCodeInput" class="form-label">Gift Card Code</label>
+                    <input type="text" id="giftCodeInput" class="form-control" placeholder="Enter your gift card code">
+                </div>
+                <div id="giftCardResult" class="mt-3 text-center"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="checkGiftCodeBtn">Check</button>
+            </div>
+        </div>
+    </div>
+</div>
     <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -581,4 +614,115 @@
             ]
         });
     });
+</script>
+<!-- <script>
+document.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById('giftCardModal');
+    const openBtn = document.getElementById('redeemGiftCardBtn');
+    const closeBtn = modal.querySelector('.close-modal');
+    const checkBtn = document.getElementById('checkGiftCodeBtn');
+    const resultDiv = document.getElementById('giftCardResult');
+
+    openBtn.addEventListener('click', () => {
+        modal.style.display = 'flex';
+        resultDiv.innerHTML = '';
+        document.getElementById('giftCodeInput').value = '';
+    });
+
+    closeBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+    });
+
+    checkBtn.addEventListener('click', async () => {
+        const code = document.getElementById('giftCodeInput').value.trim();
+        if (!code) {
+            resultDiv.innerHTML = `<p style="color:red;">Please enter a gift card code.</p>`;
+            return;
+        }
+
+        resultDiv.innerHTML = `<p>Checking...</p>`;
+        try {
+            const response = await fetch(`{{ route('giftcards.check') }}?code=${encodeURIComponent(code)}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'include'
+            });
+            const data = await response.json();
+
+            if (!data.valid) {
+                resultDiv.innerHTML = `<p style="color:red;">${data.message}</p>`;
+            } else {
+                resultDiv.innerHTML = `
+                    <div style="text-align:left; margin-top:10px;">
+                        <p><strong>Code:</strong> ${data.code}</p>
+                        <p><strong>Total Amount:</strong> $${data.total_amount}</p>
+                        <p><strong>Remaining:</strong> $${data.remaining_amount}</p>
+                    </div>
+                `;
+            }
+        } catch (err) {
+            console.error(err);
+            resultDiv.innerHTML = `<p style="color:red;">Something went wrong. Try again later.</p>`;
+        }
+    });
+});
+</script> -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const checkBtn = document.getElementById('checkGiftCodeBtn');
+    const resultDiv = document.getElementById('giftCardResult');
+    const modal = document.getElementById('giftCardModal');
+    const input = document.getElementById('giftCodeInput');
+
+    checkBtn.addEventListener('click', async () => {
+        const code = input.value.trim();
+        if (!code) {
+            resultDiv.innerHTML = `<p class="text-danger">Please enter a gift card code.</p>`;
+            return;
+        }
+
+        resultDiv.innerHTML = `<p>Checking...</p>`;
+        try {
+            const response = await fetch(`{{ route('giftcards.check') }}?code=${encodeURIComponent(code)}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'include'
+            });
+            const data = await response.json();
+
+            if (!data.valid) {
+                resultDiv.innerHTML = `<p class="text-danger">${data.message}</p>`;
+            } else {
+    const usedAmount = (data.total_amount - data.remaining_amount).toFixed(2);
+
+    resultDiv.innerHTML = `
+        <div class="text-start border rounded p-3 bg-light">
+            <p><strong>Code:</strong> ${data.code}</p>
+            <p><strong>Total Amount:</strong> $${data.total_amount}</p>
+            <p><strong>Used:</strong> $${usedAmount}</p>
+            <p><strong>Remaining:</strong> $${data.remaining_amount}</p>
+        </div>
+    `;
+}
+
+        } catch (err) {
+            console.error(err);
+            resultDiv.innerHTML = `<p class="text-danger">Something went wrong. Try again later.</p>`;
+        }
+    });
+
+    // Optional: Clear result when modal closes
+    modal.addEventListener('hidden.bs.modal', () => {
+        resultDiv.innerHTML = '';
+        input.value = '';
+    });
+});
 </script>

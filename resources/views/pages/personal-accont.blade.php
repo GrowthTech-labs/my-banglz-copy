@@ -1,29 +1,58 @@
 <x-layouts.user-default>
     <x-slot name="insertstyle">
         <style>
-     .giftcard-card {
+   /* Wrap each card with breathing space */
+.giftcard-card {
     border: 1px solid #ddd;
     border-radius: 10px;
-    margin-bottom: 15px;
+    margin: 15px 15px; /* adds space left/right */
     overflow: hidden;
     background: #fff;
+    transition: box-shadow 0.2s ease;
 }
 
+/* Subtle hover shadow to show interactivity */
+.giftcard-card:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* Header area of each card */
 .giftcard-summary {
     display: flex;
     justify-content: space-between;
     align-items: center;
     background-color: #f9f9f9;
-    padding: 12px 15px;
+    padding: 14px 18px;
     cursor: pointer;
     font-weight: 600;
-    transition: background 0.3s;
+    border-bottom: 1px solid #eee;
+    transition: all 0.25s ease;
+    position: relative;
 }
 
+/* Slight lift + color hint when hover */
 .giftcard-summary:hover {
     background-color: #f1f1f1;
+    box-shadow: inset 0 0 0 1px #e0e0e0;
 }
 
+/* Add a subtle indicator to show it’s clickable */
+.giftcard-summary::after {
+    content: "›";
+    font-size: 18px;
+    color: #aaa;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+/* When card is open — show downward arrow */
+.giftcard-summary.open::after {
+    content: "⌄";
+    transform: rotate(0deg);
+    color: #555;
+}
+
+
+/* Status colors */
 .giftcard-status.active {
     color: green;
 }
@@ -31,10 +60,12 @@
     color: red;
 }
 
+/* Details area */
 .giftcard-details {
     padding: 12px 20px 15px 20px;
     background: #fff;
     border-top: 1px solid #eee;
+    transition: all 0.3s ease;
 }
 
 .giftcard-history {
@@ -56,6 +87,18 @@
     font-weight: 600;
     margin-top: 10px;
 }
+/* .giftcard-arrow {
+    font-size: 18px;
+    color: #aaa;
+    margin-left: 8px;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.giftcard-summary:hover .giftcard-arrow {
+    color: #555;
+    transform: translateX(3px);
+} */
+
 
 
             .purchase-item .bundle-select {
@@ -2272,9 +2315,12 @@ async function getGiftCards() {
             card.appendChild(details);
 
             // --- Toggle on click ---
-            summary.addEventListener('click', () => {
-                details.style.display = details.style.display === 'none' ? 'block' : 'none';
-            });
+         summary.addEventListener('click', () => {
+    const isOpen = details.style.display === 'block';
+    details.style.display = isOpen ? 'none' : 'block';
+    summary.classList.toggle('open', !isOpen);
+});
+
 
             container.appendChild(card);
         });
