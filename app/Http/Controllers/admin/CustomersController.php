@@ -152,6 +152,14 @@ public function show($id)
     $order = Order::findOrFail($id);
     $productsMetaData = json_decode($order->products_meta_data, true);
     $deliverMetaData = json_decode($order->delivery_meta_data, true);
+     $giftCardMetaData = json_decode($order->applied_gift_card_meta_data, true);
+
+    // Check if gift card amount is available
+    if (!empty($giftCardMetaData) && isset($giftCardMetaData[0]['applied'])) {
+        $order->appliedgiftcard = $giftCardMetaData[0]['applied'];
+    } else {
+        $order->appliedgiftcard = null;
+    }
     return view('admin.customer.customer_order_details', compact('order', 'productsMetaData','deliverMetaData'));
 }
 

@@ -331,10 +331,22 @@
                                         <button type="button" class="quantity-btn plus">+</button>
                                     </div>
                                     <div class="whist-list-button unset-position">
-    <img src="{{ asset('assets/images/heart.png') }}"
-         alt="Wishlist"
-         class="api-wishlist-button"
-         data-product-id="{{ $product->id }}" />
+   @php
+    $inWishlist = false;
+
+    if (auth()->check()) {
+        $inWishlist = \App\Models\WishList::where('user_id', auth()->id())
+            ->where('product_id', $product->id)
+            ->exists();
+    }
+@endphp
+
+<img
+    src="{{ asset($inWishlist ? 'assets/images/heart-filled.png' : 'assets/images/heart.png') }}"
+    alt="Wishlist"
+    class="api-wishlist-button"
+    data-product-id="{{ $product->id }}" />
+
 </div>
     <div class="notify-wrapper" style="margin-top:12px; font-size:14px;">
         <div class="notify-me" style="display:flex; align-items:center; gap:6px;">
@@ -388,7 +400,7 @@
                                 </div>
                             </div>
 
-                            <div class="add-action-buttons">
+                            <!-- <div class="add-action-buttons">
                               <button
     class="add-to-bundle-btn btn-add-bundle-product"
     data-product-id="{{ $product->id }}"
@@ -407,7 +419,27 @@
 >
     Add to Cart
 </button>
-                            </div>
+                            </div> -->
+<div class="add-action-buttons">
+    <button
+        class="add-to-bundle-btn btn-add-bundle-product"
+        data-product-id="{{ $product->id }}"
+        id="addToBundleBtn"
+        data-variation-id=""
+        @if($product->is_pre_order) style="display:none;" @endif>
+        Add to Bundle
+    </button>
+
+    <button
+        class="add-to-cart-btn btn-add-to-cart"
+        data-type="product"
+        data-type-id="{{ $product->id }}"
+        data-qty="1"
+        id="addToCartBtn"
+        data-variation-id="">
+        {{ $product->is_pre_order ? 'Add to Pre-Order' : 'Add to Cart' }}
+    </button>
+</div>
 
 
                         </div>

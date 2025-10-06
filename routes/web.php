@@ -283,3 +283,4 @@ Route::get('/test-email', function () {
 
 Route::get('gift-card',[GiftCardController::class,'showGiftCards'])->name('gift-card.show');
 Route::get('/check-gift-card', [GiftCardController::class, 'check'])->name('giftcards.check');
+Route::get('gift-card-history',[GiftCardController::class,'giftCardHistory'])->name('gift-card.history');

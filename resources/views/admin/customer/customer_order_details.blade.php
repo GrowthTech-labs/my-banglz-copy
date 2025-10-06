@@ -39,7 +39,10 @@
                 @if($order->rewards_discount > 0)
                     <p><strong>Reward Discount:</strong> ${{ number_format($order->rewards_discount, 2) }}</p>
                 @endif
-
+                 {{-- ✅ Gift Card Applied --}}
+    @if(!empty($order->appliedgiftcard) && $order->appliedgiftcard > 0)
+        <p><strong>Gift Card Applied:</strong> -${{ number_format($order->appliedgiftcard, 2) }}</p>
+    @endif
                 <p><strong>Total:</strong> ${{ number_format($order->total_amount, 2) }}</p>
 
                 <!-- Status Update -->

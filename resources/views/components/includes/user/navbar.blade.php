@@ -27,11 +27,11 @@
 
         <div class="nav-icons-section">
      
-          <div class="nav-icon-div" style="top: 4px !important;">
+          <!-- <div class="nav-icon-div" style="top: 4px !important;">
  <a href="{{ route('gift-card.show') }}" title="Gift Cards">
             <i class="fas fa-gift" style="font-size: 20px; color: #333;"></i>
         </a>
-</div>
+</div> -->
             <div class="nav-icons">
                 <div class="nav-icon-div" id="userDropdown">
                     <img src="{{ asset('assets/images/user.png') }}" alt="user icon" width="32">
@@ -180,6 +180,9 @@
                     <a>{{ strtoupper($category->name) }}</a>
                 </li>
                 @endforeach
+                <li data-target="static-trending">
+                    <a>TRENDING</a>
+                </li>
                 <li data-target="appointment">
                     <a href="{{ url('/appointment') }}">APPOINTMENT</a>
                 </li>
@@ -272,6 +275,25 @@
 
         </div>
         @endforeach
+      <div class="hover-content" id="static-trending">
+            <div class="row">
+                <div class="col-4 mb-3">
+                    <a href="{{ route('gift-card.show') }}">
+                        <div class="nav-hover-list">
+                            <div class="nav-hover-img">
+                                <img src="{{ asset('assets/images/gift-box.png') }}" alt="{{ $sub->name }}">
+                            </div>
+                            <div class="nav-hover-detail">
+                                <h1>GIFT SET</h1>
+                                <p>Virtual Gift Cards</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
         <div class="hover-content" id="appointment">
             <div class="row category-slider">
                  @foreach ($collections ?? [] as $collection)

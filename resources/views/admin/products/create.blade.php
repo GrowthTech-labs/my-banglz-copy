@@ -7,6 +7,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.css" />
 
 <style>
+    #is_pre_order {
+    display: none !important;
+}
+label[for="is_pre_order"] {
+    display: none !important;
+}
+
     .edit-image-btn {
         bottom: 35px !important;
         left: 67px !important;
@@ -794,6 +801,26 @@ if (parentSelectEl) {
             childSelectEl.innerHTML = options;
             childSelectEl.disabled = false;
                             fetchAndApplyCategoryDetails(childSelectEl.value,'child');
+// Auto-select Pre-Order checkbox based on child name
+$(childSelectEl).off('change.preorder').on('change.preorder', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    if (!selectedOption) return;
+
+    // Normalize name (remove spaces, slashes, hyphens, and lowercase)
+    const normalizedName = selectedOption.text
+        .toLowerCase()
+        .replace(/[\s\/-]+/g, '');
+
+    // Get the checkbox
+    const preOrderCheckbox = document.getElementById('is_pre_order');
+    
+    // Check if name contains 'preorder'
+    if (normalizedName.includes('preorder')) {
+        preOrderCheckbox.checked = true;
+    } else {
+        preOrderCheckbox.checked = false;
+    }
+});
 
             if (SERVER_PRODUCT && SERVER_PRODUCT.category) {
                 const childId = (SERVER_PRODUCT.category.parent_id) ? SERVER_PRODUCT.category.id : '';

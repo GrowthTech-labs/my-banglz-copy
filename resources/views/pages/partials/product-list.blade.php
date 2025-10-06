@@ -173,10 +173,22 @@
                 <img src="{{ $firstImage }}" alt="{{ $product->name }}">
             </a>
                <div class="whist-list-button">
-        <img src="{{ asset('assets/images/heart.png') }}"
-             alt="Wishlist"
-             class="api-wishlist-button"
-             data-product-id="{{ $product->id }}"/>
+  @php
+    $inWishlist = false;
+
+    if (auth()->check()) {
+        $inWishlist = \App\Models\WishList::where('user_id', auth()->id())
+            ->where('product_id', $product->id)
+            ->exists();
+    }
+@endphp
+
+<img 
+    src="{{ asset($inWishlist ? 'assets/images/heart-filled.png' : 'assets/images/heart.png') }}"
+    alt="Wishlist"
+    class="api-wishlist-button"
+    data-product-id="{{ $product->id }}" />
+
     </div>
       <!-- @if($product->variations->count() > 0)
     {{-- Product has variations → redirect to details --}}
@@ -208,8 +220,38 @@
                         ${{ number_format((float)$displayPrice, 2) }}
                     </span>
                 </div>
+<div class="add-action-buttons">
+    @if($product->variations && $product->variations->isNotEmpty())
+        <button
+            class="add-to-bundle"
+            onclick="window.location.href='{{ route('product.detail', $product->slug) }}'"
+            @if($product->is_pre_order) style="display:none;" @endif>
+            Add to Bundle
+        </button>
 
-           <div class="add-action-buttons">
+        <button
+            class="add-to-cart"
+            onclick="window.location.href='{{ route('product.detail', $product->slug) }}'">
+            {{ $product->is_pre_order ? 'Add to Pre-Order' : 'Add to Cart' }}
+        </button>
+    @else
+        <button
+            class="add-to-bundle btn-add-bundle-product"
+            data-product-id="{{ $product->id }}"
+            @if($product->is_pre_order) style="display:none;" @endif>
+            Add to Bundle
+        </button>
+
+        <button
+            class="add-to-cart btn-add-to-cart"
+            data-type="product"
+            data-type-id="{{ $product->id }}">
+            {{ $product->is_pre_order ? 'Add to Pre-Order' : 'Add to Cart' }}
+        </button>
+    @endif
+</div>
+
+           <!-- <div class="add-action-buttons">
     @if($product->variations && $product->variations->isNotEmpty())
         <button
             class="add-to-bundle"
@@ -234,7 +276,7 @@
             Add to Cart
         </button>
     @endif
-</div>
+</div> -->
 
             </div>
         </div>

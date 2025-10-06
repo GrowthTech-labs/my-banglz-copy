@@ -202,11 +202,12 @@ class CheckOutController extends Controller
         $productsMeta   = is_string($request->products_meta_data) ? json_decode($request->products_meta_data, true) : $request->products_meta_data;
         $usersMeta      = is_string($request->users_meta_data) ? json_decode($request->users_meta_data, true) : $request->users_meta_data;
         $deliveryMeta   = is_string($request->delivery_meta_data) ? json_decode($request->delivery_meta_data, true) : $request->delivery_meta_data;
-
+        $applied_gift_card_meta_data = is_string($request->applied_gift_card_meta_data) ? json_decode($request->applied_gift_card_meta_data, true) : $request->applied_gift_card_meta_data;
         $request->merge([
             'products_meta_data' => $productsMeta ?? [],
             'users_meta_data'    => $usersMeta ?? [],
             'delivery_meta_data' => $deliveryMeta ?? [],
+            'applied_gift_card_meta_data' => $applied_gift_card_meta_data ?? [],
         ]);
         if ($request->type == 'gift_card') {
             // gift card branch - no validation
@@ -279,7 +280,7 @@ class CheckOutController extends Controller
         // $amount = $amount + ($gift_cards_total * 100);
 
         if ($amount <= 0) {
-            
+
             if ($request->type == 'gift_card') {
                 $giftcard = $this->giftCardOrder($gift_meta_data);
             } else if ($request->type == 'product') {
@@ -288,6 +289,7 @@ class CheckOutController extends Controller
                     'session_id' => $sessionId,
                     'products_meta_data' => json_encode($request->input('products_meta_data')),
                     'delivery_meta_data' => json_encode($request->input('delivery_meta_data')),
+                    'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
                     'total_amount' => 0,
                     'tax' => $request->input('tax'),
                     'shipping_fee' => $request->input('shipping_fee'),
@@ -308,6 +310,7 @@ class CheckOutController extends Controller
                     'session_id' => $sessionId,
                     'products_meta_data' => json_encode($request->input('products_meta_data')),
                     'delivery_meta_data' => json_encode($request->input('delivery_meta_data')),
+                    'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
                     'total_amount' => 0,
                     'tax' => $request->input('tax'),
                     'shipping_fee' => $request->input('shipping_fee'),
@@ -322,12 +325,12 @@ class CheckOutController extends Controller
                     'sub_total' => $request->input('subtotal', 0),
                 ]);
             }
-if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
-    $this->applyGiftCardToOrder(
-        $request->appliedGiftCardCode,
-        $request->appliedGiftCardAmount,
-    );
-}
+            if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
+                $this->applyGiftCardToOrder(
+                    $request->appliedGiftCardCode,
+                    $request->appliedGiftCardAmount,
+                );
+            }
             return response()->json([
                 'status'  => 'ok',
                 'message' => 'Order placed successfully (no payment needed).',
@@ -383,6 +386,7 @@ if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)
                         'session_id' => null,
                         'products_meta_data' => json_encode($request->input('products_meta_data')),
                         'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
+                        'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
                         'total_amount' => $request->input('amount'),
                         'tax' => $request->input('tax'),
                         'shipping_fee' => $request->input('shipping_fee'),
@@ -407,6 +411,7 @@ if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)
                         'session_id' => null,
                         'products_meta_data' => json_encode($request->input('products_meta_data')),
                         'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
+                        'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
                         'total_amount' => $request->input('amount'),
                         'tax' => $request->input('tax'),
                         'shipping_fee' => $request->input('shipping_fee'),
@@ -424,12 +429,12 @@ if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)
                     ]);
                 }
 
-if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
-    $this->applyGiftCardToOrder(
-        $request->appliedGiftCardCode,
-        $request->appliedGiftCardAmount,
-    );
-}
+                if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
+                    $this->applyGiftCardToOrder(
+                        $request->appliedGiftCardCode,
+                        $request->appliedGiftCardAmount,
+                    );
+                }
 
                 return response()->json([
                     'status' => 'ok',
@@ -467,6 +472,7 @@ if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)
                     'session_id' => $sessionId,
                     'products_meta_data' => json_encode($request->input('products_meta_data')),
                     'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
+                    'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
                     'total_amount' => $request->input('amount'),
                     'tax' => $request->input('tax'),
                     'shipping_fee' => $request->input('shipping_fee'),
@@ -491,6 +497,7 @@ if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)
                     'session_id' => $sessionId,
                     'products_meta_data' => json_encode($request->input('products_meta_data')),
                     'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
+                    'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
                     'total_amount' => $request->input('amount'),
                     'tax' => $request->input('tax'),
                     'shipping_fee' => $request->input('shipping_fee'),
@@ -507,12 +514,12 @@ if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)
 
                 ]);
             }
-if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
-    $this->applyGiftCardToOrder(
-        $request->appliedGiftCardCode,
-        $request->appliedGiftCardAmount,
-    );
-}
+            if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
+                $this->applyGiftCardToOrder(
+                    $request->appliedGiftCardCode,
+                    $request->appliedGiftCardAmount,
+                );
+            }
             return response()->json(['status' => 'ok', 'client_secret' => $paymentIntent->client_secret]);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
@@ -683,25 +690,25 @@ if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)
         return $created;
     }
 
-    
+
     private function applyGiftCardToOrder($appliedGiftCardCode, $appliedGiftCardAmount)
-{
-    $giftCard = GiftCardCodes::where('code', $appliedGiftCardCode)->first();
+    {
+        $giftCard = GiftCardCodes::where('code', $appliedGiftCardCode)->first();
 
-    if (!$giftCard) {
-        return false; 
+        if (!$giftCard) {
+            return false;
+        }
+
+        GiftCardHistory::create([
+            'gift_card_id' => $giftCard->id,
+            'used_amount'  => $appliedGiftCardAmount,
+        ]);
+        $totalUsed = $giftCard->histories()->sum('used_amount');
+
+        if ($totalUsed >= $giftCard->amount) {
+            $giftCard->update(['status' => 'used']);
+        }
+
+        return true;
     }
-
-    GiftCardHistory::create([
-        'gift_card_id' => $giftCard->id,
-        'used_amount'  => $appliedGiftCardAmount,
-    ]);
-    $totalUsed = $giftCard->histories()->sum('used_amount');
-
-    if ($totalUsed >= $giftCard->amount) {
-        $giftCard->update(['status' => 'used']); 
-    }
-
-    return true;
-}
 }

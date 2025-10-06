@@ -27,12 +27,14 @@ class Order extends Model
         'applied_points',
         'applied_shipping',
         'rewards_discount',
-        'sub_total'
+        'sub_total',
+        'applied_gift_card_meta_data'
     ];
 
     protected $casts = [
         'products_meta_data' => 'array',
         'user_meta_data' => 'array',
+        
     ];
 
     // Relation to user

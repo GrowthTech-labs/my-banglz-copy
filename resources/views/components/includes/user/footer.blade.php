@@ -1040,37 +1040,45 @@ function toggleWishlist(productId, $btn, variationId = null) {
     $btn.data('loading', true);
 
     $.ajax({
-        url: "{{ route('wishlist.toggle') }}",
-        type: "POST",
-        data: {
-            product_id: productId,
-            variation_id: variationId,    // send variation id (or null)
-            _token: "{{ csrf_token() }}",
-        },
-        success: function (res) {
-          loadWishlistBadge();
-            if (res.status === "added") {
-              Toast.fire({
-                  icon: 'success',
-                  title: res.message || "Added to wishlist."
-              });
-              } else if (res.status == "removed") {
-             Toast.fire({
-                  icon: 'info',
-                  title: res.message || "Removed from wishlist."
-              });
-              }
-        },
-        error: function () {
+    url: "{{ route('wishlist.toggle') }}",
+    type: "POST",
+    data: {
+        product_id: productId,
+        variation_id: variationId, // send variation id (or null)
+        _token: "{{ csrf_token() }}",
+    },
+    success: function (res) {
+        loadWishlistBadge();
+
+        // ✅ Find the heart button
+        const $btn = $(`.api-wishlist-button[data-product-id="${productId}"]`);
+
+        // ✅ Update icon based on status
+        if (res.status === "added") {
+            $btn.attr("src", "{{ asset('assets/images/heart-filled.png') }}");
             Toast.fire({
-                icon: 'error',
-                title: "Something went wrong."
+                icon: 'success',
+                title: res.message || "Added to wishlist."
             });
-        },
-        complete: function () {
-            $btn.data('loading', false);
+        } else if (res.status === "removed") {
+            $btn.attr("src", "{{ asset('assets/images/heart.png') }}");
+            Toast.fire({
+                icon: 'info',
+                title: res.message || "Removed from wishlist."
+            });
         }
-    });
+    },
+    error: function () {
+        Toast.fire({
+            icon: 'error',
+            title: "Something went wrong."
+        });
+    },
+    complete: function () {
+        $btn.data('loading', false);
+    }
+});
+
 }
 
 // Bind click event once

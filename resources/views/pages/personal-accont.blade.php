@@ -1,6 +1,63 @@
 <x-layouts.user-default>
     <x-slot name="insertstyle">
         <style>
+     .giftcard-card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.giftcard-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #f9f9f9;
+    padding: 12px 15px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+
+.giftcard-summary:hover {
+    background-color: #f1f1f1;
+}
+
+.giftcard-status.active {
+    color: green;
+}
+.giftcard-status.used {
+    color: red;
+}
+
+.giftcard-details {
+    padding: 12px 20px 15px 20px;
+    background: #fff;
+    border-top: 1px solid #eee;
+}
+
+.giftcard-history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.giftcard-history li {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dashed #ddd;
+    font-size: 14px;
+}
+
+.remaining {
+    text-align: right;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+
             .purchase-item .bundle-select {
                 margin-left: 6px;
                 font-size: 0.95em;
@@ -284,6 +341,7 @@
                             <li class="personal-list" data-target="purchase-history"><img src="{{ asset('assets/images/pay-icon.svg') }}" alt="missing">Purchase History</li>
                             <li class="personal-list" data-target="rewards"><img src="{{ asset('assets/images/shin.svg') }}" alt="missing">Points & Rewards</li>
                             <li class="personal-list" data-target="gift-card"><img src="{{ asset('assets/images/req.svg') }}" alt="missing">My Wishlist</li>
+                            <li class="personal-list" data-target="gift-card-set"><img src="{{ asset('assets/images/req.svg') }}" alt="missing">Gift Cards</li>
                             <li class="disabled">
                                 <img src="{{ asset('assets/images/account.svg') }}" alt="missing"> Manage Account
                                 <ul>
@@ -959,78 +1017,33 @@
                     </div>
                 </div>
             </div>
-
-            <!-- <div class="side-content-tabs" id="gift-card" style="display:none">
-                <div class="side-inner-content-main">
-                    <div class="side-inner-content resource-content">
-                        <div class="dash-card ">
-
-                            <div class="dash-rewards-status width-set">
-                                <h1>My Wishlist</h1>
-                            </div>
-                            <div class="dash-rewards-status reward-des width-set account-chart">
-                                <p>Add Product in Wish List Right now No Product is Added</p>
-                                <br>
-                                <p>Have questions?
-                                    <br> <a href="{{ url('contact-us') }}">View Frequently Asked Questions</a>
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="main-wishlist-section">
-                            <div class="dash-rewards-status width-set mb-3">
-                                <h1>My Wishlist</h1>
-                            </div>
-                            <div class="earing-main-grid">
-                                <div class="card">
-                                    <a href="">
-                                        <img src="{{ asset('assets/images/c-1.jpg') }}" alt="missing img">
-                                    </a>
-                                    <div class="card-content">
-                                        <h4>Product name</h4>
-                                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptates, consequatur!</p>
-                                        <span>$ 55</span>
-                                        <button>Add to cart</button>
-                                    </div>
-                                </div>
-                                <div class="card">
-                                    <a href="">
-                                        <img src="{{ asset('assets/images/c-1.jpg') }}" alt="missing img">
-                                    </a>
-                                    <div class="card-content">
-                                        <h4>Product name</h4>
-                                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptates, consequatur!</p>
-                                        <span>$ 55</span>
-                                        <button>Add to cart</button>
-                                    </div>
-                                </div>
-                                <div class="card">
-                                    <a href="">
-                                        <img src="{{ asset('assets/images/c-1.jpg') }}" alt="missing img">
-                                    </a>
-                                    <div class="card-content">
-                                        <h4>Product name</h4>
-                                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptates, consequatur!</p>
-                                        <span>$ 55</span>
-                                        <button>Add to cart</button>
-                                    </div>
-                                </div>
-                                <div class="card">
-                                    <a href="">
-                                        <img src="{{ asset('assets/images/c-1.jpg') }}" alt="missing img">
-                                    </a>
-                                    <div class="card-content">
-                                        <h4>Product name</h4>
-                                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptates, consequatur!</p>
-                                        <span>$ 55</span>
-                                        <button>Add to cart</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+<div class="side-content-tabs" id="gift-card-set" style="display:none">
+    <div class="side-inner-content-main">
+        <div class="side-inner-content resource-content">
+            <div class="dash-card">
+                <div class="dash-rewards-status width-set mb-3">
+                    <h1>My Gift Cards</h1>
                 </div>
-            </div> -->
+
+                <!-- No Data Message -->
+                <div class="dash-rewards-status reward-des width-set account-chart no-giftcard-message" style="display:none;">
+                    <p>You currently have no gift cards.</p>
+                </div>
+
+                <!-- Gift Card List -->
+                <div class="main-giftcard-section">
+                    <div class="giftcard-list" id="giftcard-items">
+
+                   
+                    </div> <!-- end giftcard-list -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+           
 
             <div class="side-content-tabs" id="personal-info" style="display:none">
                 <div class="side-inner-content-main">
@@ -2137,6 +2150,152 @@
                 element.style.display = (element.style.display === "block") ? "none" : "block";
             }
         </script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.giftcard-summary').forEach(summary => {
+        summary.addEventListener('click', function() {
+            const details = this.nextElementSibling;
+            if (!details) return;
+            details.style.display = details.style.display === 'none' ? 'block' : 'none';
+        });
+    });
+});
+</script>
+
+<script>
+async function getGiftCards() {
+    try {
+        const resp = await fetch("{{ route('gift-card.history') }}", {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            credentials: 'include'
+        });
+
+        const giftCards = await resp.json();
+        const container = document.querySelector("#gift-card-set #giftcard-items");
+        const noData = document.querySelector(".no-giftcard-message");
+
+        if (!container) return console.warn("Gift card container not found");
+
+        container.innerHTML = '';
+
+        if (!Array.isArray(giftCards) || giftCards.length === 0) {
+            if (noData) noData.style.display = 'block';
+            container.innerHTML = `<div class="no-orders-msg"></div>`;
+            return;
+        } else {
+            if (noData) noData.style.display = 'none';
+        }
+
+        giftCards.forEach(gift => {
+            const code = gift.code || 'N/A';
+            const status = gift.status || 'Unknown';
+            const total = gift.amount ? `$${parseFloat(gift.amount).toFixed(2)}` : '$0.00';
+
+            // --- Header Row ---
+            const summary = document.createElement('div');
+            summary.className = 'giftcard-summary';
+            summary.style.backgroundColor = '#f9f9f9';
+            summary.style.padding = '10px';
+            summary.style.borderRadius = '6px';
+            summary.style.display = 'flex';
+            summary.style.justifyContent = 'space-between';
+            summary.style.alignItems = 'center';
+            summary.style.cursor = 'pointer';
+            summary.innerHTML = `
+                <span class="giftcard-code">CODE: ${code}</span>
+                <span class="giftcard-status ${status.toLowerCase()}">${status}</span>
+                <span class="giftcard-amount">${total}</span>
+            `;
+
+            // --- Detail Section ---
+            const details = document.createElement('div');
+            details.className = 'giftcard-details';
+            details.style.display = 'none';
+            details.style.padding = '10px';
+            details.style.border = '1px solid #f0f0f0';
+            details.style.borderTop = 'none';
+            details.style.borderRadius = '0 0 6px 6px';
+            details.style.backgroundColor = '#fff';
+            details.style.marginBottom = '10px';
+
+            if (Array.isArray(gift.histories) && gift.histories.length > 0) {
+                const ul = document.createElement('ul');
+                ul.className = 'giftcard-history';
+                ul.style.listStyle = 'none';
+                ul.style.padding = '0';
+                ul.style.margin = '0';
+                let totalUsed = 0;
+
+                gift.histories.forEach(h => {
+                    const usedAmount = parseFloat(h.used_amount || 0);
+                    totalUsed += usedAmount;
+                    const date = h.created_at ? new Date(h.created_at).toLocaleDateString() : '—';
+                    const user = h.user?.name || 'Unknown User';
+
+                    const li = document.createElement('li');
+                    li.style.display = 'flex';
+                    li.style.justifyContent = 'space-between';
+                    li.style.padding = '4px 0';
+                    li.innerHTML = `
+                        <span>$${usedAmount.toFixed(2)}</span>
+                        <span>${date}</span>
+                    `;
+                    ul.appendChild(li);
+                });
+
+                const remaining = (gift.amount - totalUsed).toFixed(2);
+                details.appendChild(ul);
+                details.innerHTML += `<p class="remaining"><strong>Remaining Balance:</strong> $${remaining}</p>`;
+            } else {
+    details.innerHTML = `
+        <p class="remaining" style="
+            text-align: center;
+            color: #777;
+            font-style: italic;
+            margin: 10px 0;
+        ">
+            <strong>No usage history yet.</strong>
+        </p>
+    `;
+}
+
+
+            // --- Card Wrapper ---
+            const card = document.createElement('div');
+            card.className = 'giftcard-card';
+            card.style.marginBottom = '15px';
+            card.appendChild(summary);
+            card.appendChild(details);
+
+            // --- Toggle on click ---
+            summary.addEventListener('click', () => {
+                details.style.display = details.style.display === 'none' ? 'block' : 'none';
+            });
+
+            container.appendChild(card);
+        });
+    } catch (err) {
+        console.error("Gift card load error:", err);
+        const container = document.querySelector("#gift-card-set #giftcard-items");
+        if (container) container.innerHTML = '<div class="error-msg">Error loading gift cards.</div>';
+    }
+}
+
+// 🔹 Run when page or gift card tab is opened
+document.addEventListener('DOMContentLoaded', () => {
+    const giftCardTab = document.querySelector('[data-target="gift-card-set"]');
+    if (giftCardTab) {
+        giftCardTab.addEventListener('click', () => getGiftCards());
+    } else {
+        // If it's directly on the gift card page
+        getGiftCards();
+    }
+});
+</script>
 
     </x-slot>
 </x-layouts.user-default>

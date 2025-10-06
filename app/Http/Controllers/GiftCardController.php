@@ -43,4 +43,10 @@ class GiftCardController extends Controller
             'remaining_amount' => $remainingAmount, // Assuming full amount is available
         ]);
     }
+
+    public function giftCardHistory()
+    {
+        $giftCards = GiftCardCodes::where('recipient_email', auth()->user()->email)->with('histories')->get();
+        return response()->json($giftCards);
+    }
 }
