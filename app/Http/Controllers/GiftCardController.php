@@ -27,11 +27,20 @@ class GiftCardController extends Controller
                 'message' => 'Invalid or expired gift card code'
             ]);
         }
-
+        $giftCard->load('histories');
+        $totalUsed = $giftCard->histories->sum('used_amount');
+        $remainingAmount = $giftCard->amount - $totalUsed;
+        if ($remainingAmount <= 0) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Gift card has been used up'
+            ]);
+        }
         return response()->json([
             'valid'  => true,
-            'amount' => $giftCard->amount,
+            'total_amount' => $giftCard->amount,
             'code'   => $giftCard->code,
+            'remaining_amount' => $remainingAmount, // Assuming full amount is available
         ]);
     }
 }

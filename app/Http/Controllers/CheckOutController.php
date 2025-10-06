@@ -8,6 +8,7 @@ use App\Models\BundleProduct;
 use App\Models\Card;
 use App\Models\Cart;
 use App\Models\GiftCardCodes;
+use App\Models\GiftCardHistory;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariation;
@@ -197,7 +198,7 @@ class CheckOutController extends Controller
 
     public function createPaymentIntent(Request $request)
     {
-        dd($request->all());
+        // dd($request->all());
         $productsMeta   = is_string($request->products_meta_data) ? json_decode($request->products_meta_data, true) : $request->products_meta_data;
         $usersMeta      = is_string($request->users_meta_data) ? json_decode($request->users_meta_data, true) : $request->users_meta_data;
         $deliveryMeta   = is_string($request->delivery_meta_data) ? json_decode($request->delivery_meta_data, true) : $request->delivery_meta_data;
@@ -275,9 +276,10 @@ class CheckOutController extends Controller
         $currency = $request->input('currency', 'usd');
         $sessionId = $user ? null : session()->getId(); // for guest users
         $gift_cards_total = $request->input('giftCardsTotal', 0);
-        $amount = $amount + ($gift_cards_total * 100);
+        // $amount = $amount + ($gift_cards_total * 100);
 
         if ($amount <= 0) {
+            
             if ($request->type == 'gift_card') {
                 $giftcard = $this->giftCardOrder($gift_meta_data);
             } else if ($request->type == 'product') {
@@ -320,7 +322,12 @@ class CheckOutController extends Controller
                     'sub_total' => $request->input('subtotal', 0),
                 ]);
             }
-
+if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
+    $this->applyGiftCardToOrder(
+        $request->appliedGiftCardCode,
+        $request->appliedGiftCardAmount,
+    );
+}
             return response()->json([
                 'status'  => 'ok',
                 'message' => 'Order placed successfully (no payment needed).',
@@ -417,6 +424,12 @@ class CheckOutController extends Controller
                     ]);
                 }
 
+if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
+    $this->applyGiftCardToOrder(
+        $request->appliedGiftCardCode,
+        $request->appliedGiftCardAmount,
+    );
+}
 
                 return response()->json([
                     'status' => 'ok',
@@ -494,7 +507,12 @@ class CheckOutController extends Controller
 
                 ]);
             }
-
+if ($request->appliedGiftCardAmount > 0 && !empty($request->appliedGiftCardCode)) {
+    $this->applyGiftCardToOrder(
+        $request->appliedGiftCardCode,
+        $request->appliedGiftCardAmount,
+    );
+}
             return response()->json(['status' => 'ok', 'client_secret' => $paymentIntent->client_secret]);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
@@ -617,6 +635,7 @@ class CheckOutController extends Controller
         ]);
 
 
+
         return $order;
     }
 
@@ -663,4 +682,26 @@ class CheckOutController extends Controller
 
         return $created;
     }
+
+    
+    private function applyGiftCardToOrder($appliedGiftCardCode, $appliedGiftCardAmount)
+{
+    $giftCard = GiftCardCodes::where('code', $appliedGiftCardCode)->first();
+
+    if (!$giftCard) {
+        return false; 
+    }
+
+    GiftCardHistory::create([
+        'gift_card_id' => $giftCard->id,
+        'used_amount'  => $appliedGiftCardAmount,
+    ]);
+    $totalUsed = $giftCard->histories()->sum('used_amount');
+
+    if ($totalUsed >= $giftCard->amount) {
+        $giftCard->update(['status' => 'used']); 
+    }
+
+    return true;
+}
 }

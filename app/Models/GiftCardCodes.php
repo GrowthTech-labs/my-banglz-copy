@@ -15,5 +15,10 @@ class GiftCardCodes extends Model
         'status',
         'order_id'
     ];
+
+    public function histories()
+    {
+        return $this->hasMany(GiftCardHistory::class, 'gift_card_id');
+    }
  
 }

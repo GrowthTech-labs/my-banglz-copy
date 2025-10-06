@@ -410,7 +410,7 @@
         U.S Import Duties & Fees
         <span id="us-import-duties-amount">$0.00</span>
     </p>
-    <p id="discount-row" class="d-none" style="{{ $type === 'gift_card' ? 'display:none;' : '' }}">
+    <p id="discount-row" class="d-none" >
         Rewards Discount <span id="discount-amount">-$0.00</span>
     </p>
 
@@ -476,7 +476,9 @@
             window.GIFT_CARDS_TOTAL = {{ $giftCardsTotal ?? 0 }};
             window.TYPE = '{{ $type ?? '' }}';
             window. appliedGiftCardAmount = 0;
+            window.appliedGiftCardCode = '';
             window. appliedGiftCardMax = 0; // server gift card total for this code
+            APPLIED_GIFT_CARD_META = [];
             
         </script>
 
@@ -774,7 +776,9 @@
                         $.post("{{ route('checkout.createPaymentIntent') }}", {
                             amount: FINAL_TOTAL,
                             giftCardsTotal:window.GIFT_CARDS_TOTAL || 0,
-                            appliedGiftCardAmount: window.appliedGiftCardAmount || 0,
+                            appliedGiftCardAmount: window.appliedGiftCardAmount || 0, // ✅ amount used
+    appliedGiftCardCode: window.appliedGiftCardCode || '',     // ✅ single code
+     applied_gift_card_meta_data: JSON.stringify(window.APPLIED_GIFT_CARD_META || []), // ✅ full meta
                            type: window.TYPE || "",
                             us_import_duties: US_DUTIES,
                             rewards_discount: $('#discount-amount').text().replace('$', '').replace('-', '').replace(',', '') || 0,
@@ -870,9 +874,9 @@
                             amount: FINAL_TOTAL,
                             giftCardsTotal:window.GIFT_CARDS_TOTAL || 0,
                            type: window.TYPE || "",
-                            appliedGiftCardAmount: window.appliedGiftCardAmount || 0,
-
-                            us_import_duties: US_DUTIES,
+                           appliedGiftCardAmount: window.appliedGiftCardAmount || 0, // ✅ amount used
+    appliedGiftCardCode: window.appliedGiftCardCode || '',     // ✅ single code
+     applied_gift_card_meta_data: JSON.stringify(window.APPLIED_GIFT_CARD_META || []),                             us_import_duties: US_DUTIES,
                             rewards_discount: $('#discount-amount').text().replace('$', '').replace('-', '').replace(',', '') || 0,
                             subtotal: $('#subtotal-amount').text().replace('$', '').replace(',', '') || 0,
                             currency: currency,
@@ -1355,77 +1359,94 @@ function gatherFormData() {
 }
 </script>
 <script>
-    document.querySelector(".apply-btn").addEventListener("click", function () {
+  let appliedGiftCardCode = null; // track which code is applied
+
+document.querySelector(".apply-btn").addEventListener("click", function () {
     const code = document.querySelector("input[name='gift_card_code']").value.trim();
     if (!code) {
         Toast.fire({ icon: 'error', title: 'Please enter a gift card code' });
         return;
     }
- const checkGiftCardUrl = "{{ route('giftcards.check') }}";
-    // 🚨 Example AJAX call to backend
+
+    // 🚨 Prevent reapplying same code without removing
+     if (window.appliedGiftCardCode === code && window.appliedGiftCardAmount > 0) {
+            Toast.fire({ icon: 'info', title: `Gift card already applied ($${window.appliedGiftCardAmount.toFixed(2)})` });
+            return;
+        }
+
+    const checkGiftCardUrl = "{{ route('giftcards.check') }}";
     fetch(`${checkGiftCardUrl}?code=${code}`)
         .then(res => res.json())
         .then(data => {
             if (data.valid) {
-                appliedGiftCardMax = data.amount;
+                appliedGiftCardMax = data.remaining_amount;
 
-                // Show modal to ask how much to use
-                Swal.fire({
-                    title: "Gift Card Found",
-                    html: `
-                        <p>Gift Card Balance: <strong>$${appliedGiftCardMax}</strong></p>
-                        <input id="giftCardUsage" type="number" class="swal2-input" 
-                               placeholder="Enter amount to use" min="1" max="${appliedGiftCardMax}">
-                    `,
-                    confirmButtonText: "Apply",
-                    showCancelButton: true,
-                    preConfirm: () => {
-                        const val = parseFloat(document.getElementById("giftCardUsage").value);
-                        if (isNaN(val) || val <= 0) {
-                            Swal.showValidationMessage("Amount must be greater than 0");
-                            return false;
-                        }
-                        if (val > appliedGiftCardMax) {
-                            Swal.showValidationMessage(`You can use up to $${appliedGiftCardMax}`);
-                            return false;
-                        }
-                        return val;
+              Swal.fire({
+    title: "Gift Card Found",
+    html: `
+        <p><strong>Total Value:</strong> $${data.total_amount}</p>
+        <p><strong>Used:</strong> $${(data.total_amount - data.remaining_amount).toFixed(2)}</p>
+        <p><strong>Available Balance:</strong> $${data.remaining_amount}</p>
+        <input id="giftCardUsage" type="number" class="swal2-input" 
+               placeholder="Enter amount to use" 
+               min="1" max="${data.remaining_amount}">
+    `,
+    confirmButtonText: "Apply",
+    showCancelButton: true,
+    preConfirm: () => {
+        const val = parseFloat(document.getElementById("giftCardUsage").value);
+        if (isNaN(val) || val <= 0) {
+            Swal.showValidationMessage("Amount must be greater than 0");
+            return false;
+        }
+        if (val > data.remaining_amount) {
+            Swal.showValidationMessage(`You can use up to $${data.remaining_amount}`);
+            return false;
+        }
+        return val;
+    }
+}).then(result => {
+                    if (result.isConfirmed) {
+                        const grandTotalEl = document.getElementById('grand-total');
+                        const currentTotal = parseFloat(
+                            (grandTotalEl?.textContent || grandTotalEl?.innerText || '0').replace(/[^0-9.-]+/g, "")
+                        ) || 0;
+
+                         window.appliedGiftCardAmount = Math.min(result.value, appliedGiftCardMax, currentTotal);
+                            window.appliedGiftCardCode = code;
+ window.APPLIED_GIFT_CARD_META = [{
+                                code: code,
+                                applied: window.appliedGiftCardAmount,
+                                total: data.total_amount,
+                                remaining: data.remaining_amount
+                            }];
+                        document.getElementById("applied-gift-card-row").classList.remove("d-none");
+                        document.getElementById("applied-gift-card-amount").textContent = `-$${appliedGiftCardAmount.toFixed(2)}`;
+
+                        updateTotals(
+                            parseInt(document.getElementById("points-box")?.dataset.value || 0),
+                            parseInt(document.getElementById("shipping-box")?.dataset.value || 0)
+                        );
+
+                        Toast.fire({
+                            icon: 'success',
+                            title: `Gift Card Applied: $${appliedGiftCardAmount.toFixed(2)}`
+                        });
                     }
-                }).then(result => {
-                   if (result.isConfirmed) {
-    // get current grand total before applying gift card
-    const grandTotalEl = document.getElementById('grand-total');
-    const currentTotal = parseFloat(
-        (grandTotalEl?.textContent || grandTotalEl?.innerText || '0').replace(/[^0-9.-]+/g, "")
-    ) || 0;
-
-    // cap usage to not exceed gift card balance OR order total
-    appliedGiftCardAmount = Math.min(result.value, appliedGiftCardMax, currentTotal);
-
-    document.getElementById("applied-gift-card-row").classList.remove("d-none");
-    document.getElementById("applied-gift-card-amount").textContent = `-$${appliedGiftCardAmount.toFixed(2)}`;
-
-    updateTotals(
-        parseInt(document.getElementById("points-box")?.dataset.value || 0),
-        parseInt(document.getElementById("shipping-box")?.dataset.value || 0)
-    );
-
-    Toast.fire({
-        icon: 'success',
-        title: `Gift Card Applied: $${appliedGiftCardAmount.toFixed(2)}`
-    });
-}
-
                 });
             } else {
                 Toast.fire({ icon: 'error', title: 'Invalid or expired gift card code' });
             }
         });
 });
+
 document.addEventListener("click", function(e) {
     if (e.target.closest("#remove-gift-card")) {
         appliedGiftCardAmount = 0;
         appliedGiftCardMax = 0;
+         window.appliedGiftCardAmount = 0;
+            window.appliedGiftCardCode = '';
+            window.APPLIED_GIFT_CARD_META = [];
         document.getElementById("applied-gift-card-row").classList.add("d-none");
         updateTotals(
             parseInt(document.getElementById("points-box")?.dataset.value || 0),
