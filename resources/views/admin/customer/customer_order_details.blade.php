@@ -3,289 +3,739 @@
 @section('content')
 @include('components.includes.admin.navbar')
 
+<style>
+    /* --- Shopify-Like Clean Layout + tweaks to match screenshot --- */
+    body {
+        background-color: #f4f6f8;
+    }
+
+    .content-wrapper {
+        padding: 18px 0;
+    }
+
+    .order-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .order-top-left {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .order-meta-line {
+        color: #6c757d;
+        font-size: 0.95rem;
+        margin-top: 6px;
+    }
+
+    .order-container {
+        display: flex;
+        gap: 1.5rem;
+        align-items: flex-start;
+    }
+
+    /* Left: Order + Items */
+    .order-main {
+        flex: 1 1 65%;
+        min-width: 620px;
+    }
+
+    /* Right: Customer + Address */
+    .order-sidebar {
+        flex: 1 1 32%;
+        min-width: 300px;
+    }
+
+    .card {
+        border: 0;
+        border-radius: 10px;
+        box-shadow: 0 1px 6px rgba(16,24,40,0.06);
+        background: #fff;
+    }
+
+    .card-header {
+        background: #fff;
+        border-bottom: 1px solid #efefef;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    /* Badges */
+    .badge-unfulfilled {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .badge-fulfilled {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .badge-paid {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .badge-unpaid {
+        background-color: #e9ecef;
+        color: #495057;
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    /* Main fulfillment header inside left card */
+    .fulfillment-header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px;
+        border: 1px solid #f0f0f0;
+        border-radius: 8px;
+        background: #fff;
+        margin-bottom: 12px;
+    }
+
+    .fulfillment-left {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .shipping-method {
+        color: #6c757d;
+        background: transparent;
+        font-size: 0.95rem;
+    }
+
+    /* Horizontal Product Rows */
+    .product-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid #f0f0f0;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        background: #fff;
+    }
+
+    .product-thumb {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+        border: 1px solid #ececec;
+        object-fit: contain;
+        background: #fff;
+    }
+
+    .product-main {
+        flex: 1 1 auto;
+    }
+
+    .product-title {
+        font-weight: 600;
+        margin: 0;
+        font-size: 14px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .product-variant {
+        font-size: 13px;
+        color: #6c757d;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .product-sku {
+        font-size: 12px;
+        color: #9098a0;
+        margin-top: 4px;
+    }
+
+    .product-price-col {
+        text-align: right;
+        min-width: 160px;
+    }
+
+    .product-price-col .line {
+        font-size: 14px;
+        color: #6c757d;
+    }
+
+    .product-price-col .total {
+        font-weight: 600;
+        margin-top: 6px;
+        display: block;
+    }
+
+    .qty-pill {
+        display:inline-block;
+        min-width:36px;
+        text-align:center;
+        border-radius:16px;
+        padding:4px 8px;
+        background:#f1f3f5;
+        color:#495057;
+        font-weight:600;
+        font-size:13px;
+        margin-left:6px;
+    }
+
+    /* Buttons */
+    .order-actions {
+        display:flex;
+        gap:10px;
+        justify-content:flex-end;
+        margin-top: 12px;
+    }
+
+    .btn-fulfill {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .btn-fulfill:hover {
+        filter: brightness(0.98);
+    }
+
+    .btn-shipping {
+        background: #111827;
+        color: #fff;
+        border: 0;
+    }
+
+    .btn-disabled {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    /* Amount card */
+    .amount-card {
+        border-radius: 8px;
+        border: 1px solid #efefef;
+        padding: 12px;
+        background: #fff;
+        margin-top: 12px;
+    }
+
+    .amount-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed #f1f1f1;
+        font-size: 14px;
+    }
+
+    .amount-row:last-child {
+        border-bottom: 0;
+    }
+
+    .amount-row .label {
+        color: #6c757d;
+    }
+
+    .amount-row .value {
+        font-weight: 600;
+    }
+
+    .amount-card .heading {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:8px;
+    }
+
+    .amount-card .small-muted {
+        color:#6c757d;
+        font-size:13px;
+    }
+
+    /* Order summary */
+    .order-summary {
+        border-top: 1px solid #efefef;
+        margin-top: 12px;
+        padding-top: 12px;
+    }
+
+    /* Right column small cards */
+    .info-block + .info-block {
+        margin-top: 12px;
+    }
+
+    /* responsive tweaks */
+    @media (max-width: 992px) {
+        .order-main { min-width: 100%; }
+        .order-sidebar { min-width: 100%; }
+    }
+</style>
+
 <main class="content-wrapper">
-    <div class="container-fluid py-3">
+    <div class="container-fluid">
 
-        <!-- Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="mb-0">Order Details - {{ $order->order_id }}</h3>
-            <a href="{{ route('admin.customer.orders', $order->user_id) }}" class="btn btn-secondary btn-sm">← Back</a>
-        </div>
+        {{-- Top header: Order #, payment badge, fulfillment badge --}}
+        <div class="order-top">
+            <div class="order-top-left">
+                <h4 class="mb-0">#{{ $order->order_id }}</h4>
 
-        <!-- Order Info -->
-        <div class="card mb-4 shadow-sm">
-            <div class="card-body">
-                <p><strong>Customer:</strong> {{ $order->user_meta_data['name'] ?? '' }} {{ $order->user_meta_data['last_name'] ?? '' }}</p>
-                <p><strong>Email:</strong> {{ $order->email }}</p>
-                <p><strong>Date:</strong> {{ $order->created_at->format('M d, Y H:i') }}</p>
-                <p><strong>Subtotal:</strong> ${{ number_format($order->sub_total, 2) }}</p>
-                <p><strong>Tax:</strong> ${{ number_format($order->tax, 2) }}</p>
-                <p><strong>Shipping Fee:</strong>
-                    @if($order->shipping_fee == 0)
-                        Free
-                    @else
-                        ${{ number_format($order->shipping_fee, 2) }}
-                    @endif
-                </p>
+                {{-- Payment status badge logic (try multiple common keys) --}}
+                @php
+                    $paymentStatus = $order->payment_status ?? ($order->is_paid ?? null);
+                    $isPaid = false;
+                    if (is_string($paymentStatus)) {
+                        $isPaid = strtolower($paymentStatus) === 'paid' || strtolower($paymentStatus) === 'completed' || strtolower($paymentStatus) === 'true';
+                    } elseif (is_bool($paymentStatus)) {
+                        $isPaid = $paymentStatus === true;
+                    } elseif (is_int($paymentStatus)) {
+                        $isPaid = $paymentStatus === 1;
+                    }
+                    $fulfillmentBadgeClass = 'badge-unfulfilled';
+                    $fulfillmentText = ucfirst($order->status ?? 'pending');
 
-                @if($order->us_import_duties > 0)
-                    <p><strong>U.S Import Duties & Fees:</strong> ${{ number_format($order->us_import_duties, 2) }}</p>
+                    if (($order->status ?? '') === 'pending') {
+                        $fulfillmentBadgeClass = 'badge-unfulfilled';
+                        $fulfillmentText = 'Unfulfilled';
+                    } elseif (($order->status ?? '') === 'completed') {
+                        $fulfillmentBadgeClass = 'badge-fulfilled';
+                        $fulfillmentText = 'Fulfilled';
+                    } else {
+                        // other states keep neutral
+                        $fulfillmentBadgeClass = 'badge-unpaid';
+                        $fulfillmentText = ucfirst($order->status ?? 'Unknown');
+                    }
+                @endphp
+
+                @if($isPaid)
+                    <span class="badge badge-paid ms-2">Paid</span>
+                @else
+                    <span class="badge badge-unpaid ms-2">Unpaid</span>
                 @endif
 
-                @if($order->applied_points > 0)
-                    <p><strong>Used Points:</strong> {{ number_format($order->applied_points, 2) }}</p>
-                @endif
+                <span class="badge {{ $fulfillmentBadgeClass }} ms-2">{{ $fulfillmentText }}</span>
+            </div>
 
-                @if($order->rewards_discount > 0)
-                    <p><strong>Reward Discount:</strong> ${{ number_format($order->rewards_discount, 2) }}</p>
-                @endif
-                 {{-- ✅ Gift Card Applied --}}
-    @if(!empty($order->appliedgiftcard) && $order->appliedgiftcard > 0)
-        <p><strong>Gift Card Applied:</strong> -${{ number_format($order->appliedgiftcard, 2) }}</p>
-    @endif
-                <p><strong>Total:</strong> ${{ number_format($order->total_amount, 2) }}</p>
-
-                <!-- Status Update -->
-                <form id="updateStatusForm" class="d-flex align-items-center gap-2">
-                    @csrf
-                    <label for="status" class="me-2 fw-bold">Status:</label>
-                    <select name="status" id="status" class="form-select form-select-sm w-auto">
-                        @foreach([
-                            'pending' => 'Pending',
-                            'processing' => 'Processing',
-                            'on_the_way' => 'On the Way',
-                            'delivered' => 'Delivered',
-                            'completed' => 'Completed',
-                            'cancelled' => 'Cancelled',
-                            'returned' => 'Returned',
-                        ] as $value => $label)
-                            <option value="{{ $value }}" {{ $order->status === $value ? 'selected' : '' }}>
-                                {{ $label }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <button type="submit" class="btn btn-sm btn-primary">Update</button>
-                </form>
+            {{-- Right side top actions placeholder (we removed refund/edit/print per instruction) --}}
+            <div class="order-top-right text-end">
+                {{-- optional future controls --}}
             </div>
         </div>
 
-        <!-- Delivery Details -->
-        @if(!empty($deliverMetaData))
-            <div class="card mb-4 shadow-sm">
-                <div class="card-header bg-light fw-bold">Delivery Details</div>
-                <div class="card-body">
-                    <p><strong>Address:</strong> {{ $deliverMetaData['address'] ?? '' }}</p>
-                    <p><strong>Country:</strong> {{ $deliverMetaData['country'] ?? '' }} ({{ $deliverMetaData['country_iso'] ?? '' }})</p>
-                    <p><strong>State/Province:</strong> {{ $deliverMetaData['state_province'] ?? '' }}</p>
-                    <p><strong>City:</strong> {{ $deliverMetaData['city'] ?? '' }}</p>
-                    <p><strong>Street:</strong> {{ $deliverMetaData['street'] ?? '' }}</p>
-                    <p><strong>Postcode:</strong> {{ $deliverMetaData['postcode'] ?? '' }}</p>
+        {{-- Order meta line: date and source --}}
+        <div class="order-meta-line mb-3">
+            @php
+                // human readable date
+                $orderDate = optional($order->created_at)->format('F j, Y \a\t g:i a') ?? '';
+                // order source / channel fallback
+                $orderSource = $order->source ?? $order->channel ?? 'Online Store';
+            @endphp
+            {{ $orderDate }} @if($orderDate) from @endif {{ $orderSource }}
+        </div>
 
-                    @if(!empty($deliverMetaData['latitude']) && !empty($deliverMetaData['longitude']))
-                        <p>
-                            <strong>Location:</strong>
-                            <a href="https://www.google.com/maps?q={{ $deliverMetaData['latitude'] }},{{ $deliverMetaData['longitude'] }}" target="_blank" class="text-primary">
-                                View on Map
-                            </a>
-                        </p>
-                    @endif
-                </div>
-            </div>
-        @endif
+        <div class="order-container">
 
+            {{-- LEFT: Main card with fulfillment header, shipping method, products --}}
+            <div class="order-main">
+                <div class="card mb-4">
+                    <div class="card-header"></div>
+                    <div class="card-body">
 
-        <!-- Products Section -->
-        <div class="card shadow-sm">
-            <div class="card-header bg-light fw-bold">Products</div>
-            <div class="card-body">
-
-                {{-- Single Products --}}
-                @if(!empty($productsMetaData['Products']))
-                    <h6 class="fw-bold mb-3">Single Products</h6>
-                    <div class="row">
-                        @foreach($productsMetaData['Products'] as $item)
-                            @php
-                                $product = $item['product'] ?? [];
-                                $imageFile = $product['images'][0] ?? 'default.jpg';
-                                $image = asset('assets/images/products/' . $imageFile);
-                                $isPre = isset($product['is_pre_order']) && (int)$product['is_pre_order'] === 1;
-                            @endphp
-
-                            <div class="col-md-4 mb-3">
-                                <div class="card h-100 shadow-sm">
-                                    <div class="card-body text-center">
-                                        <img src="{{ $image }}" alt="product" class="img-fluid mb-2" style="max-height:120px; object-fit:contain;">
-                                        <div class="d-flex justify-content-center align-items-center mb-2">
-                                            <h6 class="fw-bold mb-0 me-2">{{ $product['name'] ?? '' }}</h6>
-                                            @if($isPre)
-                                                <span class="badge bg-warning text-dark">Pre-order</span>
-                                            @endif
-                                        </div>
-
-                                        <p class="mb-1"><strong>Qty:</strong> {{ $item['qty'] }}</p>
-                                        <p class="mb-1"><strong>Price:</strong> ${{ number_format($item['final_price'], 2) }}</p>
-                                        <p class="mb-0"><strong>Total:</strong> ${{ number_format($item['line_total'], 2) }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-
-                {{-- Bundles --}}
-                @if(!empty($productsMetaData['Bundle']))
-                    <h6 class="fw-bold mt-4 mb-3">Bundles</h6>
-                    @foreach($productsMetaData['Bundle'] as $bundle)
+                        {{-- Fulfillment header (single div combining Unfulfilled (x) and shipping provider) --}}
                         @php
-                            $firstBundleProduct = $bundle['bundle']['products'][0] ?? null;
-                            $firstProduct = $firstBundleProduct['product'] ?? [];
-                            $firstImageFile = $firstProduct['images'][0] ?? 'default.jpg';
-                            $firstImage = asset('assets/images/products/' . $firstImageFile);
-                            $firstIsPre = isset($firstProduct['is_pre_order']) && (int)$firstProduct['is_pre_order'] === 1;
+                            $productsCount = 0;
+                            if (!empty($productsMetaData['Products'])) {
+                                $productsCount += count($productsMetaData['Products']);
+                            }
+                            if (!empty($productsMetaData['Bundle'])) {
+                                $productsCount += count($productsMetaData['Bundle']);
+                            }
+                            // shipping title fallback
+                            $shippingTitle = $order->shipping_title ?? $order->shipping_method ?? $order->shipping_service ?? ($order->shipping_name ?? 'Banglez Online Shipping');
                         @endphp
 
-                        <div class="card mb-4 shadow-sm">
-                            <div class="card-body">
-                                <p><strong>Bundle Total:</strong> ${{ number_format($bundle['line_total'], 2) }}</p>
-                                <div class="d-flex align-items-center">
-                                    <!-- Image -->
-                                    <div class="me-3">
-                                        <img id="bundleImage{{ $loop->index }}" src="{{ $firstImage }}" alt="bundle-product" class="img-fluid" style="max-width:120px; object-fit:contain;">
+                        <div class="fulfillment-header">
+                            <div class="fulfillment-left">
+                                <span class="badge {{ $fulfillmentBadgeClass }}">{{ $fulfillmentText }} ({{ $productsCount }})</span>
+                            <span class="shipping-method">
+    <svg xmlns="http://www.w3.org/2000/svg" class="me-1" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0a5 5 0 0 0-5 5c0 3.75 5 11 5 11s5-7.25 5-11a5 5 0 0 0-5-5zm0 7.5A2.5 2.5 0 1 1 8 2.5a2.5 2.5 0 0 1 0 5z"/>
+    </svg>
+    {{ $shippingTitle }}
+</span>
+
+                            </div>
+                            <div class="text-end"></div>
+                        </div>
+
+                        {{-- Shipping method (one-line) --}}
+                        <div class="mb-3">
+                            <i class="bi bi-truck" aria-hidden="true"></i>
+                            <span class="ms-2 text-muted">{{ $order->shipping_description ?? ($order->shipping_title ?? 'Free Standard Shipping') }}</span>
+                        </div>
+
+                        {{-- Product list: single products --}}
+                        @if(!empty($productsMetaData['Products']))
+                            @foreach($productsMetaData['Products'] as $item)
+                                @php
+                                    $product = $item['product'] ?? [];
+                                    $imageFile = $product['images'][0] ?? 'default.jpg';
+                                    $image = asset('assets/images/products/' . $imageFile);
+                                    $variantText = $item['variant_name'] ?? $item['variant'] ?? ($item['variation'] ?? ($product['variant'] ?? ''));
+                                    $sku = $item['sku'] ?? $product['sku'] ?? ($item['product_sku'] ?? '');
+                                    $qty = $item['qty'] ?? ($item['quantity'] ?? 1);
+                                    $price = $item['final_price'] ?? ($item['price'] ?? 0);
+                                    $lineTotal = $item['line_total'] ?? ($qty * $price);
+                                @endphp
+
+                                <div class="product-row">
+                                    <img src="{{ $image }}" alt="thumb" class="product-thumb">
+
+                                    <div class="product-main">
+                                        <p class="product-title">
+                                            {{ $product['name'] ?? 'Product' }}
+                                        </p>
+
+                                        @if(!empty($variantText))
+                                            <span class="product-variant">{{ $variantText }}</span>
+                                        @endif
+
+                                        @if(!empty($sku))
+                                            <div class="product-sku">SKU: {{ $sku }}</div>
+                                        @endif
                                     </div>
 
-                                    <!-- Details -->
-                                    <div>
-                                        <div class="d-flex align-items-center mb-2">
-                                            <select class="form-select form-select-sm me-2 bundleProductSelect" data-index="{{ $loop->index }}">
-                                                @foreach($bundle['bundle']['products'] as $i => $bundleProduct)
-                                                    <option value="{{ $i }}"
-                                                            data-image="{{ asset('assets/images/products/' . ($bundleProduct['product']['images'][0] ?? 'default.jpg')) }}"
-                                                            data-qty="{{ $bundleProduct['qty'] ?? '' }}"
-                                                            data-price="{{ $bundleProduct['price'] ?? '' }}"
-                                                            data-pre="{{ isset($bundleProduct['product']['is_pre_order']) ? (int)$bundleProduct['product']['is_pre_order'] : 0 }}">
-                                                        {{ $bundleProduct['product']['name'] ?? '' }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-
-                                            <!-- Badge container for selected product -->
-                                            <div id="bundlePrebadge{{ $loop->index }}">
-                                                @if($firstIsPre)
-                                                    <span class="badge bg-warning text-dark">Pre-order</span>
-                                                @endif
-                                            </div>
-                                        </div>
-
-                                        <div id="bundleDetails{{ $loop->index }}">
-                                            <p class="mb-1"><strong>Qty:</strong> {{ $bundle['bundle']['products'][0]['qty'] ?? '' }}</p>
-                                            <p class="mb-0"><strong>Price:</strong> ${{ number_format($bundle['bundle']['products'][0]['price'] ?? 0, 2) }}</p>
-                                        </div>
+                                    <div class="product-price-col">
+                                        <div class="line">${{ number_format((float)$price, 2) }} × {{ $qty }}</div>
+                                        <div class="total">${{ number_format((float)$lineTotal, 2) }}</div>
                                     </div>
                                 </div>
-                            </div>
+                            @endforeach
+                        @endif
+
+                        {{-- Bundles (keeps dropdown) --}}
+                        @if(!empty($productsMetaData['Bundle']))
+                            <h6 class="fw-bold mt-3 mb-2">Bundles</h6>
+                            @foreach($productsMetaData['Bundle'] as $bundle)
+                                @php
+                                    $firstBundleProduct = $bundle['bundle']['products'][0] ?? null;
+                                    $firstProduct = $firstBundleProduct['product'] ?? [];
+                                    $firstImageFile = $firstProduct['images'][0] ?? 'default.jpg';
+                                    $firstImage = asset('assets/images/products/' . $firstImageFile);
+                                    $firstQty = $firstBundleProduct['qty'] ?? 1;
+                                    $firstPrice = $firstBundleProduct['price'] ?? 0;
+                                @endphp
+
+                                <div class="product-row">
+                                    <img id="bundleImage{{ $loop->index }}" src="{{ $firstImage }}" alt="bundle" class="product-thumb">
+
+                                    <div class="product-main">
+
+                                        <select class="form-select form-select-sm bundleProductSelect" data-index="{{ $loop->index }}" style="max-width:320px;">
+                                            @foreach($bundle['bundle']['products'] as $i => $bundleProduct)
+                                                <option value="{{ $i }}"
+                                                    data-image="{{ asset('assets/images/products/' . ($bundleProduct['product']['images'][0] ?? 'default.jpg')) }}"
+                                                    data-qty="{{ $bundleProduct['qty'] ?? 1 }}"
+                                                    data-price="{{ $bundleProduct['price'] ?? 0 }}"
+                                                    data-pre="{{ isset($bundleProduct['product']['is_pre_order']) ? (int)$bundleProduct['product']['is_pre_order'] : 0 }}">
+                                                    {{ $bundleProduct['product']['name'] ?? 'Product' }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    <div class="product-price-col">
+                                        <div class="line">${{ number_format((float)$firstPrice, 2) }} × {{ $firstQty }}</div>
+                                        <div class="total">${{ number_format((float)($bundle['line_total'] ?? ($firstPrice * $firstQty)), 2) }}</div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+
+                        {{-- AMOUNT DETAILS CARD (placed under products) --}}
+                        @php
+                            // payment/payout amounts fallback
+                            $paidAmount = $order->paid_amount ?? $order->paid_total ?? ($isPaid ? ($order->total_amount ?? 0) : 0);
+                            $taxName = $order->tax_name ?? $order->tax_label ?? 'Taxes';
+                            $taxRate = isset($order->tax_rate) ? (float)$order->tax_rate : (isset($order->tax_percent) ? (float)$order->tax_percent : null);
+
+                            // shipping weight info fallback string (if you keep it in order)
+                            $shippingWeightInfo = $order->shipping_weight_info ?? ($order->shipping_weight_text ?? null);
+                            $shippingLabel = $order->shipping_title ?? $order->shipping_method ?? 'Free Standard Shipping';
+                        @endphp
+
+                       @php
+    // Ensure the helper variables exist
+    $productsCount = $productsCount ?? (
+        (!empty($productsMetaData['Products']) ? count($productsMetaData['Products']) : 0)
+        + (!empty($productsMetaData['Bundle']) ? count($productsMetaData['Bundle']) : 0)
+    );
+
+    // Payment / shipping / tax fallbacks
+    $isPaid = $isPaid ?? ((
+        is_string($order->payment_status ?? null) && strtolower($order->payment_status) === 'paid'
+    ) || ($order->is_paid ?? false));
+
+    $paidAmount = $order->paid_amount ?? $order->paid_total ?? ($isPaid ? ($order->total_amount ?? 0) : 0);
+    $shippingLabel = $order->shipping_title ?? $order->shipping_method ?? 'Free Standard Shipping';
+    $shippingWeightInfo = $order->shipping_weight_info ?? $order->shipping_weight_text ?? null;
+    $taxName = $order->tax_name ?? $order->tax_label ?? 'Taxes';
+    $taxRate = isset($order->tax_rate) ? (float)$order->tax_rate : (isset($order->tax_percent) ? (float)$order->tax_percent : null);
+
+    // Discounts / adjustments
+    $appliedGift = $order->appliedgiftcard ?? 0;
+    $appliedPoints = $order->applied_points ?? 0;
+    $rewardsDiscount = $order->rewards_discount ?? 0;
+@endphp
+
+<div class="amount-card">
+    <div class="heading">
+        <div>
+            @if($isPaid)
+                <span class="badge badge-paid">Paid</span>
+            @else
+                <span class="badge badge-unpaid">Unpaid</span>
+            @endif
+        </div>
+        <div class="small-muted">Payment</div>
+    </div>
+
+    <div class="amount-row">
+        <div class="label">Subtotal <div class="small-muted">({{ $productsCount }} items)</div></div>
+        <div class="value">${{ number_format($order->sub_total ?? 0, 2) }}</div>
+    </div>
+
+    <div class="amount-row">
+        <div class="label">Shipping <div class="small-muted">
+            {{-- Show shipping label and optional weight/info --}}
+            {{ $shippingLabel }}
+            @if(!empty($shippingWeightInfo))
+                ({{ $shippingWeightInfo }})
+            @endif
+        </div></div>
+
+        <div class="value">
+            @if( (float)($order->shipping_fee ?? 0) == 0 )
+                Free
+            @else
+                ${{ number_format($order->shipping_fee, 2) }}
+            @endif
+        </div>
+    </div>
+
+    <div class="amount-row">
+        <div class="label">
+            {{ $taxName }}
+            @if(!is_null($taxRate))
+                <small class="small-muted"> {{ rtrim(rtrim(number_format($taxRate,2), '0'), '.') }}%</small>
+            @endif
+        </div>
+        <div class="value">${{ number_format($order->tax ?? 0, 2) }}</div>
+    </div>
+
+    @if(!empty($order->us_import_duties) && (float)$order->us_import_duties > 0)
+        <div class="amount-row">
+            <div class="label">U.S Import Duties & Fees</div>
+            <div class="value">${{ number_format($order->us_import_duties, 2) }}</div>
+        </div>
+    @endif
+
+    @if(!empty($appliedPoints) && (float)$appliedPoints > 0)
+        <div class="amount-row">
+            <div class="label">Used Points</div>
+            <div class="value">{{ number_format($appliedPoints, 2) }}</div>
+        </div>
+    @endif
+
+    @if(!empty($rewardsDiscount) && (float)$rewardsDiscount > 0)
+        <div class="amount-row">
+            <div class="label">Reward Discount</div>
+            <div class="value">- ${{ number_format($rewardsDiscount, 2) }}</div>
+        </div>
+    @endif
+
+    @if(!empty($appliedGift) && (float)$appliedGift > 0)
+        <div class="amount-row">
+            <div class="label">Gift Card Applied</div>
+            <div class="value">- ${{ number_format($appliedGift, 2) }}</div>
+        </div>
+    @endif
+
+    {{-- Total --}}
+    <div class="amount-row" style="border-top:1px solid #efefef; margin-top:8px; padding-top:12px;">
+        <div class="label">Total</div>
+        <div class="value">${{ number_format($order->total_amount ?? 0, 2) }}</div>
+    </div>
+
+    {{-- Paid amount (bottom) --}}
+    <div class="amount-row" style="margin-top:8px;">
+        <div class="label">Paid</div>
+        <div class="value">${{ number_format($paidAmount ?? ($order->total_amount ?? 0), 2) }}</div>
+    </div>
+</div>
+
+
+                        {{-- Action Buttons (visual only) --}}
+                        <div class="order-actions">
+                            @php
+                                $isFulfilled = (($order->status ?? '') === 'completed');
+                            @endphp
+
+                            <a href="#" class="btn btn-sm btn-fulfill {{ $isFulfilled ? 'btn-disabled' : '' }}">Fulfill items</a>
+                            <a href="#" class="btn btn-sm btn-shipping {{ $isFulfilled ? 'btn-disabled' : '' }}">Create shipping label</a>
                         </div>
-                    @endforeach
+
+                        {{-- Status update form kept for admin usage --}}
+                        <form id="updateStatusForm" class="mt-3 d-flex align-items-center gap-2">
+                            @csrf
+                            <label for="status" class="fw-bold mb-0">Status:</label>
+                            <select name="status" id="status" class="form-select form-select-sm w-auto">
+                                @foreach([
+                                    'pending' => 'Pending',
+                                    'processing' => 'Processing',
+                                    'on_the_way' => 'On the Way',
+                                    'delivered' => 'Delivered',
+                                    'completed' => 'Completed',
+                                    'cancelled' => 'Cancelled',
+                                    'returned' => 'Returned',
+                                ] as $value => $label)
+                                    <option value="{{ $value }}" {{ ($order->status === $value) ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+            {{-- RIGHT: Customer / Notes / Shipping consolidated into one sidebar card block --}}
+            <div class="order-sidebar">
+                <div class="card info-block">
+                    <div class="card-header">Notes</div>
+                    <div class="card-body">
+                        <p class="mb-0 text-muted">{{ $order->notes ?? 'No notes from customer' }}</p>
+                    </div>
+                </div>
+
+                <div class="card info-block">
+                    <div class="card-header">Customer</div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>{{ $order->user_meta_data['name'] ?? '' }} {{ $order->user_meta_data['last_name'] ?? '' }}</strong></p>
+                        <p class="mb-1 text-muted">{{ $order->email ?? '' }}</p>
+                        <p class="mb-0"><small>{{ (!empty($order->user_meta_data['order_count']) ? $order->user_meta_data['order_count'].' order(s)' : '') }}</small></p>
+                    </div>
+                    
+                @if(!empty($deliverMetaData) || !empty($order->address))
+                    <div class="card info-block">
+                        <div class="card-header">Shipping address</div>
+                        <div class="card-body">
+                            @php
+                                $addr = $deliverMetaData ?? ($order->address ?? []);
+                            @endphp
+
+                            @if(!empty($addr['name'])) <p class="mb-1"><strong>{{ $addr['name'] }}</strong></p> @endif
+                            <p class="mb-1">{{ $addr['address'] ?? ($addr['line1'] ?? '') }}</p>
+                            <p class="mb-1">{{ $addr['city'] ?? '' }} {{ $addr['state_province'] ?? '' }} {{ $addr['postcode'] ?? '' }}</p>
+                            <p class="mb-1">{{ $addr['country'] ?? '' }}</p>
+                            @if(!empty($order->user_meta_data['phone'])) <p class="mb-1">📞 {{ $order->user_meta_data['phone'] }}</p> @endif
+
+                            @if(!empty($addr['latitude']) && !empty($addr['longitude']))
+                                <p class="mt-2"><a href="https://www.google.com/maps?q={{ $addr['latitude'] }},{{ $addr['longitude'] }}" target="_blank">View map</a></p>
+                            @endif
+                        </div>
+                    </div>
                 @endif
+                </div>
 
             </div>
-        </div>
 
+        </div>
     </div>
 </main>
 @endsection
 
 @section('admininsertjavascript')
-<script src="https://cdn.datatables.net/1.12.1/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.12.1/js/dataTables.bootstrap4.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-    $(document).ready(function() {
-        // Status update
+    $(function() {
+
+        // --- Order Status Update (same logic as before) ---
         $('#updateStatusForm').on('submit', function(e) {
             e.preventDefault();
-
-            let form = $(this);
-            let url = "{{ route('admin.orders.updateStatus', $order->id) }}";
-            let formData = form.serialize();
+            const form = $(this);
+            const url = "{{ route('admin.orders.updateStatus', $order->id) }}";
 
             Swal.fire({
-                title: 'Are you sure?',
-                text: "Do you want to update the order status?",
+                title: 'Update Order Status?',
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonText: 'Yes, update',
+                confirmButtonText: 'Yes, Update',
                 cancelButtonText: 'Cancel',
-                reverseButtons: true
             }).then((result) => {
                 if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Updating...',
-                        text: 'Please wait while we update the status.',
-                        allowOutsideClick: false,
-                        allowEscapeKey: false,
-                        didOpen: () => {
-                            Swal.showLoading();
-                        }
-                    });
+                    Swal.showLoading();
 
-                    $.ajax({
-                        url: url,
-                        method: "POST",
-                        data: formData,
-                        success: function(response) {
+                    $.post(url, form.serialize())
+                        .done(res => {
                             Swal.fire({
                                 icon: 'success',
-                                title: 'Updated!',
-                                text: response.message || 'Order status updated successfully',
-                                timer: 2000,
+                                title: 'Updated',
+                                text: res.message || 'Order status updated successfully!',
+                                timer: 1500,
                                 showConfirmButton: false
-                            }).then(() => {
-                                location.reload();
-                            });
-                        },
-                        error: function(xhr) {
+                            }).then(() => location.reload());
+                        })
+                        .fail(xhr => {
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Error!',
-                                text: xhr.responseJSON?.message || 'Something went wrong!',
+                                text: xhr.responseJSON?.message || 'Something went wrong!'
                             });
-                        }
-                    });
+                        });
                 }
             });
         });
 
-        // Bundle product dropdown change
+        // --- Bundle Dropdown Change (keeps original functionality) ---
         $('.bundleProductSelect').on('change', function() {
-            let index = $(this).data('index');
+            const index = $(this).data('index');
             const opt = $(this).find('option:selected');
 
-            const image = opt.data('image') || "{{ asset('assets/images/products/default.jpg') }}";
-            const qty = opt.data('qty') || '';
-            const price = opt.data('price') || 0;
-            const isPre = parseInt(opt.data('pre') || 0, 10);
-
-            // Update image
-            $('#bundleImage' + index).attr('src', image);
-
-            // Update details
-            $('#bundleDetails' + index).html(`
-                <p class="mb-1"><strong>Qty:</strong> ${qty}</p>
-                <p class="mb-0"><strong>Price:</strong> $${parseFloat(price).toFixed(2)}</p>
+            $('#bundleImage' + index).attr('src', opt.data('image'));
+            $('#bundleDetails' + index)?.html(`
+                <p class="mb-1"><strong>Qty:</strong> ${opt.data('qty')}</p>
+                <p class="mb-0"><strong>Price:</strong> $${parseFloat(opt.data('price')).toFixed(2)}</p>
             `);
 
-            // Toggle badge
-            if (isPre === 1) {
+            if (parseInt(opt.data('pre')) === 1) {
                 $('#bundlePrebadge' + index).html('<span class="badge bg-warning text-dark">Pre-order</span>');
             } else {
                 $('#bundlePrebadge' + index).html('');
             }
-        });
 
-        // trigger change on page load to initialize bundle badges/details
-        $('.bundleProductSelect').each(function() {
-            $(this).trigger('change');
-        });
+            // Also update the right-side price block (if present)
+            const price = parseFloat(opt.data('price') || 0).toFixed(2);
+            const qty = parseInt(opt.data('qty') || 1);
+            const total = (price * qty).toFixed(2);
+            $('#bundleImage' + index).closest('.product-row').find('.product-price-col .line').text(`$${price} × ${qty}`);
+            $('#bundleImage' + index).closest('.product-row').find('.product-price-col .total').text(`$${total}`);
+        }).trigger('change');
     });
 </script>
 @endsection
