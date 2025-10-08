@@ -97,6 +97,14 @@
                         height="30">
                     Customers</a>
             </li>
+<li class="nav-item ">
+                <a class="nav-link sidenav-item" href="{{ route('admin.orders') }}"><img
+                        src="{{asset('assets/images/admin/plots.svg')}}" class="icon-white pr-2" width="30"
+                        height="30">
+                    <img src="{{asset('assets/images/admin/blue-plots.png')}}" class="icon-blue pr-2" width="30"
+                        height="30">
+                    Orders</a>
+            </li>
 
 
 

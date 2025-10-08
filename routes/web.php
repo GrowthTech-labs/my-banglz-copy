@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\PageSettingController;
 use App\Http\Controllers\AboutUsController;
 use App\Http\Controllers\admin\CustomersController;
+use App\Http\Controllers\admin\OrderController as AdminOrderController;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\GiftCardController;
 use App\Http\Controllers\ResourceController;
@@ -189,7 +190,11 @@ Route::prefix('admin')->group(function () {
     Route::get('get-customer-orders-list/{id}', [CustomersController::class, 'get_customer_orders_list'])->name('admin.get-customer-orders-list');
     Route::get('orders/{id}', [CustomersController::class, 'show'])->name('admin.orders.show');
     Route::post('orders/{id}/status', [CustomersController::class, 'updateStatus'])->name('admin.orders.updateStatus');
-});
+    Route::get('get-orders-list', [AdminOrderController::class, 'get_orders_list'])->name('admin.get-orders-list');
+    Route::get('orders', function () {
+        return view('admin.order.order');
+    })->name('admin.orders');
+    });
 
 Route::get('/shop-all/{slug}/{subcategory?}', [ProductsController::class, 'shopAll'])->name('shop-all');
 // Route::get('/shop-all/{slug}', function () {
