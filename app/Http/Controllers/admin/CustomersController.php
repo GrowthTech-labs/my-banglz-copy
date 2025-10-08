@@ -160,7 +160,10 @@ public function show($id)
     } else {
         $order->appliedgiftcard = null;
     }
+    $userOrdersCount = Order::where('email', $order->email)->count();
+    $userMetaData['order_count'] = $userOrdersCount;
     $order->user_meta_data = $userMetaData;
+
     return view('admin.customer.customer_order_details', compact('order', 'productsMetaData','deliverMetaData'));
 }
 
