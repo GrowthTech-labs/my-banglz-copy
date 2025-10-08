@@ -4,6 +4,48 @@
 @include('components.includes.admin.navbar')
 
 <style>
+    /* --- Timeline Section --- */
+.timeline-body {
+    background: #fff;
+}
+
+.timeline-input textarea {
+    border-radius: 8px;
+    resize: none;
+}
+
+.timeline-list {
+    border-left: 2px solid #e5e7eb;
+    margin-left: 1rem;
+    padding-left: 1rem;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-dot {
+    position: absolute;
+    left: -1.3rem;
+    top: 0.35rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.timeline-content p {
+    margin-bottom: 0.25rem;
+}
+
+.timeline-content small {
+    font-size: 12px;
+}
+
     /* --- Shopify-Like Clean Layout + tweaks to match screenshot --- */
     body {
         background-color: #f4f6f8;
@@ -35,23 +77,35 @@
     }
 
     .order-container {
-        display: flex;
-        gap: 1.5rem;
-        align-items: flex-start;
-    }
+    display: flex;
+    gap: 1.5rem;
+    align-items: stretch; /* <-- stretch children to same height */
+}
 
-    /* Left: Order + Items */
-    .order-main {
-        flex: 1 1 65%;
-        min-width: 620px;
-    }
+/* keep main flexible */
+.order-main {
+    flex: 1 1 auto;
+    min-width: 520px; /* allow main to shrink a bit on small screens */
+}
 
-    /* Right: Customer + Address */
-    .order-sidebar {
-        flex: 1 1 32%;
-        min-width: 200px;
-    }
+/* make sidebar a bit narrower and a vertical flex column */
+.order-sidebar {
+    flex: 0 0 260px;   /* fixed-ish width (smaller than before) */
+    max-width: 260px;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+}
+.order-sidebar .info-block {
+    margin-bottom: 12px;
+}
 
+/* flexible spacer so sidebar content fills height and avoids empty space at bottom */
+.order-sidebar::after {
+    content: "";
+    display: block;
+    flex: 1 1 auto;
+}
     .card {
         border: 0;
         border-radius: 15px;
@@ -486,7 +540,7 @@
                             $isFulfilled = (($order->status ?? '') === 'completed');
                             @endphp
 
-                            <a href="#" class="btn btn-sm btn-fulfill {{ $isFulfilled ? 'btn-disabled' : '' }}">Fulfill items</a>
+                            <!-- <a href="#" class="btn btn-sm btn-fulfill {{ $isFulfilled ? 'btn-disabled' : '' }}">Fulfill items</a> -->
                             <a href="#" class="btn btn-sm btn-shipping {{ $isFulfilled ? 'btn-disabled' : '' }}">Create shipping label</a>
                         </div>
 
@@ -534,7 +588,7 @@
                 @endphp
 
                 <div class="card mb-4">
-                    <div class="card-header">Amount</div>
+                    <div class="card-header">Billing</div>
                     <div class="card-body">
                         <div class="amount-card">
                             <div class="heading">
@@ -629,7 +683,48 @@
                         </div>
                     </div>
                 </div>
+<div class="card mb-4">
+    <div class="card-header">Timeline</div>
+    <div class="card-body timeline-body">
+        <div class="timeline-input mb-3">
+            <textarea class="form-control" rows="2" placeholder="Leave a comment..."></textarea>
+            <div class="text-end mt-2">
+                <button class="btn btn-sm btn-primary">Post</button>
+            </div>
+        </div>
 
+        <ul class="timeline-list list-unstyled mb-0">
+            <li class="timeline-item">
+                <div class="timeline-dot bg-primary"></div>
+                <div class="timeline-content">
+                    <p class="mb-1"><strong>Order confirmation email</strong> was sent to <a href="#">angela@shop.com</a></p>
+                    <small class="text-muted">Yesterday · 11:00 AM</small>
+                </div>
+            </li>
+            <li class="timeline-item">
+                <div class="timeline-dot bg-success"></div>
+                <div class="timeline-content">
+                    <p class="mb-1">$65.50 CAD will be added to your Oct 10, 2025 payout</p>
+                    <small class="text-muted">Yesterday · 11:01 AM</small>
+                </div>
+            </li>
+            <li class="timeline-item">
+                <div class="timeline-dot bg-warning"></div>
+                <div class="timeline-content">
+                    <p class="mb-1">Payment was processed using Visa ending in 8375</p>
+                    <small class="text-muted">Yesterday · 11:02 AM</small>
+                </div>
+            </li>
+            <li class="timeline-item">
+                <div class="timeline-dot bg-secondary"></div>
+                <div class="timeline-content">
+                    <p class="mb-1">David placed this order on Online Store (checkout #37946)</p>
+                    <small class="text-muted">Yesterday · 11:03 AM</small>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
             </div>
 
             {{-- RIGHT: Customer / Notes / Shipping consolidated into one sidebar card block --}}
@@ -754,6 +849,9 @@
                 </div>
             </div>
         </div>
+        <!-- Timeline Section -->
+
+
 </main>
 @endsection
 

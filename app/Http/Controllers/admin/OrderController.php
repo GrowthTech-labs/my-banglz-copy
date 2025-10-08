@@ -18,7 +18,11 @@ class OrderController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('order_id', 'LIKE', "%{$search}%")
                     ->orWhere('status', 'LIKE', "%{$search}%")
-                    ->orWhere('total_amount', 'LIKE', "%{$search}%");
+                    ->orWhere('total_amount', 'LIKE', "%{$search}%")
+                    ->orwhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'LIKE', "%{$search}%")
+                                  ->orWhere('last_name', 'LIKE', "%{$search}%");
+                    });
             });
         }
 
@@ -45,7 +49,7 @@ $totalFiltered = $filteredQuery->count();
      ';
 
             $statusBadge = match ($order->status) {
-                'pending'     => '<span class="badge bg-warning text-dark">Pending</span>',
+                'pending'     => '<span class="badge bg-warning text-dark">Unfulfilled</span>',
                 'processing'  => '<span class="badge bg-info text-dark">Processing</span>',
                 'on_the_way'  => '<span class="badge bg-primary">On the Way</span>',
                 'delivered'   => '<span class="badge bg-success">Delivered</span>',
