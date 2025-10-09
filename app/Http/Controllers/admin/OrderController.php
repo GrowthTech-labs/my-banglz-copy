@@ -21,14 +21,14 @@ class OrderController extends Controller
                     ->orWhere('total_amount', 'LIKE', "%{$search}%")
                     ->orwhereHas('user', function ($userQuery) use ($search) {
                         $userQuery->where('name', 'LIKE', "%{$search}%")
-                                  ->orWhere('last_name', 'LIKE', "%{$search}%");
+                            ->orWhere('last_name', 'LIKE', "%{$search}%");
                     });
             });
         }
 
         $totalRecords = Order::count();
-   $filteredQuery = clone $query;
-$totalFiltered = $filteredQuery->count();
+        $filteredQuery = clone $query;
+        $totalFiltered = $filteredQuery->count();
 
 
         // Handle sorting
@@ -79,4 +79,24 @@ $totalFiltered = $filteredQuery->count();
             'data'            => $data
         ]);
     }
+
+   public function createLabel($id)
+{
+    $order = Order::findOrFail($id);
+    $productsMetaData = json_decode($order->products_meta_data, true);
+    $deliverMetaData = json_decode($order->delivery_meta_data, true);
+     $giftCardMetaData = json_decode($order->applied_gift_card_meta_data, true);
+    $userMetaData = json_decode($order->user_meta_data, true);
+    // Check if gift card amount is available
+    if (!empty($giftCardMetaData) && isset($giftCardMetaData[0]['applied'])) {
+        $order->appliedgiftcard = $giftCardMetaData[0]['applied'];
+    } else {
+        $order->appliedgiftcard = null;
+    }
+    $userOrdersCount = Order::where('email', $order->email)->count();
+    $userMetaData['order_count'] = $userOrdersCount;
+    $order->user_meta_data = $userMetaData;
+    //  dd($productsMetaData);
+    return view('admin.order.create-label', compact('order', 'productsMetaData','deliverMetaData'));
+}
 }

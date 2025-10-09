@@ -593,6 +593,9 @@ label[for="is_pre_order"] {
                     <div class="col-md-2">
                         <input type="number" step="0.01" name="bangles[{{ $i }}][member_price]" class="form-control" placeholder="Member Discount Price" value="{{ $var->member_price }}">
                     </div>
+                    <div>
+                        <input type="text" name="bangles[{{ $i }}][weight]" class="form-control" placeholder="weight" value="{{ $var->weight }}">
+                    </div>
                     <div class="col-md-1 d-flex align-items-center">
                         <button type="button" class="btn btn-danger remove-bangle-row"><i class="fa fa-times"></i></button>
                     </div>
@@ -1024,8 +1027,9 @@ if (isBanglesCheckbox) {
         }
     });
 }
-function addBangleRow(size = '', qty = 0, price = '', compare = '', member_price = '', colorId = '', unavailable_quantity = 0, id = '' ,    allowSize = null ) {
-  if (allowSize == null) {
+function addBangleRow(size = '', qty = 0, price = '', compare = '', member_price = '', colorId = '', unavailable_quantity = 0, id = ''  , weight = '' ,allowSize = null) {
+    
+    if (allowSize == null) {
         const allowSizeInput = document.getElementById('allow_size');
         allowSize = allowSizeInput ? parseInt(allowSizeInput.value, 10) || 0 : 0;
     }
@@ -1060,6 +1064,7 @@ function addBangleRow(size = '', qty = 0, price = '', compare = '', member_price
         <div class="col-md-2"><input type="number" step="0.01" name="bangles[${banglesIndex}][price]" class="form-control" placeholder="Price" value="${price}"></div>
         <div class="col-md-2"><input type="number" step="0.01" name="bangles[${banglesIndex}][compare_price]" class="form-control" placeholder="Discount Price" value="${compare}"></div>
         <div class="col-md-1"><input type="number" step="0.01" name="bangles[${banglesIndex}][member_price]" class="form-control" placeholder="Member Discount Price" value="${member_price}"></div>
+        <div class="col-md-1"><input type="text" name="bangles[${banglesIndex}][weight]" class="form-control" placeholder="Weight" value="${weight}"></div>
         <div class="col-md-1 d-flex align-items-center"><button type="button" class="btn btn-danger remove-bangle-row"><i class="fa fa-times"></i></button></div>
     `;
     container.appendChild(row);
@@ -1187,7 +1192,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (container) container.style.display = 'block';
         if (addBtn) addBtn.style.display = 'inline-block';
         if (container) container.innerHTML = '';
-        SERVER_PRODUCT.variations.forEach(v => addBangleRow(v.size || '', v.quantity || '', v.price || '', v.compare_price || '' || '', v.member_price || '', v.color_id || '' , v.unavailable_quantity || '', v.id || ''));
+        SERVER_PRODUCT.variations.forEach(v => addBangleRow(v.size || '', v.quantity || '', v.price || '', v.compare_price || '' || '', v.member_price || '', v.color_id || '' , v.unavailable_quantity || '', v.id || '', v.weight || ''));
     }
     else if (SERVER_PRODUCT) {
     addBangleRow(
@@ -1198,7 +1203,8 @@ window.addEventListener('DOMContentLoaded', () => {
         SERVER_PRODUCT.member_price || '',
         SERVER_PRODUCT.color_id || '',
         SERVER_PRODUCT.unavailable_quantity || '',
-        SERVER_PRODUCT.id || ''
+        SERVER_PRODUCT.id || '',
+        SERVER_PRODUCT.weight || ''
     );
 }
 else{

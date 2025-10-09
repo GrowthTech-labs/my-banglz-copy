@@ -415,6 +415,7 @@ class ProductController extends Controller
                 $productData['compare_price'] = null;
                 $productData['member_price'] = null;
                 $productData['unavailable_quantity'] = null;
+                $productData['weight'] = null;
             } elseif ($banglesCount == 1) {
                 $single = $bangles[0];
                 $productData['color_id'] = $single['color_id'] ?? null;
@@ -424,6 +425,7 @@ class ProductController extends Controller
                 $productData['compare_price'] = $single['compare_price'] ?? null;
                 $productData['member_price'] = $single['member_price'] ?? null;
                 $productData['unavailable_quantity'] = $single['unavailable_quantity'] ?? 0;
+                $productData['weight'] = $single['weight'] ?? null;
             }
 
             if (!$request->input('id')) {
@@ -486,6 +488,7 @@ class ProductController extends Controller
                                 'compare_price' => $bangle['compare_price'] ?? null,
                                 'member_price' => $bangle['member_price'] ?? null,
                                 'color_id' => $bangle['color_id'] ?? null,
+                                'weight' => $bangle['weight'] ?? null,
                             ]);
 
                             $submittedIds[] = $variation->id;
@@ -499,6 +502,8 @@ class ProductController extends Controller
                                 'compare_price' => $bangle['compare_price'] ?? null,
                                 'member_price' => $bangle['member_price'] ?? null,
                                 'color_id' => $bangle['color_id'] ?? null,
+                                'weight' => $bangle['weight'] ?? null,
+                                
                             ]);
                             $submittedIds[] = $variation->id;
                         }
@@ -515,6 +520,8 @@ class ProductController extends Controller
                             'compare_price' => $bangle['compare_price'] ?? null,
                             'member_price' => $bangle['member_price'] ?? null,
                             'color_id' => $bangle['color_id'] ?? null,
+                                'weight' => $bangle['weight'] ?? null,
+
                         ]);
 
                         $submittedIds[] = $variation->id;

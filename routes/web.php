@@ -191,6 +191,7 @@ Route::prefix('admin')->group(function () {
     Route::get('orders/{id}', [CustomersController::class, 'show'])->name('admin.orders.show');
     Route::post('orders/{id}/status', [CustomersController::class, 'updateStatus'])->name('admin.orders.updateStatus');
     Route::get('get-orders-list', [AdminOrderController::class, 'get_orders_list'])->name('admin.get-orders-list');
+    Route::get('create-lable/{id}', [AdminOrderController::class, 'createLabel'])->name('admin.create-label');
     Route::get('orders', function () {
         return view('admin.order.order');
     })->name('admin.orders');

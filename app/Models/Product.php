@@ -37,7 +37,8 @@ class Product extends Model
         'meta_title',
         'meta_description',
         'images_details',
-        'is_pre_order'
+        'is_pre_order',
+        'weight',
     ];
 
     protected $casts = [

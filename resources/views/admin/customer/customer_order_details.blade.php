@@ -457,82 +457,153 @@
                         </div>
 
                         {{-- Product list: single products --}}
-                        @if(!empty($productsMetaData['Products']))
-                        @foreach($productsMetaData['Products'] as $item)
-                        @php
-                        $product = $item['product'] ?? [];
-                        $imageFile = $product['images'][0] ?? 'default.jpg';
-                        $image = asset('assets/images/products/' . $imageFile);
-                        $variantText = $item['variant_name'] ?? $item['variant'] ?? ($item['variation'] ?? ($product['variant'] ?? ''));
-                        $sku = $item['sku'] ?? $product['sku'] ?? ($item['product_sku'] ?? '');
-                        $qty = $item['qty'] ?? ($item['quantity'] ?? 1);
-                        $price = $item['final_price'] ?? ($item['price'] ?? 0);
-                        $lineTotal = $item['line_total'] ?? ($qty * $price);
-                        @endphp
+                       {{-- Product list: single products --}}
+@if(!empty($productsMetaData['Products']))
+    @foreach($productsMetaData['Products'] as $item)
+        @php
+            $product = $item['product'] ?? [];
+            $imageFile = $product['images'][0] ?? 'default.jpg';
+            $image = asset('assets/images/products/' . $imageFile);
 
-                        <div class="product-row">
-                            <img src="{{ $image }}" alt="thumb" class="product-thumb">
+            // Variation fallback logic
+            $variation = $item['variation'] ?? null;
+            $size = $variation['size'] ?? $product['size'] ?? null;
+            $colorId = $variation['color_id'] ?? $product['color_id'] ?? null;
 
-                            <div class="product-main">
-                                <p class="product-title">
-                                    {{ $product['name'] ?? 'Product' }}
-                                </p>
+            // Resolve color model
+            $colorName = null;
+            $colorHex = null;
+            if (!empty($colorId)) {
+                try {
+                    $colorModel = \App\Models\ProductColor::find($colorId);
+                    if ($colorModel) {
+                        $colorName = $colorModel->name;
+                        $colorHex = $colorModel->hex_code;
+                    }
+                } catch (\Throwable $e) {
+                    // silent
+                }
+            }
 
-                                @if(!empty($variantText))
-                                <span class="product-variant">{{ $variantText }}</span>
-                                @endif
+            // Build variant text
+            $variantParts = [];
+            if (!empty($size)) $variantParts[] = $size;
+            if (!empty($colorName)) $variantParts[] = $colorName;
+            $variantText = !empty($variantParts) ? implode(' / ', $variantParts) : ($item['variant_name'] ?? $item['variant'] ?? '');
 
-                                @if(!empty($sku))
-                                <div class="product-sku">SKU: {{ $sku }}</div>
-                                @endif
-                            </div>
+            $sku = $item['sku'] ?? $product['sku'] ?? ($item['product_sku'] ?? '');
+            $qty = $item['qty'] ?? ($item['quantity'] ?? 1);
+            $price = $item['final_price'] ?? ($item['price'] ?? 0);
+            $lineTotal = $item['line_total'] ?? ($qty * $price);
+        @endphp
 
-                            <div class="product-price-col">
-                                <div class="line">${{ number_format((float)$price, 2) }} × {{ $qty }}</div>
-                                <div class="total">${{ number_format((float)$lineTotal, 2) }}</div>
-                            </div>
-                        </div>
-                        @endforeach
+        <div class="product-row">
+            <img src="{{ $image }}" alt="thumb" class="product-thumb">
+
+            <div class="product-main">
+                <p class="product-title">
+                    {{ $product['name'] ?? 'Product' }}
+                </p>
+
+                @if(!empty($variantText))
+                    <span class="product-variant">
+                        {{-- color dot if hex available --}}
+                        @if(!empty($colorHex))
+                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ $colorHex }};margin-right:6px;vertical-align:middle; border:1px solid rgba(0,0,0,0.06)"></span>
                         @endif
+                        {{ $variantText }}
+                    </span>
+                @endif
+
+                @if(!empty($sku))
+                    <div class="product-sku">SKU: {{ $sku }}</div>
+                @endif
+            </div>
+
+            <div class="product-price-col">
+                <div class="line">${{ number_format((float)$price, 2) }} × {{ $qty }}</div>
+                <div class="total">${{ number_format((float)$lineTotal, 2) }}</div>
+            </div>
+        </div>
+    @endforeach
+@endif
+
 
                         {{-- Bundles (keeps dropdown) --}}
-                        @if(!empty($productsMetaData['Bundle']))
-                        <h6 class="fw-bold mt-3 mb-2">Bundles</h6>
-                        @foreach($productsMetaData['Bundle'] as $bundle)
+                       {{-- Bundles (keeps dropdown) --}}
+@if(!empty($productsMetaData['Bundle']))
+    <h6 class="fw-bold mt-3 mb-2">Bundles</h6>
+    @foreach($productsMetaData['Bundle'] as $bundle)
+        @php
+            $firstBundleProduct = $bundle['bundle']['products'][0] ?? null;
+            $firstProduct = $firstBundleProduct['product'] ?? [];
+            $firstImageFile = $firstProduct['images'][0] ?? 'default.jpg';
+            $firstImage = asset('assets/images/products/' . $firstImageFile);
+            $firstQty = $firstBundleProduct['qty'] ?? 1;
+            $firstPrice = $firstBundleProduct['price'] ?? 0;
+            $bundleMeta = $bundle['bundle'] ?? [];
+        @endphp
+
+        <div class="product-row">
+            <img id="bundleImage{{ $loop->index }}" src="{{ $firstImage }}" alt="bundle" class="product-thumb">
+
+            <div class="product-main">
+
+                <select class="form-select form-select-sm bundleProductSelect" data-index="{{ $loop->index }}" style="max-width:320px;">
+                    @foreach($bundleMeta['products'] as $i => $bundleProduct)
                         @php
-                        $firstBundleProduct = $bundle['bundle']['products'][0] ?? null;
-                        $firstProduct = $firstBundleProduct['product'] ?? [];
-                        $firstImageFile = $firstProduct['images'][0] ?? 'default.jpg';
-                        $firstImage = asset('assets/images/products/' . $firstImageFile);
-                        $firstQty = $firstBundleProduct['qty'] ?? 1;
-                        $firstPrice = $firstBundleProduct['price'] ?? 0;
+                            $bpProd = $bundleProduct['product'] ?? [];
+                            $bpVar = $bundleProduct['variation'] ?? null;
+                            $b_size = $bpVar['size'] ?? $bpProd['size'] ?? null;
+                            $b_colorId = $bpVar['color_id'] ?? $bpProd['color_id'] ?? null;
+
+                            $b_colorName = null;
+                            $b_colorHex = null;
+                            if (!empty($b_colorId)) {
+                                try {
+                                    $bColorModel = \App\Models\ProductColor::find($b_colorId);
+                                    if ($bColorModel) {
+                                        $b_colorName = $bColorModel->name;
+                                        $b_colorHex = $bColorModel->hex_code;
+                                    }
+                                } catch (\Throwable $e) {
+                                    // silent
+                                }
+                            }
+
+                            $b_variant_parts = [];
+                            if (!empty($b_size)) $b_variant_parts[] = $b_size;
+                            if (!empty($b_colorName)) $b_variant_parts[] = $b_colorName;
+                            $b_variant_text = !empty($b_variant_parts) ? implode(' / ', $b_variant_parts) : '';
                         @endphp
 
-                        <div class="product-row">
-                            <img id="bundleImage{{ $loop->index }}" src="{{ $firstImage }}" alt="bundle" class="product-thumb">
+                        <option value="{{ $i }}"
+                                data-image="{{ asset('assets/images/products/' . ($bpProd['images'][0] ?? 'default.jpg')) }}"
+                                data-qty="{{ $bundleProduct['qty'] ?? 1 }}"
+                                data-price="{{ $bundleProduct['price'] ?? 0 }}"
+                                data-pre="{{ isset($bpProd['is_pre_order']) ? (int)$bpProd['is_pre_order'] : 0 }}"
+                                data-size="{{ $b_size }}"
+                                data-color-name="{{ $b_colorName }}"
+                                data-color-hex="{{ $b_colorHex }}">
+                            {{ $bpProd['name'] ?? 'Product' }}@if(!empty($b_variant_text)) — {{ $b_variant_text }}@endif
+                        </option>
+                    @endforeach
+                </select>
 
-                            <div class="product-main">
+                {{-- variant display for the selected product in this bundle --}}
+                <div class="product-variant mt-1" id="bundleVariant{{ $loop->index }}">
+                    {{-- initial text will be set by JS on change --}}
+                </div>
+            </div>
 
-                                <select class="form-select form-select-sm bundleProductSelect" data-index="{{ $loop->index }}" style="max-width:320px;">
-                                    @foreach($bundle['bundle']['products'] as $i => $bundleProduct)
-                                    <option value="{{ $i }}"
-                                        data-image="{{ asset('assets/images/products/' . ($bundleProduct['product']['images'][0] ?? 'default.jpg')) }}"
-                                        data-qty="{{ $bundleProduct['qty'] ?? 1 }}"
-                                        data-price="{{ $bundleProduct['price'] ?? 0 }}"
-                                        data-pre="{{ isset($bundleProduct['product']['is_pre_order']) ? (int)$bundleProduct['product']['is_pre_order'] : 0 }}">
-                                        {{ $bundleProduct['product']['name'] ?? 'Product' }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
+            <div class="product-price-col">
+                <div class="line">${{ number_format((float)$firstPrice, 2) }} × {{ $firstQty }}</div>
+                <div class="total">${{ number_format((float)($bundle['line_total'] ?? ($firstPrice * $firstQty)), 2) }}</div>
+            </div>
+        </div>
+    @endforeach
+@endif
 
-                            <div class="product-price-col">
-                                <div class="line">${{ number_format((float)$firstPrice, 2) }} × {{ $firstQty }}</div>
-                                <div class="total">${{ number_format((float)($bundle['line_total'] ?? ($firstPrice * $firstQty)), 2) }}</div>
-                            </div>
-                        </div>
-                        @endforeach
-                        @endif
 
                         {{-- Action Buttons (visual only) --}}
                         <div class="order-actions">
@@ -541,7 +612,7 @@
                             @endphp
 
                             <!-- <a href="#" class="btn btn-sm btn-fulfill {{ $isFulfilled ? 'btn-disabled' : '' }}">Fulfill items</a> -->
-                            <a href="#" class="btn btn-sm btn-shipping {{ $isFulfilled ? 'btn-disabled' : '' }}">Create shipping label</a>
+                            <a href="{{ route('admin.create-label', $order->id) }}" class="btn btn-sm btn-shipping {{ $isFulfilled ? 'btn-disabled' : '' }}">Create shipping label</a>
                         </div>
 
                         {{-- Status update form kept for admin usage --}}
@@ -898,29 +969,55 @@
         });
 
         // --- Bundle Dropdown Change (keeps original functionality) ---
-        $('.bundleProductSelect').on('change', function() {
-            const index = $(this).data('index');
-            const opt = $(this).find('option:selected');
+  $('.bundleProductSelect').on('change', function() {
+    const index = $(this).data('index');
+    const opt = $(this).find('option:selected');
 
-            $('#bundleImage' + index).attr('src', opt.data('image'));
-            $('#bundleDetails' + index)?.html(`
-                <p class="mb-1"><strong>Qty:</strong> ${opt.data('qty')}</p>
-                <p class="mb-0"><strong>Price:</strong> $${parseFloat(opt.data('price')).toFixed(2)}</p>
-            `);
+    // update image
+    $('#bundleImage' + index).attr('src', opt.data('image'));
 
-            if (parseInt(opt.data('pre')) === 1) {
-                $('#bundlePrebadge' + index).html('<span class="badge bg-warning text-dark">Pre-order</span>');
-            } else {
-                $('#bundlePrebadge' + index).html('');
-            }
+    // update details block if you still use it
+    $('#bundleDetails' + index)?.html(`
+        <p class="mb-1"><strong>Qty:</strong> ${opt.data('qty')}</p>
+        <p class="mb-0"><strong>Price:</strong> $${parseFloat(opt.data('price')).toFixed(2)}</p>
+    `);
 
-            // Also update the right-side price block (if present)
-            const price = parseFloat(opt.data('price') || 0).toFixed(2);
-            const qty = parseInt(opt.data('qty') || 1);
-            const total = (price * qty).toFixed(2);
-            $('#bundleImage' + index).closest('.product-row').find('.product-price-col .line').text(`$${price} × ${qty}`);
-            $('#bundleImage' + index).closest('.product-row').find('.product-price-col .total').text(`$${total}`);
-        }).trigger('change');
+    // pre-order badge
+    if (parseInt(opt.data('pre')) === 1) {
+        $('#bundlePrebadge' + index).html('<span class="badge bg-warning text-dark">Pre-order</span>');
+    } else {
+        $('#bundlePrebadge' + index).html('');
+    }
+
+    // update price/qty display in the row
+    const price = parseFloat(opt.data('price') || 0).toFixed(2);
+    const qty = parseInt(opt.data('qty') || 1);
+    const total = (price * qty).toFixed(2);
+    $('#bundleImage' + index).closest('.product-row').find('.product-price-col .line').text(`$${price} × ${qty}`);
+    $('#bundleImage' + index).closest('.product-row').find('.product-price-col .total').text(`$${total}`);
+
+    // update variant display (size / color name) and color dot if hex present
+    const size = opt.data('size') || '';
+    const colorName = opt.data('color-name') || '';
+    const colorHex = opt.data('color-hex') || '';
+    const parts = [];
+    if (size) parts.push(size);
+    if (colorName) parts.push(colorName);
+    const variantText = parts.join(' / ');
+    const variantEl = $('#bundleVariant' + index);
+
+    if (variantText) {
+        if (colorHex) {
+            variantEl.html(`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${colorHex};margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,0.06)"></span> ${variantText}`);
+        } else {
+            variantEl.text(variantText);
+        }
+    } else {
+        // fallback to empty or existing inline text
+        variantEl.text('');
+    }
+}).trigger('change');
+
     });
 </script>
 @endsection

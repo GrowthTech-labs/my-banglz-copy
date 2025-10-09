@@ -16,7 +16,9 @@ class ProductVariation extends Model
         'quantity',
         'unavailable_quantity',
         'member_price',
-        'color_id'
+        'color_id',
+        'weight',
+        
     ];
 
 

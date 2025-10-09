@@ -1,0 +1,1530 @@
+{{-- resources/views/admin/order/create-label.blade.php --}}
+@extends('components.layouts.admin-default')
+
+@section('content')
+@include('components.includes.admin.navbar')
+
+<style>
+    /* Page layout */
+    body {
+        background: #f4f6f8;
+    }
+
+    .content-wrapper {
+        padding: 18px 0;
+    }
+
+    .create-label-wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .page-top h4 {
+        margin: 0;
+    }
+
+    .meta-line {
+        color: #6c757d;
+        font-size: 0.95rem;
+        margin-top: 6px;
+    }
+
+    .layout {
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+    }
+
+    .left-col {
+        flex: 1 1 66%;
+        min-width: 520px;
+    }
+
+    .right-col {
+        width: 320px;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 6px rgba(16, 24, 40, 0.06);
+        border: 0;
+        overflow: hidden;
+    }
+
+    .card+.card {
+        margin-top: 18px;
+    }
+
+    .card-header {
+        padding: 12px 16px;
+        border-bottom: 1px solid #efefef;
+        font-weight: 600;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .card-body {
+        padding: 16px;
+    }
+
+    /* Small helper button inside headers (Add package) */
+    .card-header .header-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .btn-add-package {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid #e6e9ee;
+        background: #fff;
+        cursor: pointer;
+        font-size: 0.85rem;
+    }
+
+    /* Shipping address card */
+    .address-block p {
+        margin: 0 0 6px 0;
+        color: #333;
+    }
+
+    /* Items table */
+    .items-table {
+        border: 1px solid #eef0f2;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .items-head {
+        display: flex;
+        padding: 12px 14px;
+        background: #fafafa;
+        border-bottom: 1px solid #eef0f2;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .items-head .col-prod {
+        flex: 1;
+    }
+
+    .items-head .col-qty {
+        width: 150px;
+        text-align: center;
+    }
+
+    .items-head .col-weight {
+        width: 220px;
+        text-align: right;
+    }
+
+    .items-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .item-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid #f0f0f0;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .item-left {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex: 1;
+    }
+
+    .thumb {
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+        border: 1px solid #ececec;
+        object-fit: contain;
+        background: #fff;
+        padding: 6px;
+    }
+
+    .prod-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .prod-name {
+        font-weight: 600;
+        font-size: 14px;
+        color: #111827;
+    }
+
+    .prod-variant {
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    .col-qty {
+        width: 150px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* quantity: simple text that looks compact */
+    .qty-text {
+        font-weight: 600;
+        font-size: 14px;
+        color: #111827;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid #e6e9ee;
+        background: #fff;
+        min-width: 56px;
+        text-align: center;
+    }
+
+    /* hide any leftover old qty-select */
+    .qty-select {
+        display: none !important;
+    }
+
+    .col-weight {
+        width: 220px;
+        text-align: right;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    .weight-input {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .weight-input input[type="number"] {
+        width: 110px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #e6e9ee;
+        background: #fff;
+    }
+
+    .weight-unit {
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #e6e9ee;
+        background: #fff;
+        cursor: pointer;
+    }
+
+    /* Package card styling that matches screenshot */
+    .package-card .card-body {
+        padding: 12px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: none;
+        border: 1px solid #eef0f2;
+    }
+
+    .package-select-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .package-select {
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid #e6e9ee;
+        padding: 12px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .package-select .package-icon {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        background: #f3f4f6;
+        border: 1px solid #ececec;
+        font-size: 14px;
+    }
+
+    .package-select .package-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 180px;
+    }
+
+    .package-select .package-title {
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .package-select .package-desc {
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    /* badges */
+    .pkg-badges {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-left: auto;
+    }
+
+    .pkg-badge {
+        font-size: 12px;
+        color: #374151;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        padding: 6px 8px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .package-caret {
+        margin-left: 8px;
+        color: #6b7280;
+    }
+
+    /* dropdown panel */
+    .package-dropdown {
+        position: relative;
+        margin-top: 8px;
+        list-style: none;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #eef0f2;
+        background: #fff;
+        box-shadow: 0 6px 20px rgba(16, 24, 40, 0.06);
+        display: none;
+        max-height: 240px;
+        overflow: auto;
+        z-index: 40;
+    }
+
+    .package-dropdown.open {
+        display: block;
+    }
+
+    .package-option {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .package-option:hover {
+        background: #f8fafc;
+    }
+
+    .package-option .opt-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .package-option .opt-title {
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .package-option .opt-desc {
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    /* Total weight card header and input */
+    .total-card .card-body {
+        padding: 16px;
+    }
+
+    .total-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .total-sub {
+        color: #6b7280;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .total-control {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .total-control .weight-input {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .total-control input[type="number"] {
+        width: 220px;
+        border-radius: 8px;
+        padding: 10px 12px;
+        border: 1px solid #e6e9ee;
+    }
+
+    .total-control .unit-select {
+        width: 72px;
+        border-radius: 8px;
+        padding: 8px 10px;
+        border: 1px solid #e6e9ee;
+        background: #fff;
+    }
+
+    .small-muted {
+        color: #6b7280;
+        font-size: 12px;
+    }
+
+    /* Sidebar summary */
+    .summary-card .card-body {
+        padding: 12px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed #f1f1f1;
+    }
+
+    .summary-row:last-child {
+        border-bottom: 0;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        padding-top: 10px;
+        border-top: 1px solid #efefef;
+        margin-top: 8px;
+    }
+
+    .btn-buy {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #111827;
+        color: #fff;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .btn-buy:disabled,
+    .btn-buy.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* small */
+    .text-muted {
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    /* responsive */
+    @media (max-width: 992px) {
+        .layout {
+            flex-direction: column;
+        }
+
+        .right-col {
+            width: auto;
+        }
+    }
+
+    /* Total weight input styling to match screenshot */
+    .total-card .card-body {
+        padding: 16px;
+    }
+
+    .total-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .total-sub {
+        color: #6b7280;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    /* wrapper that looks like Shopify input with unit on right */
+    .total-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #e6e9ee;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: #fff;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* the numeric input — visually borderless, full-width inside wrapper */
+    .total-input-wrap input[type="number"] {
+        border: 0;
+        outline: 0;
+        font-size: 14px;
+        padding: 8px 6px;
+        width: 100%;
+        -moz-appearance: textfield;
+    }
+
+    /* remove default arrows in some browsers */
+    .total-input-wrap input[type="number"]::-webkit-outer-spin-button,
+    .total-input-wrap input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* unit control on right that looks like a small pill */
+    .total-unit-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-left: 1px solid #eef0f2;
+        padding-left: 8px;
+    }
+
+    /* style the unit select (small, transparent so it looks native inside pill) */
+    .total-unit-pill .unit-select {
+        border: 0;
+        background: transparent;
+        padding: 6px 8px;
+        font-size: 13px;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    /* caret icon spacing */
+    .total-unit-pill .caret {
+        margin-left: 4px;
+        color: #6b7280;
+        font-size: 12px;
+    }
+
+    /* ensure hint is small and right aligned */
+    #totalWeightHint {
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 8px;
+        text-align: right;
+    }
+
+    /* package dropdown: make the dropdown full width and positioned below the display box */
+    .package-select-wrap {
+        position: relative;
+    }
+
+    /* package-select is the visible box; keep it as-is (already present) */
+    .package-select {
+        cursor: pointer;
+    }
+
+    /* dropdown: absolute, full width of the package-select parent, drop below it */
+    .package-dropdown {
+        position: absolute;
+        left: 0;
+        top: calc(100% + 8px);
+        /* sits right below display with small gap */
+        width: 100%;
+        /* same width as the visible box */
+        list-style: none;
+        margin: 0;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #eef0f2;
+        background: #fff;
+        box-shadow: 0 8px 20px rgba(16, 24, 40, 0.08);
+        display: none;
+        max-height: 280px;
+        overflow: auto;
+        z-index: 60;
+    }
+
+    /* open state */
+    .package-dropdown.open {
+        display: block;
+    }
+
+    /* package option styles */
+    .package-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .package-option+.package-option {
+        margin-top: 6px;
+    }
+
+    .package-option:hover {
+        background: #f8fafc;
+    }
+
+    /* selected option highlight */
+    .package-option.selected {
+        background: #eef4ff;
+        border: 1px solid rgba(59, 130, 246, 0.12);
+    }
+
+    /* keep badges inside options compact */
+    .package-option .pkg-badge {
+        font-size: 12px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: #f8fafc;
+        border: 1px solid #eef0f2;
+    }
+
+    /* ensure caret stays visible on the visible select */
+    .package-caret {
+        margin-left: 8px;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    /* Make the package dropdown span the full card-body width and sit under the card body */
+    .package-card .card-body {
+        position: relative;
+    }
+
+    /* Position dropdown absolutely relative to card-body and stretch to its width */
+    .package-card .package-dropdown {
+        position: absolute;
+        left: 0;
+        top: calc(100% + 12px);
+        /* distance below the card-body content; adjust if you want smaller/larger gap */
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #eef0f2;
+        background: #fff;
+        box-shadow: 0 8px 20px rgba(16, 24, 40, 0.08);
+        display: none;
+        max-height: 280px;
+        overflow: auto;
+        z-index: 80;
+    }
+
+    /* keep open rule */
+    .package-card .package-dropdown.open {
+        display: block;
+    }
+
+    /* Force package dropdown to position relative to card-body and be visible above other elements */
+    .package-card .card-body {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Ensure wrapper allows the dropdown to overflow */
+    .package-card .package-select-wrap {
+        overflow: visible;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Stronger rule to position the dropdown across full card-body width, above everything */
+    .package-card .package-dropdown {
+        position: absolute !important;
+        left: 0 !important;
+        top: calc(100% + 12px) !important;
+        /* sits right below card-body */
+        width: 100% !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        padding: 8px !important;
+        border-radius: 8px !important;
+        border: 1px solid #eef0f2 !important;
+        background: #fff !important;
+        box-shadow: 0 12px 30px rgba(16, 24, 40, 0.12) !important;
+        display: none !important;
+        max-height: 320px !important;
+        overflow: auto !important;
+        z-index: 9999 !important;
+    }
+
+    /* open state */
+    .package-card .package-dropdown.open {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    /* allow dropdown visual style but we will position it via JS when opened */
+.package-dropdown {
+  /* remove layout constraints for JS positioning */
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: auto;
+  max-height: 320px;
+  overflow: auto;
+  box-shadow: 0 12px 30px rgba(16,24,40,0.12);
+  border: 1px solid #eef0f2;
+  background: #fff;
+  z-index: 99999;
+  border-radius: 8px;
+}
+
+/* visible state (JS will also set inline styles) */
+.package-dropdown.open {
+  display: block;
+}
+
+/* visually mark selected option */
+.package-option.selected {
+  background: #eef4ff;
+  border: 1px solid rgba(59,130,246,0.12);
+}
+.package-option {
+  padding: 10px;
+  min-height: 48px; /* ensures a predictable option size for JS */
+  box-sizing: border-box;
+}
+.package-dropdown {
+  overflow: auto; /* ensure scrolling when maxHeight reached */
+}
+
+</style>
+
+<main class="content-wrapper">
+    <div class="container-fluid create-label-wrap">
+
+        {{-- Header --}}
+        <div class="page-top">
+            <div>
+                <h4 class="mb-0">Create shipping label</h4>
+                @php
+                $orderDate = optional($order->created_at)->format('M j, Y \a\t g:i a') ?? '';
+                @endphp
+                <div class="meta-line">Order #{{ $order->order_id }} · {{ $orderDate }}</div>
+            </div>
+
+            <div>
+                <a href="{{ url()->previous() }}" class="btn btn-sm btn-outline-secondary">← Back</a>
+            </div>
+        </div>
+
+        <div class="layout">
+            {{-- LEFT: main flow --}}
+            <div class="left-col">
+
+                {{-- Shipping address --}}
+                <div class="card mb-3">
+                    <div class="card-header">Shipping address</div>
+                    <div class="card-body address-block">
+                        @php
+                        $addr = $deliverMetaData ?? ($order->user_meta_data ?? []);
+                        $oneLine = trim(implode(', ', array_filter([
+                        $addr['address'] ?? $addr['line1'] ?? null,
+                        $addr['city'] ?? null,
+                        $addr['state_province'] ?? null,
+                        $addr['country'] ?? null,
+                        ])));
+                        @endphp
+
+                        @if(!empty($oneLine))
+                        <p class="mb-1">{{ $oneLine }}</p>
+                        @endif
+
+                        @if(!empty($addr['address']))
+                        <p class="mb-1 text-muted">{{ $addr['address'] }}</p>
+                        @endif
+
+                        @if(!empty($addr['city']))
+                        <p class="mb-1 text-muted">{{ $addr['city'] }}{{ !empty($addr['state_province']) ? ', '.$addr['state_province'] : '' }}</p>
+                        @endif
+
+                        @if(!empty($addr['country'] || $addr['country_iso']))
+                        <p class="mb-0 text-muted">{{ $addr['country'] ?? '' }}{{ !empty($addr['country_iso']) ? ' ('.$addr['country_iso'].')' : '' }}</p>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Items card --}}
+                <div class="card mb-3">
+                    <div class="card-header">Items</div>
+                    <div class="card-body">
+                        {{-- Table-like head --}}
+                        <div class="items-table">
+                            <div class="items-head">
+                                <div class="col-prod">Product</div>
+                                <div class="col-qty">Quantity</div>
+                                <div class="col-weight">Weight (per unit)</div>
+                            </div>
+
+                            <div class="items-body">
+                                {{-- Single Products --}}
+                                @if(!empty($productsMetaData['Products']))
+                                @foreach($productsMetaData['Products'] as $item)
+                                @php
+                                $product = $item['product'] ?? [];
+                                $imageFile = $product['images'][0] ?? 'default.jpg';
+                                $img = asset('assets/images/products/' . $imageFile);
+                                $qty = $item['qty'] ?? ($item['quantity'] ?? 1);
+
+                                // Weight fallback — try line weight, product weight or 0
+                                $weightVal = $item['weight'] ?? $product['weight'] ?? ($item['weight_in_grams'] ?? 0);
+                                $weightVal = $weightVal ? (float)$weightVal : 0;
+                                $unit = 'g';
+
+                                // Variation fallback logic for size/color
+                                $variation = $item['variation'] ?? null;
+                                $size = $variation['size'] ?? $product['size'] ?? null;
+                                $colorId = $variation['color_id'] ?? $product['color_id'] ?? null;
+
+                                $colorName = null;
+                                $colorHex = null;
+                                if (!empty($colorId)) {
+                                try {
+                                $c = \App\Models\ProductColor::find($colorId);
+                                if ($c) {
+                                $colorName = $c->name;
+                                $colorHex = $c->hex_code;
+                                }
+                                } catch (\Throwable $e) {
+                                $colorName = null;
+                                $colorHex = null;
+                                }
+                                }
+
+                                $variantParts = [];
+                                if (!empty($size)) $variantParts[] = $size;
+                                if (!empty($colorName)) $variantParts[] = $colorName;
+                                $variantText = !empty($variantParts) ? implode(' / ', $variantParts) : ($item['variant_name'] ?? $item['variant'] ?? '');
+                                @endphp
+
+                                <div class="item-row">
+                                    <div class="item-left">
+                                        <img src="{{ $img }}" alt="thumb" class="thumb">
+                                        <div class="prod-info">
+                                            <div class="prod-name">{{ $product['name'] ?? 'Product' }}</div>
+
+                                            @if(!empty($variantText))
+                                            <div class="prod-variant">
+                                                @if(!empty($colorHex))
+                                                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ $colorHex }};margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,0.06)"></span>
+                                                @endif
+                                                {{ $variantText }}
+                                            </div>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <div class="col-qty">
+                                        {{ $qty }}
+                                    </div>
+
+                                    <div class="col-weight">
+                                        <div class="weight-input">
+                                            <input type="number" min="0" step="1"
+                                                value="{{ number_format($weightVal, 0, '.', '') }}"
+                                                class="form-control form-control-sm weight-field" />
+                                            <div class="weight-unit">
+                                                <select class="form-select form-select-sm unit-select" style="border:0; background:transparent; padding:0;">
+                                                    <option value="g" {{ $unit === 'g' ? 'selected' : '' }}>g</option>
+                                                    <option value="kg" {{ $unit === 'kg' ? 'selected' : '' }}>kg</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @endforeach
+                                @endif
+
+                                {{-- Bundles --}}
+                                @if(!empty($productsMetaData['Bundle']))
+                                @foreach($productsMetaData['Bundle'] as $bundle)
+                                @php
+                                $bundleMeta = $bundle['bundle'] ?? [];
+                                $first = $bundleMeta['products'][0] ?? null;
+                                $firstProduct = $first['product'] ?? [];
+                                $imageFile = $firstProduct['images'][0] ?? 'default.jpg';
+                                $img = asset('assets/images/products/' . $imageFile);
+                                $bundleQty = $bundle['qty'] ?? ($bundle['bundle']['qty'] ?? 1);
+                                $bundleWeight = $bundle['line_weight'] ?? ($first['weight'] ?? $firstProduct['weight'] ?? 0);
+                                $bundleWeight = $bundleWeight ? (float)$bundleWeight : 0;
+                                @endphp
+
+                                <div class="item-row">
+                                    <div class="item-left">
+                                        <img id="bundleImage{{ $loop->index }}" src="{{ $img }}" alt="bundle" class="thumb">
+                                        <div class="prod-info" style="min-width:220px;">
+                                            <div class="prod-name">{{ $bundleMeta['name'] ?? 'Bundle' }}</div>
+
+                                            <div>
+                                                <select class="form-select form-select-sm bundleProductSelect" data-index="{{ $loop->index }}" style="max-width:300px;">
+                                                    @foreach($bundleMeta['products'] as $i => $bprod)
+                                                    @php
+                                                    $bp = $bprod['product'] ?? [];
+                                                    $bv = $bprod['variation'] ?? null;
+                                                    $b_size = $bv['size'] ?? $bp['size'] ?? null;
+                                                    $b_colorId = $bv['color_id'] ?? $bp['color_id'] ?? null;
+
+                                                    $b_colorName = null;
+                                                    $b_colorHex = null;
+                                                    if (!empty($b_colorId)) {
+                                                    try {
+                                                    $cm = \App\Models\ProductColor::find($b_colorId);
+                                                    if ($cm) { $b_colorName = $cm->name; $b_colorHex = $cm->hex_code; }
+                                                    } catch (\Throwable $e) {}
+                                                    }
+
+                                                    $displayText = $bp['name'] ?? 'Product';
+                                                    $b_variant_parts = [];
+                                                    if (!empty($b_size)) $b_variant_parts[] = $b_size;
+                                                    if (!empty($b_colorName)) $b_variant_parts[] = $b_colorName;
+                                                    $b_variant_text = !empty($b_variant_parts) ? ' — '.implode(' / ', $b_variant_parts) : '';
+                                                    @endphp
+
+                                                    <option value="{{ $i }}"
+                                                        data-image="{{ asset('assets/images/products/' . ($bp['images'][0] ?? 'default.jpg')) }}"
+                                                        data-qty="{{ $bprod['qty'] ?? 1 }}"
+                                                        data-weight="{{ $bprod['weight'] ?? ($bp['weight'] ?? 0) }}"
+                                                        data-size="{{ $b_size }}"
+                                                        data-color-name="{{ $b_colorName }}"
+                                                        data-color-hex="{{ $b_colorHex }}">
+                                                        {{ $displayText }}{!! $b_variant_text !!}
+                                                    </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+
+                                            <div class="prod-variant mt-1" id="bundleVariant{{ $loop->index }}"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-qty">
+                                        {{ $bundleQty }}
+                                    </div>
+
+                                    <div class="col-weight">
+                                        <div class="weight-input">
+                                            <input type="number" min="0" step="1"
+                                                value="{{ number_format($bundleWeight, 0, '.', '') }}"
+                                                class="form-control form-control-sm bundle-weight-field" data-index="{{ $loop->index }}">
+                                            <div class="weight-unit">
+                                                <select class="form-select form-select-sm unit-select" style="border:0; background:transparent; padding:0;">
+                                                    <option value="g" selected>g</option>
+                                                    <option value="kg">kg</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @endforeach
+                                @endif
+                            </div> {{-- .items-body --}}
+                        </div> {{-- .items-table --}}
+                    </div> {{-- .card-body --}}
+                </div> {{-- .card (Items) --}}
+
+                {{-- Package card (separate) --}}
+                <div class="card mb-3 package-card">
+                    <div class="card-header">
+                        <div>Package</div>
+                        <div class="header-actions">
+                            <button class="btn-add-package">Add package</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="package-select-wrap" style="position:relative;">
+                            <!-- visible custom select -->
+                            <div id="packageSelectDisplay" class="package-select" tabindex="0" aria-haspopup="listbox" aria-expanded="false" role="button">
+                                <div class="package-icon">📦</div>
+                                <div class="package-info">
+                                    <div id="packageTitle" class="package-title">Sample box</div>
+                                    <div id="packageDesc" class="package-desc">30 × 20 × 15 cm</div>
+                                </div>
+
+                                <div class="pkg-badges" aria-hidden="true">
+                                    <div id="badgeDim" class="pkg-badge">30 × 20 × 15 cm</div>
+                                    <div id="badgeWt" class="pkg-badge">0.1 g</div>
+                                </div>
+
+                                <div class="package-caret">▾</div>
+                            </div>
+
+                            <!-- dropdown panel (replace existing packageDropdown) -->
+                            <ul id="packageDropdown" class="package-dropdown" role="listbox" aria-labelledby="packageSelectDisplay">
+                                <!-- Small flat -->
+                                <li class="package-option" role="option"
+                                    data-label="Small flat"
+                                    data-dim="20 × 15 × 3 cm"
+                                    data-weight="50 g"
+                                    data-wgrams="50">
+                                    <div class="package-icon">📦</div>
+                                    <div class="opt-info">
+                                        <div class="opt-title">Small flat</div>
+                                        <div class="opt-desc">20 × 15 × 3 cm</div>
+                                    </div>
+                                    <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+                                        <div class="pkg-badge">20 × 15 × 3 cm</div>
+                                        <div class="pkg-badge">50 g</div>
+                                    </div>
+                                </li>
+
+                                <!-- Sample box -->
+                                <li class="package-option" role="option"
+                                    data-label="Sample box"
+                                    data-dim="30 × 20 × 15 cm"
+                                    data-weight="100 g"
+                                    data-wgrams="100">
+                                    <div class="package-icon">📦</div>
+                                    <div class="opt-info">
+                                        <div class="opt-title">Sample box</div>
+                                        <div class="opt-desc">30 × 20 × 15 cm</div>
+                                    </div>
+                                    <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+                                        <div class="pkg-badge">30 × 20 × 15 cm</div>
+                                        <div class="pkg-badge">100 g</div>
+                                    </div>
+                                </li>
+
+                                <!-- Medium box -->
+                                <li class="package-option" role="option"
+                                    data-label="Medium box"
+                                    data-dim="30 × 40 × 5 cm"
+                                    data-weight="200 g"
+                                    data-wgrams="200">
+                                    <div class="package-icon">📦</div>
+                                    <div class="opt-info">
+                                        <div class="opt-title">Medium box</div>
+                                        <div class="opt-desc">30 × 40 × 5 cm</div>
+                                    </div>
+                                    <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+                                        <div class="pkg-badge">30 × 40 × 5 cm</div>
+                                        <div class="pkg-badge">200 g</div>
+                                    </div>
+                                </li>
+
+                                <!-- Large box -->
+                                <li class="package-option" role="option"
+                                    data-label="Large box"
+                                    data-dim="50 × 40 × 30 cm"
+                                    data-weight="1500 g"
+                                    data-wgrams="1500">
+                                    <div class="package-icon">📦</div>
+                                    <div class="opt-info">
+                                        <div class="opt-title">Large box</div>
+                                        <div class="opt-desc">50 × 40 × 30 cm</div>
+                                    </div>
+                                    <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+                                        <div class="pkg-badge">50 × 40 × 30 cm</div>
+                                        <div class="pkg-badge">1500 g</div>
+                                    </div>
+                                </li>
+
+                                <!-- Custom box -->
+                                <li class="package-option" role="option"
+                                    data-label="Custom box"
+                                    data-dim="14 × 11 × 4 in"
+                                    data-weight="0 g"
+                                    data-wgrams="0">
+                                    <div class="package-icon">📦</div>
+                                    <div class="opt-info">
+                                        <div class="opt-title">Custom box</div>
+                                        <div class="opt-desc">14 × 11 × 4 in</div>
+                                    </div>
+                                    <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+                                        <div class="pkg-badge">14 × 11 × 4 in</div>
+                                        <div class="pkg-badge">0 g</div>
+                                    </div>
+                                </li>
+                            </ul>
+
+                            <!-- hidden select (keep for compatibility) -->
+                            <select id="packageSelect" name="package" style="display:none;">
+                                <option value="Small flat">Small flat — 20 × 15 × 3 cm, 50 g</option>
+                                <option value="Sample box">Sample box — 30 × 20 × 15 cm, 100 g</option>
+                                <option value="Medium box">Medium box — 30 × 40 × 5 cm, 200 g</option>
+                                <option value="Large box">Large box — 50 × 40 × 30 cm, 1500 g</option>
+                                <option value="Custom box">Custom box — 14 × 11 × 4 in, 0 g</option>
+                            </select>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total weight card (replace your existing .total-card block with this) -->
+                <div class="card mb-3 total-card">
+                    <div class="card-header">Total weight</div>
+                    <div class="card-body">
+                        <div class="total-label">Total weight (with package)</div>
+
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="flex:1;"></div>
+
+                            <!-- visually matching input with unit pill on right -->
+                            <div style="width:700px !important;">
+                                <div class="total-input-wrap" role="group" aria-label="Total weight input">
+                                    <input id="totalWeightInput" type="number" min="0" step="0.01"
+                                        value="{{ $productsMetaData['total_weight'] ?? '' }}" aria-label="Total weight value" />
+
+                                    <div class="total-unit-pill" aria-hidden="false">
+                                        <select id="totalUnitSelect" class="unit-select" aria-label="Total weight unit">
+                                            <option value="g" selected>g</option>
+                                            <option value="kg">kg</option>
+                                        </select>
+                                        <span class="caret">▾</span>
+                                    </div>
+                                </div>
+
+                                <div class="small-muted mt-2" id="totalWeightHint"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+            </div>
+
+            {{-- RIGHT: summary --}}
+            <div class="right-col">
+                <div class="card summary-card">
+                    <div class="card-header">Summary</div>
+                    <div class="card-body">
+                        <div class="summary-row">
+                            <div class="text-muted">Subtotal</div>
+                            <div>${{ number_format($order->sub_total ?? 0, 2) }}</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="text-muted">Total</div>
+                            <div>${{ number_format($order->total_amount ?? 0, 2) }} CAD</div>
+                        </div>
+
+                        <div class="summary-row">
+                            <div class="text-muted">Billing conversion</div>
+                            <div class="text-muted small-muted">${{ number_format(($order->billing_conversion_amount ?? $order->total_amount ?? 0) * 0.72, 2) }} USD</div>
+                        </div>
+
+                        <div class="summary-row" style="border-bottom:0;">
+                            <div>
+                                <label class="small-muted">Shipping date</label>
+                                <select class="form-select form-select-sm">
+                                    <option>Today</option>
+                                    <option>Tomorrow</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="emailShipping" checked>
+                                <label class="form-check-label small-muted" for="emailShipping">Email shipping information to customers now</label>
+                            </div>
+
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="agreeTos">
+                                <label class="form-check-label small-muted" for="agreeTos">I agree to the Shopify Shipping terms of service</label>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <button class="btn-buy" disabled title="Buy shipping label (disabled)">Buy shipping label</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section('admininsertjavascript')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const display = document.getElementById('packageSelectDisplay');
+  const dropdown = document.getElementById('packageDropdown');
+  const hiddenSelect = document.getElementById('packageSelect');
+  if (!display || !dropdown) return;
+
+  const origParent = dropdown.parentNode;
+  const origNext = dropdown.nextSibling;
+  let isOpen = false;
+
+  function openDropdown() {
+    if (isOpen) return;
+    isOpen = true;
+    dropdown.classList.add('open');
+    document.body.appendChild(dropdown);
+
+    dropdown.style.display = 'block';
+    // compute and set sensible maxHeight (max 4 visible options, but not exceeding viewport)
+    positionDropdown(); // positionDropdown will set maxHeight before showing
+    display.setAttribute('aria-expanded', 'true');
+    setTimeout(() => dropdown.classList.add('visible'), 10);
+  }
+
+  function closeDropdown() {
+    if (!isOpen) return;
+    isOpen = false;
+    dropdown.classList.remove('open', 'visible');
+    if (origNext) origParent.insertBefore(dropdown, origNext);
+    else origParent.appendChild(dropdown);
+
+    dropdown.style.display = 'none';
+    dropdown.style.left = '';
+    dropdown.style.top = '';
+    dropdown.style.width = '';
+    dropdown.style.maxHeight = '';
+    display.setAttribute('aria-expanded', 'false');
+  }
+
+  function positionDropdown() {
+    const rect = display.getBoundingClientRect();
+    const scrollX = window.scrollX || window.pageXOffset;
+    const scrollY = window.scrollY || window.pageYOffset;
+
+    // set width same as trigger
+    dropdown.style.width = Math.max(rect.width, 260) + 'px';
+
+    // Ensure dropdown is visible to measure an option
+    dropdown.style.visibility = 'hidden';
+    dropdown.style.display = 'block';
+
+    // measure an option height (use first option)
+    const firstOpt = dropdown.querySelector('.package-option');
+    let optionHeight = 48; // fallback
+    if (firstOpt) {
+      const r = firstOpt.getBoundingClientRect();
+      optionHeight = Math.max( Math.round(r.height), optionHeight );
+    }
+
+    // desired visible options (user request)
+    const maxVisible = 4;
+    const desiredHeight = (optionHeight * maxVisible) + 8; // extra padding
+    const viewportAvailable = window.innerHeight - 40; // keep margin
+    const finalMax = Math.min(desiredHeight, viewportAvailable);
+
+    // apply maxHeight so dropdown will scroll if options > 4
+    dropdown.style.maxHeight = finalMax + 'px';
+    dropdown.style.overflow = 'auto';
+
+    dropdown.style.visibility = '';
+
+    // determine open below/above based on available space
+    // measure dropdown actual height (bounded by maxHeight)
+    const ddHeight = Math.min(dropdown.scrollHeight, finalMax);
+    const spaceBelow = window.innerHeight - rect.bottom;
+
+    if (spaceBelow > ddHeight + 12 || rect.top < ddHeight) {
+      // open below
+      dropdown.style.left = (rect.left + scrollX) + 'px';
+      dropdown.style.top = (rect.bottom + scrollY + 8) + 'px';
+    } else {
+      // open above
+      dropdown.style.left = (rect.left + scrollX) + 'px';
+      dropdown.style.top = (rect.top + scrollY - ddHeight - 8) + 'px';
+    }
+  }
+
+  display.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (isOpen) closeDropdown(); else openDropdown();
+  });
+
+  display.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeDropdown(); display.focus(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (isOpen) closeDropdown(); else openDropdown(); }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!isOpen) return;
+    if (!display.contains(e.target) && !dropdown.contains(e.target)) {
+      closeDropdown();
+    }
+  }, { capture: true });
+
+  let repositionTimeout = null;
+  ['scroll', 'resize'].forEach(evt => {
+    window.addEventListener(evt, function () {
+      if (!isOpen) return;
+      clearTimeout(repositionTimeout);
+      repositionTimeout = setTimeout(positionDropdown, 50);
+    }, { passive: true });
+  });
+
+  dropdown.querySelectorAll('.package-option').forEach(function (opt) {
+    opt.addEventListener('click', function (e) {
+      e.stopPropagation();
+      dropdown.querySelectorAll('.package-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+
+      const label = opt.dataset.label || opt.querySelector('.opt-title')?.textContent?.trim() || '';
+      const desc = opt.dataset.dim || opt.querySelector('.opt-desc')?.textContent?.trim() || '';
+      const w = opt.dataset.weight || opt.dataset.wgrams || '';
+      const badgeDim = document.getElementById('badgeDim');
+      const badgeWt = document.getElementById('badgeWt');
+      const titleEl = document.getElementById('packageTitle');
+      const descEl = document.getElementById('packageDesc');
+
+      if (titleEl) titleEl.textContent = label;
+      if (descEl) descEl.textContent = desc;
+      if (badgeDim) badgeDim.textContent = desc;
+      if (badgeWt) badgeWt.textContent = w;
+
+      if (hiddenSelect) {
+        for (let i=0;i<hiddenSelect.options.length;i++){
+          if ((hiddenSelect.options[i].text || '').indexOf(label) !== -1) {
+            hiddenSelect.selectedIndex = i;
+            break;
+          }
+        }
+      }
+
+      closeDropdown();
+      const ev = new Event('packageChanged', { bubbles: true });
+      display.dispatchEvent(ev);
+    });
+  });
+
+  display.closePackageDropdown = closeDropdown;
+
+        // ---------- Helpers ----------
+        function getRowQty(row) {
+            const qDiv = row.querySelector('.qty-text');
+            if (!qDiv) return 1;
+            const v = parseInt(qDiv.textContent.trim(), 10);
+            return isNaN(v) ? 1 : v;
+        }
+
+        function getRowWeightGrams(row) {
+            // find either weight-field (single) or bundle-weight-field
+            const wField = row.querySelector('input.weight-field, input.bundle-weight-field');
+            if (!wField) return 0;
+            let val = parseFloat(wField.value);
+            if (isNaN(val) || val < 0) val = 0;
+            const unitSel = row.querySelector('select.unit-select');
+            const unit = unitSel ? unitSel.value : 'g';
+            return unit === 'kg' ? (val * 1000) : val;
+        }
+
+        function packageWeightGrams() {
+            // first try reading dataset from our custom display
+            const display = document.getElementById('packageSelectDisplay');
+
+            const ds = display?.dataset?.wgrams;
+            if (typeof ds !== 'undefined' && ds !== null) {
+                let g = parseFloat(ds);
+                if (!isNaN(g)) return g;
+            }
+
+            // fallback: check hidden select's selected option text for numbers (legacy)
+            const sel = document.getElementById('packageSelect');
+            if (!sel) return 0;
+            const txt = sel.options[sel.selectedIndex].text || '';
+            const m = txt.match(/([\d.,]+)\s*(kg|g)\b/i);
+            if (!m) return 0;
+            let num = parseFloat(m[1].replace(',', '.'));
+            if (isNaN(num)) return 0;
+            return (m[2].toLowerCase() === 'kg') ? (num * 1000) : num;
+        }
+
+        function formatForUnit(grams, unit) {
+            if (unit === 'kg') {
+                return (grams / 1000).toFixed(2);
+            }
+            return Math.round(grams).toString();
+        }
+
+        // ---------- Recalc ----------
+        let recalcTimeout = null;
+
+        function recalcTotalWeight() {
+            clearTimeout(recalcTimeout);
+            recalcTimeout = setTimeout(function() {
+                const rows = document.querySelectorAll('.items-body .item-row');
+                let sum = 0;
+                rows.forEach(function(r) {
+                    const qty = getRowQty(r) || 1;
+                    const perUnitGrams = getRowWeightGrams(r) || 0;
+                    sum += perUnitGrams * qty;
+                });
+
+                // add package grams
+                sum += packageWeightGrams();
+
+                const totalUnit = document.getElementById('totalUnitSelect') ? document.getElementById('totalUnitSelect').value : 'g';
+                const totalInput = document.getElementById('totalWeightInput');
+                if (totalInput) {
+                    if (totalUnit === 'kg') {
+                        totalInput.value = (sum / 1000).toFixed(2);
+                    } else {
+                        totalInput.value = Math.round(sum);
+                    }
+                }
+                const hint = document.getElementById('totalWeightHint');
+                if (hint) hint.textContent = Math.round(sum) + ' g';
+            }, 80);
+        }
+
+        // ---------- Bundle dropdown handler ----------
+        document.querySelectorAll('.bundleProductSelect').forEach(function(sel) {
+            function handleChange() {
+                const index = sel.dataset.index;
+                const opt = sel.options[sel.selectedIndex];
+                const img = opt.dataset.image || '';
+                const weight = opt.dataset.weight || 0;
+                const size = opt.dataset.size || '';
+                const colorName = opt.getAttribute('data-color-name') || opt.dataset.colorName || '';
+                const colorHex = opt.getAttribute('data-color-hex') || opt.dataset.colorHex || '';
+
+                // image
+                const imgEl = document.getElementById('bundleImage' + index);
+                if (imgEl && img) imgEl.src = img;
+
+                // update weight field in this row (if present)
+                const wField = document.querySelector('.bundle-weight-field[data-index="' + index + '"]');
+                if (wField) wField.value = parseFloat(weight || 0).toFixed(0);
+
+                // update variant display element
+                const variantEl = document.getElementById('bundleVariant' + index);
+                if (variantEl) {
+                    const parts = [];
+                    if (size) parts.push(size);
+                    if (colorName) parts.push(colorName);
+                    const text = parts.join(' / ');
+                    if (text) {
+                        if (colorHex) {
+                            variantEl.innerHTML = '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + colorHex + ';margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,0.06)"></span> ' + text;
+                        } else {
+                            variantEl.textContent = text;
+                        }
+                    } else {
+                        variantEl.textContent = '';
+                    }
+                }
+
+                // trigger a recalc (allow other handlers to run first)
+                setTimeout(recalcTotalWeight, 90);
+            }
+
+            sel.addEventListener('change', handleChange);
+            // initial trigger
+            handleChange();
+        });
+
+        // ---------- Event wiring: item weight/unit/package changes ----------
+        // Any change to weight inputs, unit selects or package select recalculates total
+        document.addEventListener('input', function(e) {
+            if (e.target.matches('input.weight-field, input.bundle-weight-field')) {
+                recalcTotalWeight();
+            }
+        });
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('select.unit-select') || e.target.matches('#packageSelect')) {
+                // if hidden select changed externally, update display too
+                if (e.target.matches('#packageSelect')) {
+                    const val = e.target.value;
+                    const matching = options.find(o => (o.getAttribute('data-label') || o.dataset.label) === val);
+                    if (matching) setSelectedPackage(matching);
+                }
+                recalcTotalWeight();
+            }
+        });
+
+        // total unit select: convert displayed value between units when toggled
+        const totalUnitSel = document.getElementById('totalUnitSelect');
+        if (totalUnitSel) {
+            totalUnitSel.dataset.prev = totalUnitSel.value || 'g';
+            totalUnitSel.addEventListener('change', function() {
+                const prev = totalUnitSel.dataset.prev || 'g';
+                const cur = totalUnitSel.value || 'g';
+                totalUnitSel.dataset.prev = cur;
+                const totalInput = document.getElementById('totalWeightInput');
+                let val = parseFloat(totalInput.value);
+                if (isNaN(val)) val = 0;
+                if (prev === 'g' && cur === 'kg') {
+                    totalInput.value = (val / 1000).toFixed(2);
+                } else if (prev === 'kg' && cur === 'g') {
+                    totalInput.value = Math.round(val * 1000);
+                }
+                recalcTotalWeight();
+            });
+        }
+
+        // when user edits total manually, update hint to grams for clarity
+        const totalInput = document.getElementById('totalWeightInput');
+        if (totalInput) {
+            totalInput.addEventListener('input', function() {
+                const unit = (document.getElementById('totalUnitSelect') || {
+                    value: 'g'
+                }).value;
+                let val = parseFloat(totalInput.value);
+                if (isNaN(val)) {
+                    document.getElementById('totalWeightHint').textContent = '';
+                    return;
+                }
+                const grams = unit === 'kg' ? Math.round(val * 1000) : Math.round(val);
+                const hint = document.getElementById('totalWeightHint');
+                if (hint) hint.textContent = grams + ' g';
+            });
+        }
+
+        // initial calculation
+        recalcTotalWeight();
+
+        // Save weight checkbox placeholder (no backend action now)
+        document.getElementById('saveWeight')?.addEventListener('change', function() {
+            /* no-op */ });
+    });
+</script>
+@endsection
+
+@endsection
