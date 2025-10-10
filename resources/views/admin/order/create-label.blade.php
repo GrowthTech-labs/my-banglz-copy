@@ -3,6 +3,85 @@
 
 @section('content')
 @include('components.includes.admin.navbar')
+<style>
+  /* Scoped prefix: .shipping-service-card to avoid collisions */
+  .shipping-service-card .card-header { display:flex; align-items:center; gap:12px; }
+  .shipping-service-card .ss-header-left { display:flex; flex-direction:column; gap:4px; }
+  .shipping-service-card .ss-title { margin:0; font-size:16px; font-weight:600; }
+  .shipping-service-card .ss-sub { font-size:13px; color:#6b7280; display:flex; align-items:center; gap:8px; }
+  .shipping-service-card .ss-info { opacity:0.9; }
+
+  .shipping-service-card .ss-selected-by {
+    background: #f6f8fa;
+    border-radius:8px;
+    padding:12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .ss-sel-desc { color:#4b5563; font-size:14px; }
+
+  .ss-options { display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+  .ss-option {
+    display:block;
+    width:100%;
+    text-align:left;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid rgba(15,23,42,0.06);
+    background:white;
+    box-shadow:none;
+    cursor:pointer;
+    transition:box-shadow .12s ease, transform .06s ease, border-color .12s ease;
+  }
+  .ss-option:focus { outline: 3px solid rgba(59,130,246,0.12); outline-offset:2px; }
+  .ss-option:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(15,23,42,0.04); }
+
+  .ss-option.ss-selected {
+    border-color: rgba(59,130,246,0.18);
+    box-shadow: 0 6px 24px rgba(59,130,246,0.06);
+    position:relative;
+  }
+  .ss-option.ss-selected::after {
+    content:"";
+    position:absolute;
+    right:12px;
+    top:12px;
+    width:18px; height:18px;
+    background:linear-gradient(180deg,#fff,#e6f0ff);
+    border-radius:50%;
+    border:2px solid rgba(59,130,246,0.9);
+    box-shadow:0 1px 0 rgba(255,255,255,0.6) inset;
+  }
+
+  .ss-grid { display:flex; gap:12px; align-items:flex-start; }
+  .ss-logo { flex:0 0 40px; display:flex; align-items:center; justify-content:center; }
+  .ss-info-wrap { flex:1; min-width:0; }
+  .ss-name-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .ss-name { font-weight:600; font-size:14px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ss-price { font-weight:600; font-size:14px; color:#0f172a; white-space:nowrap; margin-left:12px; }
+
+  .ss-meta-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .ss-subtext { color:#6b7280; font-size:13px; line-height:1.2; flex:1 1 100%; }
+
+  .ss-badge {
+    display:inline-block;
+    font-size:12px;
+    padding:4px 8px;
+    border-radius:999px;
+    background:#eef2ff;
+    color:#3730a3;
+    font-weight:600;
+  }
+  .ss-badge-info { background:#edeff6; color:#1e293b; }
+
+  /* small responsive tweaks */
+  @media (max-width:900px) {
+    .shipping-service-card .ss-name { font-size:13px; }
+    .ss-price { font-size:13px; }
+  }
+</style>
 
 <style>
     /* Page layout */
@@ -1131,7 +1210,123 @@
                     </div>
                 </div>
 
+<!-- Shipping Service (static) -->
+<div class="card mb-3 shipping-service-card">
+  <div class="card-header">
+    <div class="ss-header-left">
+      <h4 class="ss-title">Shipping service</h4>
+      <div class="ss-sub">DDP labels remit prepaid duties to carrier <span class="ss-info" aria-hidden="true">ℹ️</span></div>
+    </div>
+  </div>
 
+  <div class="card-body">
+    <!-- Selected by customer box (secondary surface) -->
+    <div class="ss-selected-by">
+      <div class="ss-sel-left">
+        <div class="ss-sel-label">Selected by customer</div>
+      </div>
+      <div class="ss-sel-right">
+        <div class="ss-sel-desc">Free Standard Shipping · $0.00 CAD</div>
+      </div>
+    </div>
+
+    <!-- Service options (static) -->
+    <div class="ss-options" role="radiogroup" aria-label="Shipping service options">
+      <!-- Option 1 (selected by default) -->
+      <button type="button" role="radio" aria-checked="true" class="ss-option ss-selected">
+        <div class="ss-grid">
+          <div class="ss-logo" aria-hidden="true">
+            <!-- small inline carrier svg (placeholder) -->
+            <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+              <rect width="28" height="20" rx="3" fill="#E8F0FF"></rect>
+              <text x="6" y="14" font-size="9" fill="#1B3A8A" font-family="sans-serif">CP</text>
+            </svg>
+          </div>
+
+          <div class="ss-info-wrap">
+            <div class="ss-name-row">
+              <div class="ss-name">Small Packet USA Air</div>
+              <div class="ss-price">$23.28 CAD</div>
+            </div>
+            <div class="ss-meta-row">
+              <span class="ss-badge ss-badge-info">Cheapest</span>
+              <div class="ss-subtext">Prepaid duties</div>
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <!-- Option 2 -->
+      <button type="button" role="radio" aria-checked="false" class="ss-option">
+        <div class="ss-grid">
+          <div class="ss-logo" aria-hidden="true">
+            <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+              <rect width="28" height="20" rx="3" fill="#F1F5F9"></rect>
+              <text x="5" y="14" font-size="9" fill="#0F172A" font-family="sans-serif">CP</text>
+            </svg>
+          </div>
+
+          <div class="ss-info-wrap">
+            <div class="ss-name-row">
+              <div class="ss-name">Tracked Packet USA</div>
+              <div class="ss-price">$23.28 CAD</div>
+            </div>
+            <div class="ss-meta-row">
+              <span class="ss-badge">7–10 business days</span>
+              <div class="ss-subtext">Includes tracking and delivery confirmation, insurance (up to $100.00), prepaid duties</div>
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <!-- Option 3 -->
+      <button type="button" role="radio" aria-checked="false" class="ss-option">
+        <div class="ss-grid">
+          <div class="ss-logo" aria-hidden="true">
+            <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+              <rect width="28" height="20" rx="3" fill="#F8F7EE"></rect>
+              <text x="5" y="14" font-size="9" fill="#064E3B" font-family="sans-serif">DHL</text>
+            </svg>
+          </div>
+
+          <div class="ss-info-wrap">
+            <div class="ss-name-row">
+              <div class="ss-name">DHL Express Worldwide</div>
+              <div class="ss-price">$42.29 CAD</div>
+            </div>
+            <div class="ss-meta-row">
+              <span class="ss-badge">4 business days</span>
+              <div class="ss-subtext">Prepaid duties, insurance, free pickup, signature required</div>
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <!-- Option 4 -->
+      <button type="button" role="radio" aria-checked="false" class="ss-option">
+        <div class="ss-grid">
+          <div class="ss-logo" aria-hidden="true">
+            <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+              <rect width="28" height="20" rx="3" fill="#F3F4F6"></rect>
+              <text x="5" y="14" font-size="9" fill="#374151" font-family="sans-serif">XP</text>
+            </svg>
+          </div>
+
+          <div class="ss-info-wrap">
+            <div class="ss-name-row">
+              <div class="ss-name">Xpresspost USA</div>
+              <div class="ss-price">$48.16 CAD</div>
+            </div>
+            <div class="ss-meta-row">
+              <span class="ss-badge">2–4 business days</span>
+              <div class="ss-subtext">Includes tracking, insurance (up to $100.00), signature required, prepaid duties</div>
+            </div>
+          </div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
             </div>
 
             {{-- RIGHT: summary --}}
@@ -1184,7 +1379,8 @@
             </div>
         </div>
     </div>
-</main>
+
+ </main>
 
 @section('admininsertjavascript')
 <script>
@@ -1524,6 +1720,23 @@
         document.getElementById('saveWeight')?.addEventListener('change', function() {
             /* no-op */ });
     });
+</script>
+<script>
+  (function(){
+    const group = document.querySelector('.shipping-service-card .ss-options');
+    if (!group) return;
+    group.addEventListener('click', function(e){
+      const btn = e.target.closest('.ss-option');
+      if (!btn) return;
+      // toggle aria
+      group.querySelectorAll('.ss-option').forEach(opt=>{
+        opt.classList.remove('ss-selected');
+        opt.setAttribute('aria-checked','false');
+      });
+      btn.classList.add('ss-selected');
+      btn.setAttribute('aria-checked','true');
+    });
+  })();
 </script>
 @endsection
 
