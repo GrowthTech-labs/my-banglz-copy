@@ -373,7 +373,7 @@
                                         @endif
 
                                         @if(auth()->user()->total_shippings > 0)
-                                        <div class="reward-box" id="shipping-box" data-type="shipping" data-value="{{ auth()->user()->total_shippings }}">
+                                        <div style="display: none important;" class="reward-box" id="shipping-box" data-type="shipping" data-value="{{ auth()->user()->total_shippings }}">
                                             <img src="{{ asset('assets/images/benifit-3.svg') }}" alt="Free Shipping">
                                             <h3>Free Shipping</h3>
                                             <p class="reward-remaining">

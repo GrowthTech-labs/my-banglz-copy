@@ -386,7 +386,7 @@
             <img id="closeSidebar" src="{{ asset('assets/images/cros.png') }}" alt="" />
         </div>
         <div class="progressbar-section">
-            <h1>Bundle Pregress <span>0/3</span></h1>
+            <h1>Bundle progress <span>0/3</span></h1>
             <progress id="progress-bar-1" value="0" max="100">0 %</progress>
         </div>
 
@@ -423,7 +423,7 @@
                         <p class="product-desc">100 points = $1</p>
                     </div>
                 </div>
-                <div class="product-card reward-option" data-reward="shipping">
+                <div class="product-card reward-option" data-reward="shipping" style="display: none !important;">
                     <div class="product-card-img complete-look-img">
                         <img src="{{ asset('assets/images/benifit-3.svg') }}" alt="">
                     </div>

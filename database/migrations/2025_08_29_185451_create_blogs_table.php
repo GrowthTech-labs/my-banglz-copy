@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             // long text for content
             $table->longText('content')->nullable();
-            $table->string('short_description')->nullable();
+            $table->longText('short_description')->nullable();
             $table->foreignId('category_id')->constrained('blog_categories')->onDelete('cascade');
             $table->timestamps();
             $table->softDeletes();

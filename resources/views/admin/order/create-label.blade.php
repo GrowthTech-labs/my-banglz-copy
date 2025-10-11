@@ -4,85 +4,227 @@
 @section('content')
 @include('components.includes.admin.navbar')
 <style>
-  /* Scoped prefix: .shipping-service-card to avoid collisions */
-  .shipping-service-card .card-header { display:flex; align-items:center; gap:12px; }
-  .shipping-service-card .ss-header-left { display:flex; flex-direction:column; gap:4px; }
-  .shipping-service-card .ss-title { margin:0; font-size:16px; font-weight:600; }
-  .shipping-service-card .ss-sub { font-size:13px; color:#6b7280; display:flex; align-items:center; gap:8px; }
-  .shipping-service-card .ss-info { opacity:0.9; }
+    .pac-container {
+        z-index: 2000 !important;
+    }
 
-  .shipping-service-card .ss-selected-by {
-    background: #f6f8fa;
-    border-radius:8px;
-    padding:12px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:12px;
-  }
-  .ss-sel-desc { color:#4b5563; font-size:14px; }
+    .shipping-service-card .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
 
-  .ss-options { display:flex; flex-direction:column; gap:8px; margin-top:6px; }
-  .ss-option {
-    display:block;
-    width:100%;
-    text-align:left;
-    padding:12px;
-    border-radius:10px;
-    border:1px solid rgba(15,23,42,0.06);
-    background:white;
-    box-shadow:none;
-    cursor:pointer;
-    transition:box-shadow .12s ease, transform .06s ease, border-color .12s ease;
-  }
-  .ss-option:focus { outline: 3px solid rgba(59,130,246,0.12); outline-offset:2px; }
-  .ss-option:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(15,23,42,0.04); }
+    .shipping-service-card .ss-header-left {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
 
-  .ss-option.ss-selected {
-    border-color: rgba(59,130,246,0.18);
-    box-shadow: 0 6px 24px rgba(59,130,246,0.06);
-    position:relative;
-  }
-  .ss-option.ss-selected::after {
-    content:"";
+    .shipping-service-card .ss-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .shipping-service-card .ss-sub {
+        font-size: 13px;
+        color: #6b7280;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .shipping-service-card .ss-selected-by {
+        background: #f6f8fa;
+        border-radius: 8px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        color: #374151;
+        font-size: 13px;
+    }
+
+    .ss-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 4px;
+    }
+
+    .ss-option {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        background: white;
+        cursor: pointer;
+        transition: box-shadow .12s ease, transform .06s ease, border-color .12s ease;
+        position: relative;
+    }
+
+    .ss-option:focus {
+        outline: 3px solid rgba(59, 130, 246, 0.12);
+        outline-offset: 2px;
+    }
+
+    .ss-option:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Selected style: thicker border like your screenshot */
+    .ss-option.ss-selected {
+        border: 2px solid rgba(17, 24, 39, 0.95);
+        box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
+        background: #fff;
+    }
+
+    /* small check marker at top-right for selected */
+    /* .ss-option.ss-selected::after{
+    content: "✔";
     position:absolute;
     right:12px;
     top:12px;
-    width:18px; height:18px;
-    background:linear-gradient(180deg,#fff,#e6f0ff);
-    border-radius:50%;
-    border:2px solid rgba(59,130,246,0.9);
-    box-shadow:0 1px 0 rgba(255,255,255,0.6) inset;
-  }
-
-  .ss-grid { display:flex; gap:12px; align-items:flex-start; }
-  .ss-logo { flex:0 0 40px; display:flex; align-items:center; justify-content:center; }
-  .ss-info-wrap { flex:1; min-width:0; }
-  .ss-name-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
-  .ss-name { font-weight:600; font-size:14px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ss-price { font-weight:600; font-size:14px; color:#0f172a; white-space:nowrap; margin-left:12px; }
-
-  .ss-meta-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .ss-subtext { color:#6b7280; font-size:13px; line-height:1.2; flex:1 1 100%; }
-
-  .ss-badge {
-    display:inline-block;
     font-size:12px;
-    padding:4px 8px;
-    border-radius:999px;
-    background:#eef2ff;
-    color:#3730a3;
-    font-weight:600;
-  }
-  .ss-badge-info { background:#edeff6; color:#1e293b; }
+    color:#111827;
+    background:transparent;
+  } */
 
-  /* small responsive tweaks */
-  @media (max-width:900px) {
-    .shipping-service-card .ss-name { font-size:13px; }
-    .ss-price { font-size:13px; }
-  }
+    .ss-grid {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .ss-logo {
+        flex: 0 0 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ss-info-wrap {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ss-name-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .ss-name {
+        font-weight: 600;
+        font-size: 14px;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .ss-price {
+        font-weight: 600;
+        font-size: 14px;
+        color: #0f172a;
+        white-space: nowrap;
+        margin-left: 12px;
+    }
+
+    .ss-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 4px;
+    }
+
+    .ss-subtext {
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.2;
+        flex: 1 1 100%;
+    }
+
+    .ss-badge {
+        display: inline-block;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #3730a3;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .ss-badge-info {
+        background: #dbeafe;
+        color: #1e293b;
+    }
+
+    /* Details (expand/collapse) */
+    .ss-details {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .22s ease, opacity .18s ease;
+        opacity: 0;
+        margin-top: 6px;
+    }
+
+    .ss-option.ss-selected .ss-details {
+        opacity: 1;
+        max-height: 240px;
+        /* enough for contents */
+    }
+
+    .ss-check-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 13px;
+        color: #111827;
+    }
+
+    .ss-check-list li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+    }
+
+    .ss-checkmark {
+        display: inline-flex;
+        width: 20px;
+        height: 20px;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #059669;
+        margin-top: 1px;
+    }
+
+    /* Responsive */
+    @media (max-width:900px) {
+        .ss-name {
+            font-size: 13px;
+        }
+
+        .ss-price {
+            font-size: 13px;
+        }
+    }
 </style>
-
 <style>
     /* Page layout */
     body {
@@ -782,42 +924,54 @@
         visibility: visible !important;
         opacity: 1 !important;
     }
+
     /* allow dropdown visual style but we will position it via JS when opened */
-.package-dropdown {
-  /* remove layout constraints for JS positioning */
-  display: none;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: auto;
-  max-height: 320px;
-  overflow: auto;
-  box-shadow: 0 12px 30px rgba(16,24,40,0.12);
-  border: 1px solid #eef0f2;
-  background: #fff;
-  z-index: 99999;
-  border-radius: 8px;
-}
+    .package-dropdown {
+        /* remove layout constraints for JS positioning */
+        display: none;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: auto;
+        max-height: 320px;
+        overflow: auto;
+        box-shadow: 0 12px 30px rgba(16, 24, 40, 0.12);
+        border: 1px solid #eef0f2;
+        background: #fff;
+        z-index: 99999;
+        border-radius: 8px;
+    }
 
-/* visible state (JS will also set inline styles) */
-.package-dropdown.open {
-  display: block;
-}
+    /* visible state (JS will also set inline styles) */
+    .package-dropdown.open {
+        display: block;
+    }
 
-/* visually mark selected option */
-.package-option.selected {
-  background: #eef4ff;
-  border: 1px solid rgba(59,130,246,0.12);
-}
-.package-option {
-  padding: 10px;
-  min-height: 48px; /* ensures a predictable option size for JS */
-  box-sizing: border-box;
-}
-.package-dropdown {
-  overflow: auto; /* ensure scrolling when maxHeight reached */
-}
+    /* visually mark selected option */
+    .package-option.selected {
+        background: #eef4ff;
+        border: 1px solid rgba(59, 130, 246, 0.12);
+    }
 
+    .package-option {
+        padding: 10px;
+        min-height: 48px;
+        /* ensures a predictable option size for JS */
+        box-sizing: border-box;
+    }
+
+    .package-dropdown {
+        overflow: auto;
+        /* ensure scrolling when maxHeight reached */
+    }
+
+    /* logo sizing for image-based logos */
+    .shipping-service-card .ss-logo-img {
+        display: block;
+        width: 28px;
+        height: 20px;
+        object-fit: contain;
+    }
 </style>
 
 <main class="content-wrapper">
@@ -843,19 +997,40 @@
             <div class="left-col">
 
                 {{-- Shipping address --}}
-                <div class="card mb-3">
-                    <div class="card-header">Shipping address</div>
-                    <div class="card-body address-block">
-                        @php
-                        $addr = $deliverMetaData ?? ($order->user_meta_data ?? []);
-                        $oneLine = trim(implode(', ', array_filter([
-                        $addr['address'] ?? $addr['line1'] ?? null,
-                        $addr['city'] ?? null,
-                        $addr['state_province'] ?? null,
-                        $addr['country'] ?? null,
-                        ])));
-                        @endphp
+                {{-- Shipping Address --}}
+                @php
+                $addr = $deliverMetaData ?? ($order->user_meta_data ?? []);
+                $oneLine = trim(implode(', ', array_filter([
+                $addr['address'] ?? $addr['line1'] ?? null,
+                $addr['city'] ?? null,
+                $addr['state_province'] ?? null,
+                $addr['country'] ?? null,
+                ])));
 
+                $firstName = $order->user_meta_data['name'] ?? '';
+                $lastName = $order->user_meta_data['last_name'] ?? '';
+                $phone = $order->user_meta_data['phone'] ?? $order->phone ?? null;
+                @endphp
+
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Shipping address</span>
+                        <i class="fa fa-edit text-primary"
+                            style="cursor:pointer"
+                            id="editAddressBtn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editAddressModal"
+                            data-address="{{ $addr['address'] ?? '' }}"
+                            data-city="{{ $addr['city'] ?? '' }}"
+                            data-state="{{ $addr['state_province'] ?? '' }}"
+                            data-country="{{ $addr['country'] ?? '' }}"
+                            data-zip="{{ $addr['postal_code'] ?? '' }}"
+                            data-first_name="{{ $firstName }}"
+                            data-last_name="{{ $lastName }}"
+                            data-phone="{{ $phone }}"></i>
+                    </div>
+
+                    <div class="card-body address-block">
                         @if(!empty($oneLine))
                         <p class="mb-1">{{ $oneLine }}</p>
                         @endif
@@ -871,8 +1046,89 @@
                         @if(!empty($addr['country'] || $addr['country_iso']))
                         <p class="mb-0 text-muted">{{ $addr['country'] ?? '' }}{{ !empty($addr['country_iso']) ? ' ('.$addr['country_iso'].')' : '' }}</p>
                         @endif
+
+                        @if(!empty($firstName) || !empty($lastName))
+                        <p class="mb-1"><strong>{{ $firstName }} {{ $lastName }}</strong></p>
+                        @endif
+
+                        @if(!empty($phone))
+                        <p class="mb-0 text-muted">{{ $phone }}</p>
+                        @endif
                     </div>
                 </div>
+
+
+                <!-- Edit Address Modal -->
+                <div class="modal fade" id="editAddressModal" tabindex="-1" aria-labelledby="editAddressModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="editAddressModalLabel">Edit Shipping Address</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                <form id="editAddressForm">
+                                    <input type="hidden" id="order_id" value="{{ $order->id ?? '' }}">
+                                    <input type="hidden" id="latitude">
+                                    <input type="hidden" id="longitude">
+                                    <input type="hidden" id="place_id">
+                                    <input type="hidden" id="area">
+                                    <input type="hidden" id="sub_area">
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label>First Name</label>
+                                            <input type="text" id="first_name" class="form-control" value="{{ $firstName ?? '' }}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Last Name</label>
+                                            <input type="text" id="last_name" class="form-control" value="{{ $lastName ?? '' }}">
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label>Search Address</label>
+                                            <input id="autocomplete" type="text" class="form-control" placeholder="Search your full address">
+                                            <span id="error-autocomplete" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label>Country</label>
+                                            <input type="text" id="country" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>State</label>
+                                            <input type="text" id="state" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>City</label>
+                                            <input type="text" id="city" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>ZIP Code</label>
+                                            <input type="text" id="zip" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-12">
+                                            <label>Address</label>
+                                            <input type="text" id="address" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-12">
+                                            <label>Phone</label>
+                                            <input type="text" id="phone" class="form-control">
+                                        </div>
+                                    </div>
+                                </form>
+
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-primary" id="saveAddressBtn">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
 
                 {{-- Items card --}}
                 <div class="card mb-3">
@@ -1210,123 +1466,208 @@
                     </div>
                 </div>
 
-<!-- Shipping Service (static) -->
-<div class="card mb-3 shipping-service-card">
-  <div class="card-header">
+                <div class="card mb-3 shipping-service-card">
+                    <!-- <div class="card-header">
     <div class="ss-header-left">
       <h4 class="ss-title">Shipping service</h4>
       <div class="ss-sub">DDP labels remit prepaid duties to carrier <span class="ss-info" aria-hidden="true">ℹ️</span></div>
     </div>
-  </div>
+  </div> -->
 
-  <div class="card-body">
-    <!-- Selected by customer box (secondary surface) -->
-    <div class="ss-selected-by">
-      <div class="ss-sel-left">
-        <div class="ss-sel-label">Selected by customer</div>
-      </div>
-      <div class="ss-sel-right">
-        <div class="ss-sel-desc">Free Standard Shipping · $0.00 CAD</div>
-      </div>
-    </div>
+                    <div class="card-body">
+                        <!-- Selected by customer box -->
+                        <div class="ss-selected-by">
+                            <div class="ss-sel-label">Selected by customer</div>
+                            <div class="ss-sel-desc">Free Standard Shipping · $0.00 CAD</div>
+                        </div>
 
-    <!-- Service options (static) -->
-    <div class="ss-options" role="radiogroup" aria-label="Shipping service options">
-      <!-- Option 1 (selected by default) -->
-      <button type="button" role="radio" aria-checked="true" class="ss-option ss-selected">
-        <div class="ss-grid">
-          <div class="ss-logo" aria-hidden="true">
-            <!-- small inline carrier svg (placeholder) -->
+                        <!-- Hidden input to submit selected service -->
+                        <input type="hidden" id="selectedShippingService" name="shipping_service" value="Small Packet USA Air">
+
+                        <!-- Options -->
+                        <div class="ss-options" role="radiogroup" aria-label="Shipping service options">
+                            <!-- Option template: note data-id/data-price -->
+                            <button type="button" role="radio" aria-checked="true" class="ss-option ss-selected" data-id="small-packet" data-name="Small Packet USA Air" data-price="$23.28 CAD">
+                                <div class="ss-grid">
+                                    <div class="ss-logo" aria-hidden="true">
+                                        <!-- Use Laravel asset() to load the SVG from public/assets/images -->
+                                        <img
+                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60
+.svg') }}"
+                                            alt="DHL Express logo"
+                                            class="ss-logo-img"
+                                            width="28"
+                                            height="20"
+                                            loading="lazy" />
+                                    </div>
+
+                                    <div class="ss-info-wrap">
+                                        <div class="ss-name-row">
+                                            <div class="ss-name">Small Packet USA Air <span class="ss-badge ss-badge-info">Cheapest</span></div>
+                                            <div class="ss-price">$23.28 CAD</div>
+                                        </div>
+                                        <div class="ss-meta-row">
+                                            <div class="ss-subtext">Includes prepaid duties</div>
+                                        </div>
+
+                                        <!-- details: visible only when selected -->
+                                        <div class="ss-details" aria-hidden="false">
+                                            <ul class="ss-check-list">
+                                                <li><span class="ss-checkmark">✓</span> Prepaid duties</li>
+                                                <li><span class="ss-checkmark">✓</span> Fastest economical</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </button>
+
+                            <button type="button" role="radio" aria-checked="false" class="ss-option" data-id="tracked-packet" data-name="Tracked Packet USA" data-price="$23.28 CAD">
+                                <div class="ss-grid">
+                                    <div class="ss-logo" aria-hidden="true">
+                                        <!-- Use Laravel asset() to load the SVG from public/assets/images -->
+                                        <img
+                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60
+.svg') }}"
+                                            alt="DHL Express logo"
+                                            class="ss-logo-img"
+                                            width="28"
+                                            height="20"
+                                            loading="lazy" />
+                                    </div>
+
+                                    <div class="ss-info-wrap">
+                                        <div class="ss-name-row">
+                                            <div class="ss-name">Tracked Packet USA</div>
+                                            <div class="ss-price">$23.28 CAD</div>
+                                        </div>
+                                        <div class="ss-meta-row">
+                                            <span class="ss-badge">7–10 business days</span>
+                                            <div class="ss-subtext">Includes tracking and delivery confirmation, insurance (up to $100.00), prepaid duties</div>
+                                        </div>
+
+                                        <div class="ss-details" aria-hidden="true">
+                                            <ul class="ss-check-list">
+                                                <li><span class="ss-checkmark">✓</span> Tracking and delivery confirmation</li>
+                                                <li><span class="ss-checkmark">✓</span> Insurance (up to $100.00)</li>
+                                                <li><span class="ss-checkmark">✓</span> Prepaid duties</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </button>
+
+                            <button type="button" role="radio" aria-checked="false" class="ss-option" data-id="expedited-parcel" data-name="Expedited Parcel USA" data-price="$30.88 CAD">
+                                <div class="ss-grid">
+                                    <div class="ss-logo" aria-hidden="true">
+                                        <!-- Use Laravel asset() to load the SVG from public/assets/images -->
+                                        <img
+                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60
+.svg') }}"
+                                            alt="DHL Express logo"
+                                            class="ss-logo-img"
+                                            width="28"
+                                            height="20"
+                                            loading="lazy" />
+                                    </div>
+
+                                    <div class="ss-info-wrap">
+                                        <div class="ss-name-row">
+                                            <div class="ss-name">Expedited Parcel USA</div>
+                                            <div class="ss-price">$30.88 CAD</div>
+                                        </div>
+                                        <div class="ss-meta-row">
+                                            <span class="ss-badge">4–6 business days</span>
+                                            <div class="ss-subtext">Includes tracking and delivery confirmation, insurance (up to $100.00), prepaid duties</div>
+                                        </div>
+
+                                        <div class="ss-details" aria-hidden="true">
+                                            <ul class="ss-check-list">
+                                                <li><span class="ss-checkmark">✓</span> Tracking and delivery confirmation</li>
+                                                <li><span class="ss-checkmark">✓</span> Insurance (up to $100.00)</li>
+                                                <li><span class="ss-checkmark">✓</span> Prepaid duties</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </button>
+
+                            <button type="button" role="radio" aria-checked="false" class="ss-option" data-id="dhl-express" data-name="DHL Express Worldwide" data-price="$42.29 CAD">
+                                <div class="ss-grid">
+                                    <div class="ss-logo" aria-hidden="true">
+                                        <!-- Use Laravel asset() to load the SVG from public/assets/images -->
+                                        <img
+                                            src="{{ asset('assets/images/carrier-dhl-express-znDCym6OOd3q.svg') }}"
+                                            alt="DHL Express logo"
+                                            class="ss-logo-img"
+                                            width="28"
+                                            height="20"
+                                            loading="lazy" />
+                                    </div>
+                                    <!-- <div class="ss-logo" aria-hidden="true">
             <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-              <rect width="28" height="20" rx="3" fill="#E8F0FF"></rect>
-              <text x="6" y="14" font-size="9" fill="#1B3A8A" font-family="sans-serif">CP</text>
+              <rect width="28" height="20" rx="3" fill="#FFF4E6"></rect>
+              <text x="5" y="14" font-size="9" fill="#92400E" font-family="sans-serif">DHL</text>
             </svg>
-          </div>
+          </div> -->
 
-          <div class="ss-info-wrap">
-            <div class="ss-name-row">
-              <div class="ss-name">Small Packet USA Air</div>
-              <div class="ss-price">$23.28 CAD</div>
-            </div>
-            <div class="ss-meta-row">
-              <span class="ss-badge ss-badge-info">Cheapest</span>
-              <div class="ss-subtext">Prepaid duties</div>
-            </div>
-          </div>
-        </div>
-      </button>
+                                    <div class="ss-info-wrap">
+                                        <div class="ss-name-row">
+                                            <div class="ss-name">DHL Express Worldwide</div>
+                                            <div class="ss-price">$42.29 CAD</div>
+                                        </div>
+                                        <div class="ss-meta-row">
+                                            <span class="ss-badge">4 business days</span>
+                                            <div class="ss-subtext">Includes prepaid duties, insurance, free package pickup, signature required</div>
+                                        </div>
 
-      <!-- Option 2 -->
-      <button type="button" role="radio" aria-checked="false" class="ss-option">
-        <div class="ss-grid">
-          <div class="ss-logo" aria-hidden="true">
-            <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-              <rect width="28" height="20" rx="3" fill="#F1F5F9"></rect>
-              <text x="5" y="14" font-size="9" fill="#0F172A" font-family="sans-serif">CP</text>
-            </svg>
-          </div>
+                                        <div class="ss-details" aria-hidden="true">
+                                            <ul class="ss-check-list">
+                                                <li><span class="ss-checkmark">✓</span> Prepaid duties</li>
+                                                <li><span class="ss-checkmark">✓</span> Insurance</li>
+                                                <li><span class="ss-checkmark">✓</span> Free package pickup</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </button>
 
-          <div class="ss-info-wrap">
-            <div class="ss-name-row">
-              <div class="ss-name">Tracked Packet USA</div>
-              <div class="ss-price">$23.28 CAD</div>
-            </div>
-            <div class="ss-meta-row">
-              <span class="ss-badge">7–10 business days</span>
-              <div class="ss-subtext">Includes tracking and delivery confirmation, insurance (up to $100.00), prepaid duties</div>
-            </div>
-          </div>
-        </div>
-      </button>
+                            <button type="button" role="radio" aria-checked="false" class="ss-option" data-id="xpresspost" data-name="Xpresspost USA" data-price="$48.16 CAD">
+                                <div class="ss-grid">
+                                    <div class="ss-logo" aria-hidden="true">
+                                        <!-- Use Laravel asset() to load the SVG from public/assets/images -->
+                                        <img
+                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60
+.svg') }}"
+                                            alt="DHL Express logo"
+                                            class="ss-logo-img"
+                                            width="28"
+                                            height="20"
+                                            loading="lazy" />
+                                    </div>
 
-      <!-- Option 3 -->
-      <button type="button" role="radio" aria-checked="false" class="ss-option">
-        <div class="ss-grid">
-          <div class="ss-logo" aria-hidden="true">
-            <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-              <rect width="28" height="20" rx="3" fill="#F8F7EE"></rect>
-              <text x="5" y="14" font-size="9" fill="#064E3B" font-family="sans-serif">DHL</text>
-            </svg>
-          </div>
+                                    <div class="ss-info-wrap">
+                                        <div class="ss-name-row">
+                                            <div class="ss-name">Xpresspost USA</div>
+                                            <div class="ss-price">$48.16 CAD</div>
+                                        </div>
+                                        <div class="ss-meta-row">
+                                            <span class="ss-badge">2–4 business days</span>
+                                            <div class="ss-subtext">Includes tracking and delivery confirmation, insurance (up to $100.00), signature required, prepaid duties</div>
+                                        </div>
 
-          <div class="ss-info-wrap">
-            <div class="ss-name-row">
-              <div class="ss-name">DHL Express Worldwide</div>
-              <div class="ss-price">$42.29 CAD</div>
-            </div>
-            <div class="ss-meta-row">
-              <span class="ss-badge">4 business days</span>
-              <div class="ss-subtext">Prepaid duties, insurance, free pickup, signature required</div>
-            </div>
-          </div>
-        </div>
-      </button>
-
-      <!-- Option 4 -->
-      <button type="button" role="radio" aria-checked="false" class="ss-option">
-        <div class="ss-grid">
-          <div class="ss-logo" aria-hidden="true">
-            <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-              <rect width="28" height="20" rx="3" fill="#F3F4F6"></rect>
-              <text x="5" y="14" font-size="9" fill="#374151" font-family="sans-serif">XP</text>
-            </svg>
-          </div>
-
-          <div class="ss-info-wrap">
-            <div class="ss-name-row">
-              <div class="ss-name">Xpresspost USA</div>
-              <div class="ss-price">$48.16 CAD</div>
-            </div>
-            <div class="ss-meta-row">
-              <span class="ss-badge">2–4 business days</span>
-              <div class="ss-subtext">Includes tracking, insurance (up to $100.00), signature required, prepaid duties</div>
-            </div>
-          </div>
-        </div>
-      </button>
-    </div>
-  </div>
-</div>
+                                        <div class="ss-details" aria-hidden="true">
+                                            <ul class="ss-check-list">
+                                                <li><span class="ss-checkmark">✓</span> Tracking and delivery confirmation</li>
+                                                <li><span class="ss-checkmark">✓</span> Insurance (up to $100.00)</li>
+                                                <li><span class="ss-checkmark">✓</span> Signature required</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- RIGHT: summary --}}
@@ -1380,157 +1721,172 @@
         </div>
     </div>
 
- </main>
+
+</main>
 
 @section('admininsertjavascript')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-      const display = document.getElementById('packageSelectDisplay');
-  const dropdown = document.getElementById('packageDropdown');
-  const hiddenSelect = document.getElementById('packageSelect');
-  if (!display || !dropdown) return;
+        const display = document.getElementById('packageSelectDisplay');
+        const dropdown = document.getElementById('packageDropdown');
+        const hiddenSelect = document.getElementById('packageSelect');
+        if (!display || !dropdown) return;
 
-  const origParent = dropdown.parentNode;
-  const origNext = dropdown.nextSibling;
-  let isOpen = false;
+        const origParent = dropdown.parentNode;
+        const origNext = dropdown.nextSibling;
+        let isOpen = false;
 
-  function openDropdown() {
-    if (isOpen) return;
-    isOpen = true;
-    dropdown.classList.add('open');
-    document.body.appendChild(dropdown);
+        function openDropdown() {
+            if (isOpen) return;
+            isOpen = true;
+            dropdown.classList.add('open');
+            document.body.appendChild(dropdown);
 
-    dropdown.style.display = 'block';
-    // compute and set sensible maxHeight (max 4 visible options, but not exceeding viewport)
-    positionDropdown(); // positionDropdown will set maxHeight before showing
-    display.setAttribute('aria-expanded', 'true');
-    setTimeout(() => dropdown.classList.add('visible'), 10);
-  }
-
-  function closeDropdown() {
-    if (!isOpen) return;
-    isOpen = false;
-    dropdown.classList.remove('open', 'visible');
-    if (origNext) origParent.insertBefore(dropdown, origNext);
-    else origParent.appendChild(dropdown);
-
-    dropdown.style.display = 'none';
-    dropdown.style.left = '';
-    dropdown.style.top = '';
-    dropdown.style.width = '';
-    dropdown.style.maxHeight = '';
-    display.setAttribute('aria-expanded', 'false');
-  }
-
-  function positionDropdown() {
-    const rect = display.getBoundingClientRect();
-    const scrollX = window.scrollX || window.pageXOffset;
-    const scrollY = window.scrollY || window.pageYOffset;
-
-    // set width same as trigger
-    dropdown.style.width = Math.max(rect.width, 260) + 'px';
-
-    // Ensure dropdown is visible to measure an option
-    dropdown.style.visibility = 'hidden';
-    dropdown.style.display = 'block';
-
-    // measure an option height (use first option)
-    const firstOpt = dropdown.querySelector('.package-option');
-    let optionHeight = 48; // fallback
-    if (firstOpt) {
-      const r = firstOpt.getBoundingClientRect();
-      optionHeight = Math.max( Math.round(r.height), optionHeight );
-    }
-
-    // desired visible options (user request)
-    const maxVisible = 4;
-    const desiredHeight = (optionHeight * maxVisible) + 8; // extra padding
-    const viewportAvailable = window.innerHeight - 40; // keep margin
-    const finalMax = Math.min(desiredHeight, viewportAvailable);
-
-    // apply maxHeight so dropdown will scroll if options > 4
-    dropdown.style.maxHeight = finalMax + 'px';
-    dropdown.style.overflow = 'auto';
-
-    dropdown.style.visibility = '';
-
-    // determine open below/above based on available space
-    // measure dropdown actual height (bounded by maxHeight)
-    const ddHeight = Math.min(dropdown.scrollHeight, finalMax);
-    const spaceBelow = window.innerHeight - rect.bottom;
-
-    if (spaceBelow > ddHeight + 12 || rect.top < ddHeight) {
-      // open below
-      dropdown.style.left = (rect.left + scrollX) + 'px';
-      dropdown.style.top = (rect.bottom + scrollY + 8) + 'px';
-    } else {
-      // open above
-      dropdown.style.left = (rect.left + scrollX) + 'px';
-      dropdown.style.top = (rect.top + scrollY - ddHeight - 8) + 'px';
-    }
-  }
-
-  display.addEventListener('click', function (e) {
-    e.stopPropagation();
-    if (isOpen) closeDropdown(); else openDropdown();
-  });
-
-  display.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeDropdown(); display.focus(); }
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (isOpen) closeDropdown(); else openDropdown(); }
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!isOpen) return;
-    if (!display.contains(e.target) && !dropdown.contains(e.target)) {
-      closeDropdown();
-    }
-  }, { capture: true });
-
-  let repositionTimeout = null;
-  ['scroll', 'resize'].forEach(evt => {
-    window.addEventListener(evt, function () {
-      if (!isOpen) return;
-      clearTimeout(repositionTimeout);
-      repositionTimeout = setTimeout(positionDropdown, 50);
-    }, { passive: true });
-  });
-
-  dropdown.querySelectorAll('.package-option').forEach(function (opt) {
-    opt.addEventListener('click', function (e) {
-      e.stopPropagation();
-      dropdown.querySelectorAll('.package-option').forEach(o => o.classList.remove('selected'));
-      opt.classList.add('selected');
-
-      const label = opt.dataset.label || opt.querySelector('.opt-title')?.textContent?.trim() || '';
-      const desc = opt.dataset.dim || opt.querySelector('.opt-desc')?.textContent?.trim() || '';
-      const w = opt.dataset.weight || opt.dataset.wgrams || '';
-      const badgeDim = document.getElementById('badgeDim');
-      const badgeWt = document.getElementById('badgeWt');
-      const titleEl = document.getElementById('packageTitle');
-      const descEl = document.getElementById('packageDesc');
-
-      if (titleEl) titleEl.textContent = label;
-      if (descEl) descEl.textContent = desc;
-      if (badgeDim) badgeDim.textContent = desc;
-      if (badgeWt) badgeWt.textContent = w;
-
-      if (hiddenSelect) {
-        for (let i=0;i<hiddenSelect.options.length;i++){
-          if ((hiddenSelect.options[i].text || '').indexOf(label) !== -1) {
-            hiddenSelect.selectedIndex = i;
-            break;
-          }
+            dropdown.style.display = 'block';
+            // compute and set sensible maxHeight (max 4 visible options, but not exceeding viewport)
+            positionDropdown(); // positionDropdown will set maxHeight before showing
+            display.setAttribute('aria-expanded', 'true');
+            setTimeout(() => dropdown.classList.add('visible'), 10);
         }
-      }
 
-      closeDropdown();
-      const ev = new Event('packageChanged', { bubbles: true });
-      display.dispatchEvent(ev);
-    });
-  });
+        function closeDropdown() {
+            if (!isOpen) return;
+            isOpen = false;
+            dropdown.classList.remove('open', 'visible');
+            if (origNext) origParent.insertBefore(dropdown, origNext);
+            else origParent.appendChild(dropdown);
 
-  display.closePackageDropdown = closeDropdown;
+            dropdown.style.display = 'none';
+            dropdown.style.left = '';
+            dropdown.style.top = '';
+            dropdown.style.width = '';
+            dropdown.style.maxHeight = '';
+            display.setAttribute('aria-expanded', 'false');
+        }
+
+        function positionDropdown() {
+            const rect = display.getBoundingClientRect();
+            const scrollX = window.scrollX || window.pageXOffset;
+            const scrollY = window.scrollY || window.pageYOffset;
+
+            // set width same as trigger
+            dropdown.style.width = Math.max(rect.width, 260) + 'px';
+
+            // Ensure dropdown is visible to measure an option
+            dropdown.style.visibility = 'hidden';
+            dropdown.style.display = 'block';
+
+            // measure an option height (use first option)
+            const firstOpt = dropdown.querySelector('.package-option');
+            let optionHeight = 48; // fallback
+            if (firstOpt) {
+                const r = firstOpt.getBoundingClientRect();
+                optionHeight = Math.max(Math.round(r.height), optionHeight);
+            }
+
+            // desired visible options (user request)
+            const maxVisible = 4;
+            const desiredHeight = (optionHeight * maxVisible) + 8; // extra padding
+            const viewportAvailable = window.innerHeight - 40; // keep margin
+            const finalMax = Math.min(desiredHeight, viewportAvailable);
+
+            // apply maxHeight so dropdown will scroll if options > 4
+            dropdown.style.maxHeight = finalMax + 'px';
+            dropdown.style.overflow = 'auto';
+
+            dropdown.style.visibility = '';
+
+            // determine open below/above based on available space
+            // measure dropdown actual height (bounded by maxHeight)
+            const ddHeight = Math.min(dropdown.scrollHeight, finalMax);
+            const spaceBelow = window.innerHeight - rect.bottom;
+
+            if (spaceBelow > ddHeight + 12 || rect.top < ddHeight) {
+                // open below
+                dropdown.style.left = (rect.left + scrollX) + 'px';
+                dropdown.style.top = (rect.bottom + scrollY + 8) + 'px';
+            } else {
+                // open above
+                dropdown.style.left = (rect.left + scrollX) + 'px';
+                dropdown.style.top = (rect.top + scrollY - ddHeight - 8) + 'px';
+            }
+        }
+
+        display.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (isOpen) closeDropdown();
+            else openDropdown();
+        });
+
+        display.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDropdown();
+                display.focus();
+            }
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (isOpen) closeDropdown();
+                else openDropdown();
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!isOpen) return;
+            if (!display.contains(e.target) && !dropdown.contains(e.target)) {
+                closeDropdown();
+            }
+        }, {
+            capture: true
+        });
+
+        let repositionTimeout = null;
+        ['scroll', 'resize'].forEach(evt => {
+            window.addEventListener(evt, function() {
+                if (!isOpen) return;
+                clearTimeout(repositionTimeout);
+                repositionTimeout = setTimeout(positionDropdown, 50);
+            }, {
+                passive: true
+            });
+        });
+
+        dropdown.querySelectorAll('.package-option').forEach(function(opt) {
+            opt.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.querySelectorAll('.package-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+
+                const label = opt.dataset.label || opt.querySelector('.opt-title')?.textContent?.trim() || '';
+                const desc = opt.dataset.dim || opt.querySelector('.opt-desc')?.textContent?.trim() || '';
+                const w = opt.dataset.weight || opt.dataset.wgrams || '';
+                const badgeDim = document.getElementById('badgeDim');
+                const badgeWt = document.getElementById('badgeWt');
+                const titleEl = document.getElementById('packageTitle');
+                const descEl = document.getElementById('packageDesc');
+
+                if (titleEl) titleEl.textContent = label;
+                if (descEl) descEl.textContent = desc;
+                if (badgeDim) badgeDim.textContent = desc;
+                if (badgeWt) badgeWt.textContent = w;
+
+                if (hiddenSelect) {
+                    for (let i = 0; i < hiddenSelect.options.length; i++) {
+                        if ((hiddenSelect.options[i].text || '').indexOf(label) !== -1) {
+                            hiddenSelect.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+
+                closeDropdown();
+                const ev = new Event('packageChanged', {
+                    bubbles: true
+                });
+                display.dispatchEvent(ev);
+            });
+        });
+
+        display.closePackageDropdown = closeDropdown;
 
         // ---------- Helpers ----------
         function getRowQty(row) {
@@ -1718,26 +2074,242 @@
 
         // Save weight checkbox placeholder (no backend action now)
         document.getElementById('saveWeight')?.addEventListener('change', function() {
-            /* no-op */ });
+            /* no-op */
+        });
     });
 </script>
 <script>
-  (function(){
-    const group = document.querySelector('.shipping-service-card .ss-options');
-    if (!group) return;
-    group.addEventListener('click', function(e){
-      const btn = e.target.closest('.ss-option');
-      if (!btn) return;
-      // toggle aria
-      group.querySelectorAll('.ss-option').forEach(opt=>{
-        opt.classList.remove('ss-selected');
-        opt.setAttribute('aria-checked','false');
-      });
-      btn.classList.add('ss-selected');
-      btn.setAttribute('aria-checked','true');
-    });
-  })();
+    (function() {
+        const container = document.querySelector('.shipping-service-card .ss-options');
+        if (!container) return;
+
+        const options = Array.from(container.querySelectorAll('.ss-option'));
+        const hiddenInput = document.getElementById('selectedShippingService');
+
+        // helper to select an option
+        function selectOption(opt) {
+            options.forEach(o => {
+                const is = o === opt;
+                o.classList.toggle('ss-selected', is);
+                o.setAttribute('aria-checked', is ? 'true' : 'false');
+
+                // set details aria-hidden for screen readers
+                const details = o.querySelector('.ss-details');
+                if (details) details.setAttribute('aria-hidden', is ? 'false' : 'true');
+            });
+
+            // update hidden input
+            if (hiddenInput) {
+                const name = opt.dataset.name || opt.getAttribute('data-name') || opt.dataset.id || '';
+                hiddenInput.value = name;
+            }
+
+            // ensure selected option is in view (optional)
+            opt.scrollIntoView({
+                block: 'nearest',
+                inline: 'nearest'
+            });
+        }
+
+        // initial state: make sure one selected (first) if none
+        let initially = options.find(o => o.classList.contains('ss-selected')) || options[0];
+        if (initially) selectOption(initially);
+
+        // click handling
+        container.addEventListener('click', e => {
+            const btn = e.target.closest('.ss-option');
+            if (!btn) return;
+            selectOption(btn);
+        });
+
+        // keyboard support (Enter/Space), and arrow up/down to move
+        container.addEventListener('keydown', e => {
+            const active = document.activeElement.closest && document.activeElement.closest('.ss-option') ? document.activeElement.closest('.ss-option') : null;
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (active) {
+                    e.preventDefault();
+                    selectOption(active);
+                }
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                let idx = options.indexOf(active);
+                idx = (idx + 1) % options.length;
+                options[idx].focus();
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                let idx = options.indexOf(active);
+                idx = (idx <= 0 ? options.length - 1 : idx - 1);
+                options[idx].focus();
+            }
+        });
+
+        // ensure buttons are focusable
+        options.forEach(o => o.setAttribute('tabindex', '0'));
+    })();
 </script>
+<script src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&libraries=places"></script>
+<!-- <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places"></script> -->
+<script>
+    let autocomplete;
+
+    function initAutocomplete() {
+        const input = document.getElementById("autocomplete");
+
+        autocomplete = new google.maps.places.Autocomplete(input, {
+            fields: [
+                'address_components',
+                'formatted_address',
+                'geometry',
+                'place_id'
+            ],
+        });
+
+        autocomplete.addListener("place_changed", fillInAddress);
+    }
+
+
+    function fillInAddress() {
+        const place = autocomplete.getPlace();
+        let country = '',
+            state = '',
+            city = '',
+            zip = '',
+            address = '',
+            lat = '',
+            lng = '',
+            place_id = '',
+            area = '',
+            sub_area = '';
+
+        if (place.geometry && place.geometry.location) {
+            lat = place.geometry.location.lat();
+            lng = place.geometry.location.lng();
+        }
+
+        if (place.place_id) {
+            place_id = place.place_id;
+        }
+
+        place.address_components.forEach((component) => {
+            const types = component.types;
+            if (types.includes("country")) country = component.long_name;
+            if (types.includes("administrative_area_level_1")) state = component.long_name;
+            if (types.includes("administrative_area_level_2")) area = component.long_name;
+            if (types.includes("sublocality") || types.includes("sublocality_level_1")) sub_area = component.long_name;
+            if (types.includes("locality")) city = component.long_name;
+            if (types.includes("postal_code")) zip = component.long_name;
+        });
+
+        address = place.formatted_address || '';
+
+        // Fill inputs
+        document.getElementById("country").value = country;
+        document.getElementById("state").value = state;
+        document.getElementById("city").value = city;
+        document.getElementById("zip").value = zip;
+        document.getElementById("address").value = address;
+        document.getElementById("latitude").value = lat;
+        document.getElementById("longitude").value = lng;
+        document.getElementById("place_id").value = place_id;
+        document.getElementById("area").value = area;
+        document.getElementById("sub_area").value = sub_area;
+    }
+
+    // Pre-fill modal when edit clicked
+    document.getElementById('editAddressBtn').addEventListener('click', function() {
+        const fields = ['first_name', 'last_name', 'address', 'city', 'state', 'country', 'zip', 'phone'];
+        fields.forEach(id => {
+            document.getElementById(id).value = this.dataset[id] || '';
+        });
+    });
+
+    // Init Google Autocomplete on modal open
+    document.addEventListener('shown.bs.modal', function(event) {
+        if (event.target.id === 'editAddressModal') {
+            initAutocomplete();
+        }
+    });
+
+    // Save button -> AJAX
+    document.getElementById("saveAddressBtn").addEventListener("click", function() {
+        const data = {
+            _token: "{{ csrf_token() }}",
+            order_id: document.getElementById("order_id").value,
+            first_name: document.getElementById("first_name").value,
+            last_name: document.getElementById("last_name").value,
+            phone: document.getElementById("phone").value,
+            address: document.getElementById("address").value,
+            city: document.getElementById("city").value,
+            state: document.getElementById("state").value,
+            country: document.getElementById("country").value,
+            postal_code: document.getElementById("zip").value,
+            latitude: document.getElementById("latitude").value,
+            longitude: document.getElementById("longitude").value,
+            place_id: document.getElementById("place_id").value,
+            area: document.getElementById("area").value,
+            sub_area: document.getElementById("sub_area").value,
+        };
+
+        console.log("📤 Sending to Laravel:", data);
+
+        $.ajax({
+            url: "{{ route('update-address') }}",
+            method: "POST",
+            data: data,
+            success: function(res) {
+                console.log("✅ Success:", res);
+                $('#editAddressModal').modal('hide');
+                // toastr.success(res.message);
+
+                const data = res.data.delivery_meta_data || {};
+                const form = $('#editAddressForm');
+
+                const firstName = form.find('#first_name').val();
+                const lastName = form.find('#last_name').val();
+                const phone = form.find('#phone').val();
+
+                // Build one-line address
+                const oneLine = [
+                    data.address,
+                    data.city,
+                    data.state_province,
+                    data.country
+                ].filter(Boolean).join(', ');
+
+                // --- Update the UI dynamically ---
+                const addressBlock = $('.address-block');
+                addressBlock.html(`
+        ${oneLine ? `<p class="mb-1">${oneLine}</p>` : ''}
+        ${data.address ? `<p class="mb-1 text-muted">${data.address}</p>` : ''}
+        ${data.city ? `<p class="mb-1 text-muted">${data.city}${data.state_province ? ', ' + data.state_province : ''}</p>` : ''}
+        ${(data.country || data.country_iso) ? `<p class="mb-0 text-muted">${data.country || ''}${data.country_iso ? ' (' + data.country_iso + ')' : ''}</p>` : ''}
+        ${(firstName || lastName) ? `<p class="mb-1"><strong>${firstName} ${lastName}</strong></p>` : ''}
+        ${phone ? `<p class="mb-0 text-muted">${phone}</p>` : ''}
+           `);
+
+const editBtn = document.getElementById('editAddressBtn');
+editBtn.setAttribute('data-address', data.address || '');
+editBtn.setAttribute('data-city', data.city || '');
+editBtn.setAttribute('data-state', data.state_province || '');
+editBtn.setAttribute('data-country', data.country || '');
+editBtn.setAttribute('data-zip', data.postal_code || '');
+editBtn.setAttribute('data-first_name', firstName || '');
+editBtn.setAttribute('data-last_name', lastName || '');
+editBtn.setAttribute('data-phone', phone || '');
+
+            },
+
+            error: function(xhr) {
+                // console.error("❌ Error:", xhr.responseJSON);
+                toastr.error(xhr.responseJSON?.message || "Update failed!");
+            }
+        });
+    });
+</script>
+
+
+
+
 @endsection
 
 @endsection

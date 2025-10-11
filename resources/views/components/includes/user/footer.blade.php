@@ -326,7 +326,7 @@
   });
 </script>
 
-<script>
+<!-- <script>
   $(document).ready(function() {
     $('.complete-look-slider').slick({
       slidesToShow: 1.5,
@@ -352,7 +352,7 @@
       ]
     });
   });
-</script>
+</script> -->
 <script>
   document.addEventListener("DOMContentLoaded", function() {
     const sidebar = document.getElementById("rightSidebar");
@@ -914,7 +914,7 @@ const rewardType = btn.dataset.rewardType || null;   // "shipping" or "rewards"
     Swal.fire({
       icon: 'warning',
       title: 'Please select a reward',
-      text: 'Choose either points or free shipping before adding to cart.',
+      text: 'Select a reward before submitting.',
       confirmButtonText: 'OK'
     });
     return;

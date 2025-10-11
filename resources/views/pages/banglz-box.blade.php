@@ -67,7 +67,7 @@
     <div class="banglz-box-main-section">
       <h2>Build Your Bangle Box</h2>
 
-      <form id="bangleForm" method="POST" action="">
+      <form id="bangleForm"  action="#">
         @csrf
         <input type="hidden" name="size" id="inputSize">
         <input type="hidden" name="box" id="inputBox">
@@ -132,7 +132,10 @@
   </x-slot>
 
   <x-slot name="insertjavascript">
+       <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <script>
+      //
       const state = { size:null, box:6, slots:[] };
 
       const IMAGES = [
@@ -259,7 +262,13 @@
               renderBox();
               updateProgress();
             } else {
-              alert("All slots are filled! Remove one or clear all.");
+              // alert("All slots are filled! Remove one or clear all.");
+               Swal.fire({
+            icon: 'warning',
+            title: 'All slots are filled',
+            text: 'Remove one or clear all to add another image.',
+            confirmButtonText: 'OK'
+          });
             }
           });
 
@@ -313,16 +322,60 @@
         }
       });
 
-      $("#bangleForm").addEventListener('submit', ev=>{
-        const cont=$("#imageHiddenInputs"); cont.innerHTML="";
-        state.slots.forEach((val,i)=>{
-          const inp=document.createElement('input');
-          inp.type='hidden';
-          inp.name=`images[${i}]`;
-          inp.value=val||'';
-          cont.appendChild(inp);
-        });
-      });
+      // $("#bangleForm").addEventListener('submit', ev=>{
+      //   ev.preventDefault();
+      //   const cont=$("#imageHiddenInputs"); cont.innerHTML="";
+      //   state.slots.forEach((val,i)=>{
+      //     const inp=document.createElement('input');
+      //     inp.type='hidden';
+      //     inp.name=`images[${i}]`;
+      //     inp.value=val||'';
+      //     cont.appendChild(inp);
+      //   });
+      // });
+$("#bangleForm").addEventListener('submit', ev => {
+  ev.preventDefault();
+
+  // === check for empty image slots (existing behavior) ===
+  const emptyIndexes = state.slots
+    .map((v, i) => (v === null || v === '' ? i : -1))
+    .filter(i => i !== -1);
+
+  if (emptyIndexes.length > 0) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Please fill all image slots',
+      html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
+      confirmButtonText: 'OK'
+    });
+    return; // do not proceed
+  }
+
+  // === check size selection: selected button will have class "is-active" ===
+  const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
+  if (!selectedSizeBtn) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Please select a size',
+      text: 'Select a size before submitting.',
+      confirmButtonText: 'OK'
+    });
+    return; // do not proceed
+  }
+
+  // === Original code (unchanged) ===
+  const cont = $("#imageHiddenInputs"); cont.innerHTML = "";
+  state.slots.forEach((val, i) => {
+    const inp = document.createElement('input');
+    inp.type = 'hidden';
+    inp.name = `images[${i}]`;
+    inp.value = val || '';
+    cont.appendChild(inp);
+  });
+
+});
+
+
 
       // --- initialize defaults ---
       document.addEventListener("DOMContentLoaded", () => {

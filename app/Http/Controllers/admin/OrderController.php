@@ -99,4 +99,77 @@ class OrderController extends Controller
     //  dd($productsMetaData);
     return view('admin.order.create-label', compact('order', 'productsMetaData','deliverMetaData'));
 }
+
+public function updateAddress(Request $request)
+{
+    $request->validate([
+        'order_id'       => 'required|exists:orders,id',
+        'name'           => 'nullable|string|max:100',
+        'last_name'      => 'nullable|string|max:100',
+        'phone'          => 'nullable|string|max:30',
+        'email'          => 'nullable|email|max:100',
+        'address'        => 'required|string|max:255',
+        'city'           => 'nullable|string|max:100',
+        'state_province' => 'nullable|string|max:100',
+        'postcode'       => 'nullable|string|max:20',
+        'country'        => 'nullable|string|max:100',
+        'country_iso'    => 'nullable|string|max:10',
+        'street'         => 'nullable|string|max:255',
+        'latitude'       => 'nullable|numeric',
+        'longitude'      => 'nullable|numeric',
+    ]);
+
+    $order = Order::find($request->order_id);
+
+    if (!$order) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Order not found.'
+        ], 404);
+    }
+
+    // ------------------------
+    // 🧩 Update delivery_meta_data
+    // ------------------------
+    $deliveryMeta = [
+        'address'        => $request->address,
+        'country'        => $request->country,
+        'country_iso'    => $request->country_iso,
+        'state_province' => $request->state,
+        'city'           => $request->city,
+        'street'         => $request->street,
+        'postcode'       => $request->postcode,
+        'latitude'       => $request->latitude,
+        'longitude'      => $request->longitude,
+    ];
+
+    // ------------------------
+    // 👤 Update user_meta_data
+    // ------------------------
+    $userMeta = [
+        'name'       => $request->first_name,
+        'last_name'  => $request->last_name,
+        'phone'      => $request->phone,
+        'email'      => $request->email ?? $order->email, // fallback if not passed
+    ];
+
+    // Assign JSONs
+    $order->delivery_meta_data = json_encode($deliveryMeta);
+    $order->user_meta_data     = json_encode($userMeta);
+
+    $order->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Address updated successfully.',
+        'data' => [
+            'order_id'           => $order->id,
+            'delivery_meta_data' => $deliveryMeta,
+            'user_meta_data'     => $userMeta,
+        ],
+    ]);
+}
+
+
+
 }

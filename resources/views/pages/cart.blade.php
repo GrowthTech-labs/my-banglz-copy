@@ -579,7 +579,10 @@
       <div class="cart-main-wrapper ">
         <div class="cart-headig">
           <h1>Your Cart</h1>
-          <h3>Cart Products</h3>
+         @if ($products->isNotEmpty())
+    <h3>Cart Products</h3>
+@endif
+
         </div>
 
         <div class="cart-main-body">
@@ -587,7 +590,7 @@
 
             <section id="cart">
               @if($products->isEmpty())
-              <p>Your cart is empty.</p>
+              <p></p>
               @else
               @foreach($products as $item)
               {{-- skip if product relation missing (safe-guard) --}}
@@ -682,8 +685,9 @@
             </section>
 
 
-
+             @if ($bundles->isNotEmpty())
             <h3 class="mt-3">Cart Bundle</h3>
+            @endif
             <section id="cart">
               @foreach($bundles as $cartBundle)
               @php
@@ -777,8 +781,9 @@
               </article>
               @endforeach
             </section>
-
+@if ($giftCards->isNotEmpty())
 <h3 class="mt-3">Cart Gift Cards</h3>
+@endif
 <section id="cart">
   @foreach($giftCards as $giftCard)
    <article class="product gift-card">
@@ -882,7 +887,7 @@
               </div>
             </div>
 
-            <div class="promo-section">
+            <div class="promo-section" style="display:none;">
               <h1>Gift Card</h1>
               <div class="promo-field">
                 <div class="form-group">
@@ -895,7 +900,7 @@
 
             </div>
 
-            <div class="promo-section">
+            <div class="promo-section" style="display:none;">
               <h1>Rewards & Points</h1>
               <div class="promo-field">
                 <div class="form-group">

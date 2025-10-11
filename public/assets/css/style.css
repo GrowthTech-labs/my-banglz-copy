@@ -2124,7 +2124,7 @@ hr {
 }
 
 .right-side-head h1 {
-    font-size: 14px;
+    font-size: 25px;
     font-weight: 600;
     color: #a47764;
 }
@@ -5005,7 +5005,7 @@ input[type=number] {
     gap: 10px;
 }
 .benifit-card{
-    width: 30%;
+    width: 100%;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -6058,4 +6058,36 @@ input[type=number] {
     margin-top: 15px;
     text-align: center;
 }
+
+/* Skeleton shimmer animation */
+@keyframes skeleton-loading {
+    0% {
+        background-position: -200px 0;
+    }
+    100% {
+        background-position: calc(200px + 100%) 0;
+    }
+}
+
+/* Container skeleton */
+.category-iner-section.skeleton {
+    background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s infinite;
+    min-height: 280px;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Skeleton content placeholders */
+.category-iner-section.skeleton .category-content-two {
+    opacity: 0;
+}
+
+.category-iner-section.loaded .category-content-two {
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
 

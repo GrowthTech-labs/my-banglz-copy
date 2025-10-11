@@ -1,93 +1,112 @@
 <x-layouts.user-default>
     <x-slot name="insertstyle">
+           <!-- <span class="card-action-icon edit-card"
+                                            data-id="${card.id}"
+                                            data-full_name="${card.full_name ?? ''}"
+                                            data-street="${card.street ?? ''}"
+                                            data-apartment="${card.apartment ?? ''}"
+                                            data-city="${card.city ?? ''}"
+                                            data-state="${card.state ?? ''}"
+                                            data-zip="${card.zip ?? ''}"
+                                            data-phone="${card.phone ?? ''}"
+                                            data-default="${card.is_default ?? 0}"
+                                            title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </span>
+                                    <span class="card-action-icon view-card" data-id="${card.id}" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </span> -->
         <style>
-   /* Wrap each card with breathing space */
-.giftcard-card {
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    margin: 15px 15px; /* adds space left/right */
-    overflow: hidden;
-    background: #fff;
-    transition: box-shadow 0.2s ease;
-}
+            /* Wrap each card with breathing space */
+            .giftcard-card {
+                border: 1px solid #ddd;
+                border-radius: 10px;
+                margin: 15px 15px;
+                /* adds space left/right */
+                overflow: hidden;
+                background: #fff;
+                transition: box-shadow 0.2s ease;
+            }
 
-/* Subtle hover shadow to show interactivity */
-.giftcard-card:hover {
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-}
+            /* Subtle hover shadow to show interactivity */
+            .giftcard-card:hover {
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            }
 
-/* Header area of each card */
-.giftcard-summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #f9f9f9;
-    padding: 14px 18px;
-    cursor: pointer;
-    font-weight: 600;
-    border-bottom: 1px solid #eee;
-    transition: all 0.25s ease;
-    position: relative;
-}
+            /* Header area of each card */
+            .giftcard-summary {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background-color: #f9f9f9;
+                padding: 14px 18px;
+                cursor: pointer;
+                font-weight: 600;
+                border-bottom: 1px solid #eee;
+                transition: all 0.25s ease;
+                position: relative;
+            }
 
-/* Slight lift + color hint when hover */
-.giftcard-summary:hover {
-    background-color: #f1f1f1;
-    box-shadow: inset 0 0 0 1px #e0e0e0;
-}
+            /* Slight lift + color hint when hover */
+            .giftcard-summary:hover {
+                background-color: #f1f1f1;
+                box-shadow: inset 0 0 0 1px #e0e0e0;
+            }
 
-/* Add a subtle indicator to show it’s clickable */
-.giftcard-summary::after {
-    content: "›";
-    font-size: 18px;
-    color: #aaa;
-    transition: transform 0.3s ease, color 0.3s ease;
-}
+            /* Add a subtle indicator to show it’s clickable */
+            .giftcard-summary::after {
+                content: "›";
+                font-size: 18px;
+                color: #aaa;
+                transition: transform 0.3s ease, color 0.3s ease;
+            }
 
-/* When card is open — show downward arrow */
-.giftcard-summary.open::after {
-    content: "⌄";
-    transform: rotate(0deg);
-    color: #555;
-}
+            /* When card is open — show downward arrow */
+            .giftcard-summary.open::after {
+                content: "⌄";
+                transform: rotate(0deg);
+                color: #555;
+            }
 
 
-/* Status colors */
-.giftcard-status.active {
-    color: green;
-}
-.giftcard-status.used {
-    color: red;
-}
+            /* Status colors */
+            .giftcard-status.active {
+                color: green;
+            }
 
-/* Details area */
-.giftcard-details {
-    padding: 12px 20px 15px 20px;
-    background: #fff;
-    border-top: 1px solid #eee;
-    transition: all 0.3s ease;
-}
+            .giftcard-status.used {
+                color: red;
+            }
 
-.giftcard-history {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
+            /* Details area */
+            .giftcard-details {
+                padding: 12px 20px 15px 20px;
+                background: #fff;
+                border-top: 1px solid #eee;
+                transition: all 0.3s ease;
+            }
 
-.giftcard-history li {
-    display: flex;
-    justify-content: space-between;
-    padding: 5px 0;
-    border-bottom: 1px dashed #ddd;
-    font-size: 14px;
-}
+            .giftcard-history {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+            }
 
-.remaining {
-    text-align: right;
-    font-weight: 600;
-    margin-top: 10px;
-}
-/* .giftcard-arrow {
+            .giftcard-history li {
+                display: flex;
+                justify-content: space-between;
+                padding: 5px 0;
+                border-bottom: 1px dashed #ddd;
+                font-size: 14px;
+            }
+
+            .remaining {
+                text-align: right;
+                font-weight: 600;
+                margin-top: 10px;
+            }
+
+            /* .giftcard-arrow {
     font-size: 18px;
     color: #aaa;
     margin-left: 8px;
@@ -901,7 +920,7 @@
                                 <h1>Start Shopping</h1>
                             </div>
 
-                            <div class="dash-rewards-levels width-set">
+                            <!-- <div class="dash-rewards-levels width-set">
                                 <div class="dash-level dash-level-active"><img src="{{ asset('assets/images/star-s.svg') }}" alt="missing">
                                     <p>Core</p>
                                 </div>
@@ -911,9 +930,9 @@
                                 <div class="dash-level dash-long"><img src="{{ asset('assets/images/star-f.svg') }}" alt="missing">
                                     <p>ICON</p>
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="dash-rewards-status reward-des width-set account-chart">
-                                <p>Spend $500 or become a Cardmember by the end of the year to get all the benefits of Enthusiast</p>
+                                <!-- <p>Spend $500 or become a Cardmember by the end of the year to get all the benefits of Enthusiast</p> -->
                                 <progress id="file" value="32" max="100"> 32% </progress>
                                 <p>$0/$500</p>
                             </div>
@@ -924,7 +943,7 @@
                                     <h1>Your Featured Benefits**</h1>
                                 </div>
                                 <div class="benifit-body">
-                                    <div class="benifit-card">
+                                    <div class="benifit-card" style="width: 100% important;">
                                         <div class="benifit-card-img">
                                             <img src="{{ asset('assets/images/benifit-1.svg') }}" alt="missing">
                                         </div>
@@ -937,7 +956,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="benifit-card">
+                                    <!-- <div class="benifit-card">
                                         <div class="benifit-card-img">
                                             <img src="{{ asset('assets/images/benifit-3.svg') }}" alt="missing">
 
@@ -948,7 +967,7 @@
                                         <div class="benifit-card-des">
                                             <p>You have {{ Auth::user()->total_shippings ?? 0 }} free shippings</p>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <!-- <div class="benifit-card">
                                         <div class="benifit-card-img">
                                             <img src="{{ asset('assets/images/benifit-3.svg') }}" alt="missing">
@@ -1060,33 +1079,33 @@
                     </div>
                 </div>
             </div>
-<div class="side-content-tabs" id="gift-card-set" style="display:none">
-    <div class="side-inner-content-main">
-        <div class="side-inner-content resource-content">
-            <div class="dash-card">
-                <div class="dash-rewards-status width-set mb-3">
-                    <h1>My Gift Cards</h1>
-                </div>
+            <div class="side-content-tabs" id="gift-card-set" style="display:none">
+                <div class="side-inner-content-main">
+                    <div class="side-inner-content resource-content">
+                        <div class="dash-card">
+                            <div class="dash-rewards-status width-set mb-3">
+                                <h1>My Gift Cards</h1>
+                            </div>
 
-                <!-- No Data Message -->
-                <div class="dash-rewards-status reward-des width-set account-chart no-giftcard-message" style="display:none;">
-                    <p>You currently have no gift cards.</p>
-                </div>
+                            <!-- No Data Message -->
+                            <div class="dash-rewards-status reward-des width-set account-chart no-giftcard-message" style="display:none;">
+                                <p>You currently have no gift cards.</p>
+                            </div>
 
-                <!-- Gift Card List -->
-                <div class="main-giftcard-section">
-                    <div class="giftcard-list" id="giftcard-items">
+                            <!-- Gift Card List -->
+                            <div class="main-giftcard-section">
+                                <div class="giftcard-list" id="giftcard-items">
 
-                   
-                    </div> <!-- end giftcard-list -->
+
+                                </div> <!-- end giftcard-list -->
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
 
 
-           
+
 
             <div class="side-content-tabs" id="personal-info" style="display:none">
                 <div class="side-inner-content-main">
@@ -1527,9 +1546,12 @@
                         <div class="side-inner-content resource-content change-password-section">
                             <h2>Communication Preferences</h2>
 
-                            <div class="cp-form-group">
+                            <!-- <div class="cp-form-group">
                                 <label>Email</label>
                                 <input type="email" class="cp-input">
+                            </div> -->
+                            <div class="cp-form-group">
+                                By unsubscribing, you’ll stop receiving all marketing emails and promotional messages from us.
                             </div>
                             <button class="btn end-session-btn mt-3">
                                 Unsubcribe
@@ -1903,34 +1925,34 @@
                 cardCvc.on('change', e => $('#error-card-cvc').text(e.error ? e.error.message : ''));
 
                 // Load saved cards
-                function loadCards() {
-                    const $select = $('#saved-cards');
-                    $select.html('<option>Loading...</option>');
-                    $.get("{{ route('cards.list') }}")
-                        .done(res => {
-                            $select.empty();
-                            if (res.cards && res.cards.length) {
-                                $select.append('<option value="">-- choose saved card --</option>');
-                                res.cards.forEach(c => {
-                                    const opt = $('<option>').val(c.id)
-                                        .text((c.brand ? c.brand + ' ' : '') + '**** ' + c.last4)
-                                        .data('last4', c.last4)
-                                        .data('exp_month', c.exp_month)
-                                        .data('exp_year', c.exp_year)
-                                        .prop('selected', c.is_default || false);
-                                    $select.append(opt);
-                                });
-                                updateCardDetails();
-                            } else {
-                                $select.append('<option value="">No saved cards</option>');
-                                $('#card-details').text('No saved cards.');
-                            }
-                        })
-                        .fail(() => {
-                            $select.html('<option value="">Error loading cards</option>');
-                            $('#card-details').text('Could not load saved cards.');
-                        });
-                }
+                // function loadCards() {
+                //     const $select = $('#saved-cards');
+                //     $select.html('<option>Loading...</option>');
+                //     $.get("{{ route('cards.list') }}")
+                //         .done(res => {
+                //             $select.empty();
+                //             if (res.cards && res.cards.length) {
+                //                 $select.append('<option value="">-- choose saved card --</option>');
+                //                 res.cards.forEach(c => {
+                //                     const opt = $('<option>').val(c.id)
+                //                         .text((c.brand ? c.brand + ' ' : '') + '**** ' + c.last4)
+                //                         .data('last4', c.last4)
+                //                         .data('exp_month', c.exp_month)
+                //                         .data('exp_year', c.exp_year)
+                //                         .prop('selected', c.is_default || false);
+                //                     $select.append(opt);
+                //                 });
+                //                 updateCardDetails();
+                //             } else {
+                //                 $select.append('<option value="">No saved cards</option>');
+                //                 $('#card-details').text('No saved cards.');
+                //             }
+                //         })
+                //         .fail(() => {
+                //             $select.html('<option value="">Error loading cards</option>');
+                //             $('#card-details').text('Could not load saved cards.');
+                //         });
+                // }
 
                 function updateCardDetails() {
                     const $select = $('#saved-cards');
@@ -1952,55 +1974,102 @@
                 loadCards();
 
                 // ---------- Add Card Form ----------
-                $('#cardForm').on('submit', function(e) {
-                    e.preventDefault();
-                    clearErrors();
-                    const saveDefault = $('#is_default').is(':checked') ? true : false;
+             $('#cardForm').on('submit', function(e) {
+    e.preventDefault();
 
-                    // create Stripe PaymentMethod
-                    stripe.createPaymentMethod({
-                        type: 'card',
-                        card: cardNumber,
-                        billing_details: {
-                            name: $('#full_name').val() || null
-                        }
-                    }).then(function(result) {
-                        if (result.error) {
-                            $('#card-errors').text(result.error.message);
-                            return;
-                        }
+    // === Guard: prevent double/triple submissions ===
+    if (window._isAddingCard) return;
+    window._isAddingCard = true;
 
-                        const payment_method_id = result.paymentMethod.id;
+    clearErrors();
+    const saveDefault = $('#is_default').is(':checked') ? true : false;
 
-                        // send payment_method_id to server
-                        $.ajax({
-                            url: "{{ route('cards.store') }}",
-                            method: "POST",
-                            data: {
-                                payment_method_id,
-                                is_default: saveDefault ? 1 : 0,
-                                _token: "{{ csrf_token() }}"
-                            },
-                            success: function(res) {
-                                $('#cardForm')[0].reset();
-                                $('#paymentModal').modal('hide');
-                                if (typeof toastr !== 'undefined') toastr.success(res.message || 'Card saved');
-                                loadCards();
-                            },
-                            error: function(xhr) {
-                                if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
-                                    const errors = xhr.responseJSON.errors;
-                                    Object.keys(errors).forEach(k => {
-                                        const msg = errors[k][0] || errors[k];
-                                        $('#card-errors').append('<div>' + msg + '</div>');
-                                    });
-                                } else {
-                                    $('#card-errors').text(xhr.responseJSON?.message || 'Server error');
-                                }
-                            }
-                        });
+    // --- plain-JS button disable + spinner (no jQuery for disabling) ---
+    const formEl = this;
+    const submitBtn = formEl.querySelector('button[type="submit"]') || formEl.querySelector('.save-card-btn');
+
+    // store original HTML once (so we can restore later)
+    if (submitBtn && !submitBtn.dataset.origHtml) {
+        submitBtn.dataset.origHtml = submitBtn.innerHTML;
+    }
+
+    if (submitBtn) {
+        submitBtn.disabled = true;                 // plain JS disable
+        submitBtn.setAttribute('aria-disabled', 'true');
+        submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...`;
+    }
+
+    // create Stripe PaymentMethod
+    stripe.createPaymentMethod({
+        type: 'card',
+        card: cardNumber,
+        billing_details: {
+            name: $('#full_name').val() || null
+        }
+    }).then(function(result) {
+        if (result.error) {
+            $('#card-errors').text(result.error.message);
+
+            // restore button & flag
+            if (submitBtn) {
+                submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
+                submitBtn.disabled = false;
+                submitBtn.removeAttribute('aria-disabled');
+            }
+            window._isAddingCard = false;
+            return;
+        }
+
+        const payment_method_id = result.paymentMethod.id;
+
+        // send payment_method_id to server (keeps your existing jQuery AJAX)
+        $.ajax({
+            url: "{{ route('cards.store') }}",
+            method: "POST",
+            data: {
+                payment_method_id,
+                is_default: saveDefault ? 1 : 0,
+                _token: "{{ csrf_token() }}"
+            },
+            success: function(res) {
+                $('#cardForm')[0].reset();
+                $('#paymentModal').modal('hide');
+                if (typeof toastr !== 'undefined') toastr.success(res.message || 'Card saved');
+
+                // call your existing loader (unchanged)
+                loadCards();
+
+                // restore button & flag
+                if (submitBtn) {
+                    submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
+                    submitBtn.disabled = false;
+                    submitBtn.removeAttribute('aria-disabled');
+                }
+                window._isAddingCard = false;
+            },
+            error: function(xhr) {
+                if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                    const errors = xhr.responseJSON.errors;
+                    Object.keys(errors).forEach(k => {
+                        const msg = errors[k][0] || errors[k];
+                        $('#card-errors').append('<div>' + msg + '</div>');
                     });
-                });
+                } else {
+                    $('#card-errors').text(xhr.responseJSON?.message || 'Server error');
+                }
+
+                // restore button & flag on error
+                if (submitBtn) {
+                    submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
+                    submitBtn.disabled = false;
+                    submitBtn.removeAttribute('aria-disabled');
+                }
+                window._isAddingCard = false;
+            }
+        });
+    });
+});
+
 
             });
         </script>
@@ -2018,77 +2087,70 @@
                 return '***';
             }
 
-            function loadCards() {
-                $.ajax({
-                    url: "{{ route('cards.list') }}",
-                    type: 'GET',
-                    success: function(response) {
-                        if (response.status === 'ok') {
-                            let wrapper = $('#cardListWrapper');
-                            wrapper.find('.card-info-fields').remove(); // clear old cards
+           function loadCards() {
+    $.ajax({
+        url: "{{ route('cards.list') }}",
+        type: 'GET',
+        success: function(response) {
+            if (response.status === 'ok') {
+                let wrapper = $('#cardListWrapper');
 
-                            if (response.cards.length > 0) {
-                                $('.payment-card').hide();
-                            } else {
-                                $('.payment-card').show();
-                            }
+                // clear old cards
+                wrapper.find('.card-info-fields').remove();
 
+                // Ensure "no-data" UI is hidden by default
+                $('.no-data-footer, .no-data-action-sec').hide();
 
-                            response.cards.forEach(function(card) {
-                                let cardHtml = `
-                            <div class="card-info-fields add-card mt-3">
-                                <div class="input-field card-number-field">
-                                    <p><strong>Card Number:</strong> ${maskCardNumber(card.card_number)}</p>
-                                </div>
-                                <div class="input-field expiration-field">
-                                    <p><strong>Expiration date:</strong> ${card.expiry}</p>
-                                </div>
-                                <div class="input-field cvv-field">
-                                    <p><strong>CVV:</strong> ${maskCVV(card.cvv ?? '')}</p>
-                                </div>
+                // If there are cards -> hide the "add card" prompt (payment-card) and keep no-data hidden
+                if (response.cards.length > 0) {
+                    $('.payment-card').hide();
+                    $('.no-data-footer, .no-data-action-sec').hide();
+                } else {
+                    // No cards -> show the "add card" prompt and the no-data blocks
+                    $('.payment-card').show();
+                    $('.no-data-footer, .no-data-action-sec').show();
+                }
 
-                                <!-- Action icons -->
-                                <div class="card-actions mt-2">
-                                    <span class="card-action-icon delete-card" data-id="${card.id}" title="Delete">
-                                        <i class="fas fa-trash"></i>
-                                    </span>
-                                    <span class="card-action-icon edit-card"
-                                            data-id="${card.id}"
-                                            data-full_name="${card.full_name ?? ''}"
-                                            data-street="${card.street ?? ''}"
-                                            data-apartment="${card.apartment ?? ''}"
-                                            data-city="${card.city ?? ''}"
-                                            data-state="${card.state ?? ''}"
-                                            data-zip="${card.zip ?? ''}"
-                                            data-phone="${card.phone ?? ''}"
-                                            data-default="${card.is_default ?? 0}"
-                                            title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </span>
-                                    <span class="card-action-icon view-card" data-id="${card.id}" title="View Details">
-                                        <i class="fas fa-eye"></i>
-                                    </span>
-                                </div>
-
-                                 <!-- Hidden details section -->
-                                <div class="card-details mt-3 p-3 border rounded bg-light" style="display:none;">
-                                    <p><strong>Full Name:</strong> ${card.full_name ?? '-'}</p>
-                                    <p><strong>Street:</strong> ${card.street ?? '-'}</p>
-                                    <p><strong>Apartment:</strong> ${card.apartment ?? '-'}</p>
-                                    <p><strong>City:</strong> ${card.city ?? '-'}</p>
-                                    <p><strong>State:</strong> ${card.state ?? '-'}</p>
-                                    <p><strong>Zip:</strong> ${card.zip ?? '-'}</p>
-                                    <p><strong>Phone:</strong> ${card.phone ?? '-'}</p>
-                                    <p><strong>Default:</strong> ${card.is_default == 1 ? 'Yes' : 'No'}</p>
-                                </div>
+                response.cards.forEach(function(card) {
+                    let cardHtml = `
+                        <div class="card-info-fields add-card mt-3" data-card-id="${card.id}">
+                            <div class="input-field card-number-field">
+                                <p><strong>Card Number:</strong> ${maskCardNumber(card.card_number)}</p>
                             </div>
-                        `;
-                                wrapper.prepend(cardHtml);
-                            });
-                        }
-                    }
+                            <div class="input-field expiration-field">
+                                <p><strong>Expiration date:</strong> ${card.expiry}</p>
+                            </div>
+                            <div class="input-field cvv-field">
+                                <p><strong>CVV:</strong> ${maskCVV(card.cvv ?? '')}</p>
+                            </div>
+
+                            <!-- Action icons -->
+                            <div class="card-actions mt-2">
+                                <span class="card-action-icon delete-card" data-id="${card.id}" title="Delete" >
+                                    <i class="fas fa-trash"></i>
+                                </span>
+                            </div>
+
+                            <!-- Hidden details section -->
+                            <div class="card-details mt-3 p-3 border rounded bg-light" style="display:none;">
+                                <p><strong>Full Name:</strong> ${card.full_name ?? '-'}</p>
+                                <p><strong>Street:</strong> ${card.street ?? '-'}</p>
+                                <p><strong>Apartment:</strong> ${card.apartment ?? '-'}</p>
+                                <p><strong>City:</strong> ${card.city ?? '-'}</p>
+                                <p><strong>State:</strong> ${card.state ?? '-'}</p>
+                                <p><strong>Zip:</strong> ${card.zip ?? '-'}</p>
+                                <p><strong>Phone:</strong> ${card.phone ?? '-'}</p>
+                                <p><strong>Default:</strong> ${card.is_default == 1 ? 'Yes' : 'No'}</p>
+                            </div>
+                        </div>
+                    `;
+                    wrapper.prepend(cardHtml);
                 });
             }
+        }
+    });
+}
+
 
             // Load cards on page load
             $(document).ready(function() {
@@ -2193,108 +2255,108 @@
                 element.style.display = (element.style.display === "block") ? "none" : "block";
             }
         </script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.giftcard-summary').forEach(summary => {
-        summary.addEventListener('click', function() {
-            const details = this.nextElementSibling;
-            if (!details) return;
-            details.style.display = details.style.display === 'none' ? 'block' : 'none';
-        });
-    });
-});
-</script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                document.querySelectorAll('.giftcard-summary').forEach(summary => {
+                    summary.addEventListener('click', function() {
+                        const details = this.nextElementSibling;
+                        if (!details) return;
+                        details.style.display = details.style.display === 'none' ? 'block' : 'none';
+                    });
+                });
+            });
+        </script>
 
-<script>
-async function getGiftCards() {
-    try {
-        const resp = await fetch("{{ route('gift-card.history') }}", {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            },
-            credentials: 'include'
-        });
+        <script>
+            async function getGiftCards() {
+                try {
+                    const resp = await fetch("{{ route('gift-card.history') }}", {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        },
+                        credentials: 'include'
+                    });
 
-        const giftCards = await resp.json();
-        const container = document.querySelector("#gift-card-set #giftcard-items");
-        const noData = document.querySelector(".no-giftcard-message");
+                    const giftCards = await resp.json();
+                    const container = document.querySelector("#gift-card-set #giftcard-items");
+                    const noData = document.querySelector(".no-giftcard-message");
 
-        if (!container) return console.warn("Gift card container not found");
+                    if (!container) return console.warn("Gift card container not found");
 
-        container.innerHTML = '';
+                    container.innerHTML = '';
 
-        if (!Array.isArray(giftCards) || giftCards.length === 0) {
-            if (noData) noData.style.display = 'block';
-            container.innerHTML = `<div class="no-orders-msg"></div>`;
-            return;
-        } else {
-            if (noData) noData.style.display = 'none';
-        }
+                    if (!Array.isArray(giftCards) || giftCards.length === 0) {
+                        if (noData) noData.style.display = 'block';
+                        container.innerHTML = `<div class="no-orders-msg"></div>`;
+                        return;
+                    } else {
+                        if (noData) noData.style.display = 'none';
+                    }
 
-        giftCards.forEach(gift => {
-            const code = gift.code || 'N/A';
-            const status = gift.status || 'Unknown';
-            const total = gift.amount ? `$${parseFloat(gift.amount).toFixed(2)}` : '$0.00';
+                    giftCards.forEach(gift => {
+                        const code = gift.code || 'N/A';
+                        const status = gift.status || 'Unknown';
+                        const total = gift.amount ? `$${parseFloat(gift.amount).toFixed(2)}` : '$0.00';
 
-            // --- Header Row ---
-            const summary = document.createElement('div');
-            summary.className = 'giftcard-summary';
-            summary.style.backgroundColor = '#f9f9f9';
-            summary.style.padding = '10px';
-            summary.style.borderRadius = '6px';
-            summary.style.display = 'flex';
-            summary.style.justifyContent = 'space-between';
-            summary.style.alignItems = 'center';
-            summary.style.cursor = 'pointer';
-            summary.innerHTML = `
+                        // --- Header Row ---
+                        const summary = document.createElement('div');
+                        summary.className = 'giftcard-summary';
+                        summary.style.backgroundColor = '#f9f9f9';
+                        summary.style.padding = '10px';
+                        summary.style.borderRadius = '6px';
+                        summary.style.display = 'flex';
+                        summary.style.justifyContent = 'space-between';
+                        summary.style.alignItems = 'center';
+                        summary.style.cursor = 'pointer';
+                        summary.innerHTML = `
                 <span class="giftcard-code">CODE: ${code}</span>
                 <span class="giftcard-status ${status.toLowerCase()}">${status}</span>
                 <span class="giftcard-amount">${total}</span>
             `;
 
-            // --- Detail Section ---
-            const details = document.createElement('div');
-            details.className = 'giftcard-details';
-            details.style.display = 'none';
-            details.style.padding = '10px';
-            details.style.border = '1px solid #f0f0f0';
-            details.style.borderTop = 'none';
-            details.style.borderRadius = '0 0 6px 6px';
-            details.style.backgroundColor = '#fff';
-            details.style.marginBottom = '10px';
+                        // --- Detail Section ---
+                        const details = document.createElement('div');
+                        details.className = 'giftcard-details';
+                        details.style.display = 'none';
+                        details.style.padding = '10px';
+                        details.style.border = '1px solid #f0f0f0';
+                        details.style.borderTop = 'none';
+                        details.style.borderRadius = '0 0 6px 6px';
+                        details.style.backgroundColor = '#fff';
+                        details.style.marginBottom = '10px';
 
-            if (Array.isArray(gift.histories) && gift.histories.length > 0) {
-                const ul = document.createElement('ul');
-                ul.className = 'giftcard-history';
-                ul.style.listStyle = 'none';
-                ul.style.padding = '0';
-                ul.style.margin = '0';
-                let totalUsed = 0;
+                        if (Array.isArray(gift.histories) && gift.histories.length > 0) {
+                            const ul = document.createElement('ul');
+                            ul.className = 'giftcard-history';
+                            ul.style.listStyle = 'none';
+                            ul.style.padding = '0';
+                            ul.style.margin = '0';
+                            let totalUsed = 0;
 
-                gift.histories.forEach(h => {
-                    const usedAmount = parseFloat(h.used_amount || 0);
-                    totalUsed += usedAmount;
-                    const date = h.created_at ? new Date(h.created_at).toLocaleDateString() : '—';
-                    const user = h.user?.name || 'Unknown User';
+                            gift.histories.forEach(h => {
+                                const usedAmount = parseFloat(h.used_amount || 0);
+                                totalUsed += usedAmount;
+                                const date = h.created_at ? new Date(h.created_at).toLocaleDateString() : '—';
+                                const user = h.user?.name || 'Unknown User';
 
-                    const li = document.createElement('li');
-                    li.style.display = 'flex';
-                    li.style.justifyContent = 'space-between';
-                    li.style.padding = '4px 0';
-                    li.innerHTML = `
+                                const li = document.createElement('li');
+                                li.style.display = 'flex';
+                                li.style.justifyContent = 'space-between';
+                                li.style.padding = '4px 0';
+                                li.innerHTML = `
                         <span>$${usedAmount.toFixed(2)}</span>
                         <span>${date}</span>
                     `;
-                    ul.appendChild(li);
-                });
+                                ul.appendChild(li);
+                            });
 
-                const remaining = (gift.amount - totalUsed).toFixed(2);
-                details.appendChild(ul);
-                details.innerHTML += `<p class="remaining"><strong>Remaining Balance:</strong> $${remaining}</p>`;
-            } else {
-    details.innerHTML = `
+                            const remaining = (gift.amount - totalUsed).toFixed(2);
+                            details.appendChild(ul);
+                            details.innerHTML += `<p class="remaining"><strong>Remaining Balance:</strong> $${remaining}</p>`;
+                        } else {
+                            details.innerHTML = `
         <p class="remaining" style="
             text-align: center;
             color: #777;
@@ -2304,45 +2366,106 @@ async function getGiftCards() {
             <strong>No usage history yet.</strong>
         </p>
     `;
-}
+                        }
 
 
-            // --- Card Wrapper ---
-            const card = document.createElement('div');
-            card.className = 'giftcard-card';
-            card.style.marginBottom = '15px';
-            card.appendChild(summary);
-            card.appendChild(details);
+                        // --- Card Wrapper ---
+                        const card = document.createElement('div');
+                        card.className = 'giftcard-card';
+                        card.style.marginBottom = '15px';
+                        card.appendChild(summary);
+                        card.appendChild(details);
 
-            // --- Toggle on click ---
-         summary.addEventListener('click', () => {
-    const isOpen = details.style.display === 'block';
-    details.style.display = isOpen ? 'none' : 'block';
-    summary.classList.toggle('open', !isOpen);
-});
+                        // --- Toggle on click ---
+                        summary.addEventListener('click', () => {
+                            const isOpen = details.style.display === 'block';
+                            details.style.display = isOpen ? 'none' : 'block';
+                            summary.classList.toggle('open', !isOpen);
+                        });
 
 
-            container.appendChild(card);
-        });
-    } catch (err) {
-        console.error("Gift card load error:", err);
-        const container = document.querySelector("#gift-card-set #giftcard-items");
-        if (container) container.innerHTML = '<div class="error-msg">Error loading gift cards.</div>';
-    }
-}
+                        container.appendChild(card);
+                    });
+                } catch (err) {
+                    console.error("Gift card load error:", err);
+                    const container = document.querySelector("#gift-card-set #giftcard-items");
+                    if (container) container.innerHTML = '<div class="error-msg">Error loading gift cards.</div>';
+                }
+            }
 
-// 🔹 Run when page or gift card tab is opened
-document.addEventListener('DOMContentLoaded', () => {
-    const giftCardTab = document.querySelector('[data-target="gift-card-set"]');
-    if (giftCardTab) {
-        giftCardTab.addEventListener('click', () => getGiftCards());
-    } else {
-        // If it's directly on the gift card page
-        getGiftCards();
-    }
-});
-</script>
+            // 🔹 Run when page or gift card tab is opened
+            document.addEventListener('DOMContentLoaded', () => {
+                const giftCardTab = document.querySelector('[data-target="gift-card-set"]');
+                if (giftCardTab) {
+                    giftCardTab.addEventListener('click', () => getGiftCards());
+                } else {
+                    // If it's directly on the gift card page
+                    getGiftCards();
+                }
+            });
+        </script>
+        <script>
+            $(document).on('click', '.delete-card', function() {
+                const cardId = $(this).data('id');
 
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'By deleting this card, you will remove it permanently from your account.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+
+                        // Show loading state
+                        Swal.fire({
+                            title: 'Deleting...',
+                            text: 'Please wait while we remove your card.',
+                            allowOutsideClick: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+
+                        $.ajax({
+                            url: "{{ route('cards.delete', ':id') }}".replace(':id', cardId),
+                            type: 'DELETE',
+                            data: {
+                                _token: '{{ csrf_token() }}'
+                            },
+                            success: function(response) {
+                                Swal.close();
+
+                                if (response.status === 'ok') {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Deleted!',
+                                        text: 'Your card has been removed successfully.',
+                                        timer: 1500,
+                                        showConfirmButton: false
+                                    });
+
+                                    // Optionally remove card from DOM
+                                    $(`.card-info-fields[data-card-id="${cardId}"]`).fadeOut(300, function() {
+                                        $(this).remove();
+                                    });
+
+                                } else {
+                                    Swal.fire('Error', response.message || 'Something went wrong.', 'error');
+                                }
+                            },
+                            error: function(xhr) {
+                                Swal.close();
+                                Swal.fire('Error', xhr.responseJSON?.message || 'Failed to delete card.', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+        </script>
     </x-slot>
 </x-layouts.user-default>
 
