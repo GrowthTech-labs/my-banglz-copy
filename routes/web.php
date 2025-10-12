@@ -20,8 +20,12 @@ use App\Http\Controllers\ProductsController;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\PageSettingController;
 use App\Http\Controllers\AboutUsController;
+use App\Http\Controllers\admin\BangleColor;
+use App\Http\Controllers\admin\BangleSize;
+use App\Http\Controllers\admin\BoxSize;
 use App\Http\Controllers\admin\CustomersController;
 use App\Http\Controllers\admin\OrderController as AdminOrderController;
+use App\Http\Controllers\BanglzBox;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\GiftCardController;
 use App\Http\Controllers\ResourceController;
@@ -195,7 +199,36 @@ Route::prefix('admin')->group(function () {
     Route::get('orders', function () {
         return view('admin.order.order');
     })->name('admin.orders');
-    });
+
+
+    // Banglz Box
+    // Bangle Box module routes
+    Route::get('banglz-size', function () {
+        return view('admin.banglz-box.banglz-size.banglez-size');
+    })->name('admin.banglez-size');
+    Route::get('get-bangle-size-list', [BangleSize::class, 'get_bangle_size_list'])->name('admin.get-bangle-size-list');
+    Route::get('balgle-size-create', [BangleSize::class, 'create'])->name('admin.bangle-size.create');
+    Route::post('bangle-size-store', [BangleSize::class, 'store'])->name('admin.bangle-size.store');
+    Route::get('bangle-size-edit/{id}', [BangleSize::class, 'edit'])->name('admin.banglez-size.edit');
+    Route::delete('bangle-size-delete/{id}', [BangleSize::class, 'destroy'])->name('admin.bangle-size.delete');
+    Route::get('box-size', function () {
+        return view('admin.banglz-box.banglz-box.box-size');
+    })->name('admin.box-sizes');
+    Route::get('get-box-size-list', [BoxSize::class, 'get_box_size_list'])->name('admin.get-box-size-list');
+    Route::get('box-size-create', [BoxSize::class, 'create'])->name('admin.box-size.create');
+    Route::post('box-size-store', [BoxSize::class, 'boxStore'])->name('admin.box-size.store');
+    Route::get('box-size-edit/{id}', [BoxSize::class, 'boxEdit'])->name('admin.box-size.edit');
+    Route::delete('box-size-delete/{id}', [BoxSize::class, 'boxDestroy'])->name('admin.box-size.delete');
+    
+    Route::get('bangle-box-color', function () {
+        return view('admin.banglz-box.banglez-color.bangle-color');
+    })->name('admin.bangle-box-colors');
+    Route::get('get-bangle-color-list', [BangleColor::class, 'get_bangle_color_list'])->name('admin.get-bangle-color-list');
+    Route::get('bangle-color-create', [BangleColor::class, 'create'])->name('admin.bangle-color.create');
+    Route::post('bangle-color-store', [BangleColor::class, 'store'])->name('admin.bangle-color.store');
+    Route::get('bangle-color-edit/{id}', [BangleColor::class, 'edit'])->name('admin.banglez-color.edit');
+    Route::delete('bangle-color-delete/{id}', [BangleColor::class, 'destroy'])->name('admin.bangle-color.delete');
+});
 
 Route::get('/shop-all/{slug}/{subcategory?}', [ProductsController::class, 'shopAll'])->name('shop-all');
 // Route::get('/shop-all/{slug}', function () {
@@ -213,14 +246,16 @@ Route::get('/appointment', function () {
 
 
 
-Route::get('/banglz-box', function () {
-    return view('pages.banglz-box');
-})->name('banglz-box');
+// Route::get('/banglz-box', function () {
+//     return view('pages.banglz-box');
+// })->name('banglz-box');
 
+Route::get('/banglz-box', [BanglzBox::class, 'index'])->name('banglz-box');
+Route::get('/bangle-color/{id}', [BanglzBox::class, 'getColors'])->name('bangle-color');
 
-Route::get('/banglz-box', function () {
-    return view('pages.banglz-box');
-})->name('banglz-box');
+// Route::get('/banglz-box', function () {
+//     return view('pages.banglz-box');
+// })->name('banglz-box');
 
 Route::get('/login', function () {
     return view('pages.login');
@@ -287,7 +322,7 @@ Route::get('/test-email', function () {
 });
 
 
-Route::get('gift-card',[GiftCardController::class,'showGiftCards'])->name('gift-card.show');
+Route::get('gift-card', [GiftCardController::class, 'showGiftCards'])->name('gift-card.show');
 Route::get('/check-gift-card', [GiftCardController::class, 'check'])->name('giftcards.check');
-Route::get('gift-card-history',[GiftCardController::class,'giftCardHistory'])->name('gift-card.history');
+Route::get('gift-card-history', [GiftCardController::class, 'giftCardHistory'])->name('gift-card.history');
 Route::post('update-address', [AdminOrderController::class, 'updateAddress'])->name('update-address');
