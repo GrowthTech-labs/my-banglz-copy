@@ -7,23 +7,23 @@ use App\Models\BangleBoxColor;
 use App\Models\BangleBoxSize;
 use App\Models\BoxSize;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class BanglzBox extends Controller
 {
-   public function index()
+public function index()
 {
-    // Unique sizes (one row per size) ordered numerically small -> large
     $sizes = BangleBoxSize::selectRaw('MIN(id) as id, size')
         ->groupBy('size')
-        ->orderByRaw('CAST(size AS DECIMAL(8,2)) ASC')
+        ->orderByRaw('CAST(REPLACE(size, ".", "") AS UNSIGNED) ASC')
         ->get();
 
-    // Box sizes ordered small -> large (assumes size field is numeric or integer)
-    $boxSize = BoxSize::orderByRaw('CAST(size AS DECIMAL(8,2)) ASC')->get();
+    $boxSize = BoxSize::orderByRaw('CAST(REPLACE(size, ".", "") AS UNSIGNED) ASC')->get();
 
     return view('pages.banglz-box', compact('sizes', 'boxSize'));
 }
+
 
 
 public function getColors($id)
@@ -47,6 +47,34 @@ public function getColors($id)
         ], 500);
     }
 }
+public function addToCart(Request $request)
+{
+    $validated = $request->validate([
+        'size_id'   => 'required|exists:bangle_box_sizes,id',
+        'color_ids' => 'required|array|min:1',
+        'color_ids.*' => 'exists:bangle_box_colors,id',
+        'box_id'    => 'required|exists:box_sizes,id',
+        'box_size'  => 'required|string',
+    ]);
 
+    $sizeId   = $validated['size_id'];
+    $colorIds = $validated['color_ids']; // array of color IDs
+    $boxId    = $validated['box_id'];
+    $boxSize  = $validated['box_size'];
+dd($validated);
+    
+$userId    = Auth::check() ? Auth::id() : null;
+        $sessionId = session()->get('cart_session_id');
+
+    return response()->json([
+        'message' => 'Bangle box added to cart successfully',
+        'data' => [
+            'size_id' => $sizeId,
+            'color_ids' => $colorIds,
+            'box_id' => $boxId,
+            'box_size' => $boxSize,
+        ]
+    ]);
+}
 
 }

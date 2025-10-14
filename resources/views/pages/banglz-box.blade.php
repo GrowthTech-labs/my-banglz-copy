@@ -236,7 +236,8 @@
                 @foreach($boxSize as $box)
                 <button type="button"
                   class="pill"
-                  data-box="{{ $box->size }}">
+                  data-box="{{ $box->size }}"
+                  data-id="{{ $box->id }}">
                   {{ $box->size }} Bangles -
                   <small>${{ number_format($box->price, 2) }} CAD</small>
                 </button>
@@ -253,7 +254,8 @@
         <!-- ✅ Swatch bar full width and sticky -->
         <div class="swatch-bar panel" id="swatchBar">
           <div><strong>Colors</strong></div>
-          <div id="imageStrip" class="swatch-grid"></div>
+          <div id="imageStrip" class="swatch-grid">
+          </div>
         </div>
       </form>
     </div>
@@ -474,48 +476,265 @@
       //     cont.appendChild(inp);
       //   });
       // });
-      $("#bangleForm").addEventListener('submit', ev => {
-        ev.preventDefault();
+  let selectedBoxId = null;
+let selectedBoxSize = null;
 
-        // === check for empty image slots (existing behavior) ===
-        const emptyIndexes = state.slots
-          .map((v, i) => (v === null || v === '' ? i : -1))
-          .filter(i => i !== -1);
+// handle box selection
+document.querySelectorAll('#boxRow .pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    // remove active class from all
+    document.querySelectorAll('#boxRow .pill').forEach(b => b.classList.remove('is-active'));
+    // add active to selected
+    btn.classList.add('is-active');
+    // store values
+    selectedBoxId = btn.dataset.id;
+    selectedBoxSize = btn.dataset.box;
+  });
+});
 
-        if (emptyIndexes.length > 0) {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Please fill all image slots',
-            html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
-            confirmButtonText: 'OK'
-          });
-          return; // do not proceed
-        }
 
-        // === check size selection: selected button will have class "is-active" ===
-        const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
-        if (!selectedSizeBtn) {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Please select a size',
-            text: 'Select a size before submitting.',
-            confirmButtonText: 'OK'
-          });
-          return; // do not proceed
-        }
+// === FORM SUBMIT HANDLER ===
+// $("#bangleForm").addEventListener('submit', ev => {
+//   ev.preventDefault();
 
-        // === Original code (unchanged) ===
-        const cont = $("#imageHiddenInputs");
-        cont.innerHTML = "";
-        state.slots.forEach((val, i) => {
-          const inp = document.createElement('input');
-          inp.type = 'hidden';
-          inp.name = `images[${i}]`;
-          inp.value = val || '';
-          cont.appendChild(inp);
-        });
+//   // === check size selection ===
+//   const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
+//   if (!selectedSizeBtn) {
+//     Swal.fire({
+//       icon: 'warning',
+//       title: 'Please select a size',
+//       text: 'Select a size.',
+//       confirmButtonText: 'OK'
+//     });
+//     return;
+//   }
 
+//   // === check for empty image slots ===
+//   const emptyIndexes = state.slots
+//     .map((v, i) => (v === null || v === '' ? i : -1))
+//     .filter(i => i !== -1);
+
+//   if (emptyIndexes.length > 0) {
+//     Swal.fire({
+//       icon: 'warning',
+//       title: 'Please fill all image slots',
+//       html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
+//       confirmButtonText: 'OK'
+//     });
+//     return;
+//   }
+
+//   // === Original hidden inputs ===
+//   const cont = $("#imageHiddenInputs");
+//   cont.innerHTML = "";
+//   state.slots.forEach((val, i) => {
+//     const inp = document.createElement('input');
+//     inp.type = 'hidden';
+//     inp.name = `images[${i}]`;
+//     inp.value = val || '';
+//     cont.appendChild(inp);
+//   });
+
+//   // === NEW: selected size + colors ===
+//   const selectedSizeId = selectedSizeBtn.getAttribute('data-id') || null;
+//   const selectedColors = state.slots
+//     .filter(val => val !== null && val !== '')
+//     .map(url => COLOR_LOOKUP[url] || null)
+//     .filter(id => id !== null);
+
+//   // === 🔥 NEW: selected box ===
+//   const selectedBoxBtn = document.querySelector('#boxRow .pill.is-active');
+//   const selectedBoxIdFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-id') : null;
+//   const selectedBoxSizeFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-box') : null;
+
+//   console.log('✅ Selected Size ID:', selectedSizeId);
+//   console.log('🎨 Selected Color IDs:', selectedColors);
+//   console.log('📦 Selected Box ID:', selectedBoxIdFinal);
+//   console.log('📏 Selected Box Size:', selectedBoxSizeFinal);
+//   // === 🔥 AJAX call to backend ===
+//   try {
+//     const response = await fetch(`{{ route('bangle-box.add-to-cart') }}`, {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+//       },
+//       body: JSON.stringify({
+//         size_id: selectedSizeId,
+//         color_ids: selectedColors,
+//         box_id: selectedBoxIdFinal,
+//         box_size: selectedBoxSizeFinal
+//       })
+//     });
+
+//     const data = await response.json();
+
+//     if (response.ok) {
+//       Swal.fire({
+//         icon: 'success',
+//         title: 'Added to Cart',
+//         text: data.message || 'Bangle box added successfully!'
+//       });
+//     } else {
+//       Swal.fire({
+//         icon: 'error',
+//         title: 'Error',
+//         text: data.message || 'Something went wrong!'
+//       });
+//     }
+
+//   } catch (err) {
+//     console.error(err);
+//     Swal.fire({
+//       icon: 'error',
+//       title: 'Request Failed',
+//       text: 'Unable to add to cart. Please try again.'
+//     });
+//   }
+// });
+$("#bangleForm").addEventListener('submit', async ev => {
+  ev.preventDefault();
+
+  // === check size selection ===
+  const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
+  if (!selectedSizeBtn) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Please select a size',
+      text: 'Select a size.',
+      confirmButtonText: 'OK'
+    });
+    return;
+  }
+
+  // === check for empty image slots ===
+  const emptyIndexes = state.slots
+    .map((v, i) => (v === null || v === '' ? i : -1))
+    .filter(i => i !== -1);
+
+  if (emptyIndexes.length > 0) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Please fill all image slots',
+      html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
+      confirmButtonText: 'OK'
+    });
+    return;
+  }
+
+  // === Hidden inputs (original logic) ===
+  const cont = $("#imageHiddenInputs");
+  cont.innerHTML = "";
+  state.slots.forEach((val, i) => {
+    const inp = document.createElement('input');
+    inp.type = 'hidden';
+    inp.name = `images[${i}]`;
+    inp.value = val || '';
+    cont.appendChild(inp);
+  });
+
+  // === Gather selected info ===
+  const selectedSizeId = selectedSizeBtn.getAttribute('data-id') || null;
+  const selectedColors = state.slots
+    .filter(val => val !== null && val !== '')
+    .map(url => COLOR_LOOKUP[url] || null)
+    .filter(id => id !== null);
+
+  const selectedBoxBtn = document.querySelector('#boxRow .pill.is-active');
+  const selectedBoxIdFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-id') : null;
+  const selectedBoxSizeFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-box') : null;
+
+  console.log('✅ Selected Size ID:', selectedSizeId);
+  console.log('🎨 Selected Color IDs:', selectedColors);
+  console.log('📦 Selected Box ID:', selectedBoxIdFinal);
+  console.log('📏 Selected Box Size:', selectedBoxSizeFinal);
+
+  // === 🔥 AJAX call to backend ===
+  try {
+    const response = await fetch(`{{ route('bangle-box.add-to-cart') }}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+      },
+      body: JSON.stringify({
+        size_id: selectedSizeId,
+        color_ids: selectedColors,
+        box_id: selectedBoxIdFinal,
+        box_size: selectedBoxSizeFinal
+      })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      Swal.fire({
+        icon: 'success',
+        title: 'Added to Cart',
+        text: data.message || 'Bangle box added successfully!'
       });
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: data.message || 'Something went wrong!'
+      });
+    }
+
+  } catch (err) {
+    console.error(err);
+    Swal.fire({
+      icon: 'error',
+      title: 'Request Failed',
+      text: 'Unable to add to cart. Please try again.'
+    });
+  }
+});
+
+
+
+      // $("#bangleForm").addEventListener('submit', ev => {
+      //   ev.preventDefault();
+
+      //   // === check for empty image slots (existing behavior) ===
+      //   const emptyIndexes = state.slots
+      //     .map((v, i) => (v === null || v === '' ? i : -1))
+      //     .filter(i => i !== -1);
+
+      //   if (emptyIndexes.length > 0) {
+      //     Swal.fire({
+      //       icon: 'warning',
+      //       title: 'Please fill all image slots',
+      //       html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
+      //       confirmButtonText: 'OK'
+      //     });
+      //     return; // do not proceed
+      //   }
+
+      //   // === check size selection: selected button will have class "is-active" ===
+      //   const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
+      //   if (!selectedSizeBtn) {
+      //     Swal.fire({
+      //       icon: 'warning',
+      //       title: 'Please select a size',
+      //       text: 'Select a size before submitting.',
+      //       confirmButtonText: 'OK'
+      //     });
+      //     return; // do not proceed
+      //   }
+
+      //   // === Original code (unchanged) ===
+      //   const cont = $("#imageHiddenInputs");
+      //   cont.innerHTML = "";
+      //   state.slots.forEach((val, i) => {
+      //     const inp = document.createElement('input');
+      //     inp.type = 'hidden';
+      //     inp.name = `images[${i}]`;
+      //     inp.value = val || '';
+      //     cont.appendChild(inp);
+      //   });
+
+      // });
 
 
 
@@ -532,17 +751,10 @@
       });
     </script>
    <script>
-/* Append-only script — does not modify your existing functions/listeners.
-   It ensures old swatches are removed when the new size has no colors.
-*/
+const SIZE_TO_ID = @json($sizes->pluck('id', 'size')); 
+const COLORS_BASE_URL = "{{ url('bangle-color') }}"; 
+const COLOR_LOOKUP = {}; // { "image_url": id }
 
-// map size string => id (generated server-side)
-const SIZE_TO_ID = @json($sizes->pluck('id', 'size')); // { "2.4": 1, "2.6": 2, ... }
-
-// base url for fetching colors
-const COLORS_BASE_URL = "{{ url('bangle-color') }}"; // will become /bangle-color
-
-// public asset base for images returned from DB
 const BANGLE_BOX_ASSET_BASE = "{{ asset('assets/images/bangle-box') }}";
 
 (function () {
@@ -597,11 +809,14 @@ const BANGLE_BOX_ASSET_BASE = "{{ asset('assets/images/bangle-box') }}";
         IMAGES.length = 0;
         IMAGE_NAMES.length = 0;
 
-        colors.forEach(c => {
-          if (!c.image) return;
-          IMAGES.push(`${BANGLE_BOX_ASSET_BASE}/${c.image}`);
-          IMAGE_NAMES.push(c.color_name || ('Image ' + (c.id || '')));
-        });
+      colors.forEach(c => {
+  if (!c.image) return;
+  const fullUrl = `${BANGLE_BOX_ASSET_BASE}/${c.image}`;
+  IMAGES.push(fullUrl);
+  IMAGE_NAMES.push(c.color_name || ('Image ' + (c.id || '')));
+  COLOR_LOOKUP[fullUrl] = c.id; // store mapping
+});
+
 
         // refresh swatches
         if (typeof renderSwatches === 'function') renderSwatches();
@@ -637,6 +852,39 @@ const BANGLE_BOX_ASSET_BASE = "{{ asset('assets/images/bangle-box') }}";
 })();
 </script>
 
+<script>
+document.querySelectorAll('#sizeRow .pill').forEach(btn => {
+  btn.addEventListener('click', async (e) => {
+    // If there are selected bangles/colors
+    if (typeof IMAGES !== 'undefined' && IMAGES.length > 0) {
+      e.preventDefault();
+
+      const result = await Swal.fire({
+        title: "Your bangle box will reset",
+        text: "Changing size will clear your selected bangles. Continue?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, continue",
+        cancelButtonText: "No, keep current",
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+      });
+
+      if (!result.isConfirmed) {
+        // Stop everything — don’t trigger original logic
+        return;
+      }
+
+      // If confirmed, clear all first
+      if (typeof state !== 'undefined' && state.box) {
+        state.slots = Array.from({ length: state.box }, () => null);
+        renderBox();
+        updateProgress();
+      }
+    }
+  }, true); // useCapture=true → this runs BEFORE your existing listener
+});
+</script>
 
   </x-slot>
 </x-layouts.user-default>

@@ -70,6 +70,7 @@ Route::post('/checkout/create-payment-intent', [CheckoutController::class, 'crea
 Route::post('/checkout/complete', [CheckoutController::class, 'completeOrder'])->name('checkout.complete');
 Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 Route::get('/wishlists', [WishlistController::class, 'list'])->name('wishlists.index');
+Route::post('bangle-box/add-to-cart', [BanglzBox::class, 'addToCart'])->name('bangle-box.add-to-cart');
 // Route::get('/check-out', function () {
 //     return view('pages.check-out');
 // })->name('check-out');
