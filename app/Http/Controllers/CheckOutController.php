@@ -64,6 +64,7 @@ class CheckOutController extends Controller
             'Products' => [],
             'Bundle'   => [],
             'GiftCards'  => [],
+            'BangleBox'  => [], 
         ];
 
         // Helper: calculate correct price
@@ -163,7 +164,25 @@ class CheckOutController extends Controller
                 'email'       => $cartItem->recipient_email, // updated key name
             ];
         }
+        $bangleBoxes = (clone $query)
+        ->where('type', 'bangle_box')
+        ->with(['bangleBox'])
+        ->get();
+foreach ($bangleBoxes as $cartItem) {
+        $bangleBox = $cartItem->bangleBox;
 
+        $price = $bangleBox->price ?? 0;
+        $lineTotal = $price * $cartItem->qty;
+        $subTotal += $lineTotal;
+
+        $metadata['BangleBox'][] = [
+            'cart_id'     => $cartItem->id,
+            'qty'         => $cartItem->qty,
+            'final_price' => $price,
+            'line_total'  => $lineTotal,
+            'bangle_box'  => $bangleBox,
+        ];
+    }
         // Totals
         $tax      = $subTotal * 0.05;
         $delivery = 5.00;
@@ -190,6 +209,7 @@ class CheckOutController extends Controller
             'giftCardsTotal'    => $giftCardsTotal,
             'product_meta_data' => $metadata,
             'gift_card_mata_data'    => $metadata['GiftCards'],
+            'bangle_box_meta_data'  => $metadata['BangleBox'],
             'type'        =>  $type
         ]);
     }

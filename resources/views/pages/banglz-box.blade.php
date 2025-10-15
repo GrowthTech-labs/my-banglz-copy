@@ -476,220 +476,220 @@
       //     cont.appendChild(inp);
       //   });
       // });
-  let selectedBoxId = null;
-let selectedBoxSize = null;
+      let selectedBoxId = null;
+      let selectedBoxSize = null;
 
-// handle box selection
-document.querySelectorAll('#boxRow .pill').forEach(btn => {
-  btn.addEventListener('click', () => {
-    // remove active class from all
-    document.querySelectorAll('#boxRow .pill').forEach(b => b.classList.remove('is-active'));
-    // add active to selected
-    btn.classList.add('is-active');
-    // store values
-    selectedBoxId = btn.dataset.id;
-    selectedBoxSize = btn.dataset.box;
-  });
-});
-
-
-// === FORM SUBMIT HANDLER ===
-// $("#bangleForm").addEventListener('submit', ev => {
-//   ev.preventDefault();
-
-//   // === check size selection ===
-//   const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
-//   if (!selectedSizeBtn) {
-//     Swal.fire({
-//       icon: 'warning',
-//       title: 'Please select a size',
-//       text: 'Select a size.',
-//       confirmButtonText: 'OK'
-//     });
-//     return;
-//   }
-
-//   // === check for empty image slots ===
-//   const emptyIndexes = state.slots
-//     .map((v, i) => (v === null || v === '' ? i : -1))
-//     .filter(i => i !== -1);
-
-//   if (emptyIndexes.length > 0) {
-//     Swal.fire({
-//       icon: 'warning',
-//       title: 'Please fill all image slots',
-//       html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
-//       confirmButtonText: 'OK'
-//     });
-//     return;
-//   }
-
-//   // === Original hidden inputs ===
-//   const cont = $("#imageHiddenInputs");
-//   cont.innerHTML = "";
-//   state.slots.forEach((val, i) => {
-//     const inp = document.createElement('input');
-//     inp.type = 'hidden';
-//     inp.name = `images[${i}]`;
-//     inp.value = val || '';
-//     cont.appendChild(inp);
-//   });
-
-//   // === NEW: selected size + colors ===
-//   const selectedSizeId = selectedSizeBtn.getAttribute('data-id') || null;
-//   const selectedColors = state.slots
-//     .filter(val => val !== null && val !== '')
-//     .map(url => COLOR_LOOKUP[url] || null)
-//     .filter(id => id !== null);
-
-//   // === 🔥 NEW: selected box ===
-//   const selectedBoxBtn = document.querySelector('#boxRow .pill.is-active');
-//   const selectedBoxIdFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-id') : null;
-//   const selectedBoxSizeFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-box') : null;
-
-//   console.log('✅ Selected Size ID:', selectedSizeId);
-//   console.log('🎨 Selected Color IDs:', selectedColors);
-//   console.log('📦 Selected Box ID:', selectedBoxIdFinal);
-//   console.log('📏 Selected Box Size:', selectedBoxSizeFinal);
-//   // === 🔥 AJAX call to backend ===
-//   try {
-//     const response = await fetch(`{{ route('bangle-box.add-to-cart') }}`, {
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/json',
-//         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-//       },
-//       body: JSON.stringify({
-//         size_id: selectedSizeId,
-//         color_ids: selectedColors,
-//         box_id: selectedBoxIdFinal,
-//         box_size: selectedBoxSizeFinal
-//       })
-//     });
-
-//     const data = await response.json();
-
-//     if (response.ok) {
-//       Swal.fire({
-//         icon: 'success',
-//         title: 'Added to Cart',
-//         text: data.message || 'Bangle box added successfully!'
-//       });
-//     } else {
-//       Swal.fire({
-//         icon: 'error',
-//         title: 'Error',
-//         text: data.message || 'Something went wrong!'
-//       });
-//     }
-
-//   } catch (err) {
-//     console.error(err);
-//     Swal.fire({
-//       icon: 'error',
-//       title: 'Request Failed',
-//       text: 'Unable to add to cart. Please try again.'
-//     });
-//   }
-// });
-$("#bangleForm").addEventListener('submit', async ev => {
-  ev.preventDefault();
-
-  // === check size selection ===
-  const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
-  if (!selectedSizeBtn) {
-    Swal.fire({
-      icon: 'warning',
-      title: 'Please select a size',
-      text: 'Select a size.',
-      confirmButtonText: 'OK'
-    });
-    return;
-  }
-
-  // === check for empty image slots ===
-  const emptyIndexes = state.slots
-    .map((v, i) => (v === null || v === '' ? i : -1))
-    .filter(i => i !== -1);
-
-  if (emptyIndexes.length > 0) {
-    Swal.fire({
-      icon: 'warning',
-      title: 'Please fill all image slots',
-      html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
-      confirmButtonText: 'OK'
-    });
-    return;
-  }
-
-  // === Hidden inputs (original logic) ===
-  const cont = $("#imageHiddenInputs");
-  cont.innerHTML = "";
-  state.slots.forEach((val, i) => {
-    const inp = document.createElement('input');
-    inp.type = 'hidden';
-    inp.name = `images[${i}]`;
-    inp.value = val || '';
-    cont.appendChild(inp);
-  });
-
-  // === Gather selected info ===
-  const selectedSizeId = selectedSizeBtn.getAttribute('data-id') || null;
-  const selectedColors = state.slots
-    .filter(val => val !== null && val !== '')
-    .map(url => COLOR_LOOKUP[url] || null)
-    .filter(id => id !== null);
-
-  const selectedBoxBtn = document.querySelector('#boxRow .pill.is-active');
-  const selectedBoxIdFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-id') : null;
-  const selectedBoxSizeFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-box') : null;
-
-  console.log('✅ Selected Size ID:', selectedSizeId);
-  console.log('🎨 Selected Color IDs:', selectedColors);
-  console.log('📦 Selected Box ID:', selectedBoxIdFinal);
-  console.log('📏 Selected Box Size:', selectedBoxSizeFinal);
-
-  // === 🔥 AJAX call to backend ===
-  try {
-    const response = await fetch(`{{ route('bangle-box.add-to-cart') }}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-      },
-      body: JSON.stringify({
-        size_id: selectedSizeId,
-        color_ids: selectedColors,
-        box_id: selectedBoxIdFinal,
-        box_size: selectedBoxSizeFinal
-      })
-    });
-
-    const data = await response.json();
-
-    if (response.ok) {
-      Swal.fire({
-        icon: 'success',
-        title: 'Added to Cart',
-        text: data.message || 'Bangle box added successfully!'
+      // handle box selection
+      document.querySelectorAll('#boxRow .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          // remove active class from all
+          document.querySelectorAll('#boxRow .pill').forEach(b => b.classList.remove('is-active'));
+          // add active to selected
+          btn.classList.add('is-active');
+          // store values
+          selectedBoxId = btn.dataset.id;
+          selectedBoxSize = btn.dataset.box;
+        });
       });
-    } else {
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: data.message || 'Something went wrong!'
-      });
-    }
 
-  } catch (err) {
-    console.error(err);
-    Swal.fire({
-      icon: 'error',
-      title: 'Request Failed',
-      text: 'Unable to add to cart. Please try again.'
-    });
-  }
-});
+
+      // === FORM SUBMIT HANDLER ===
+      // $("#bangleForm").addEventListener('submit', ev => {
+      //   ev.preventDefault();
+
+      //   // === check size selection ===
+      //   const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
+      //   if (!selectedSizeBtn) {
+      //     Swal.fire({
+      //       icon: 'warning',
+      //       title: 'Please select a size',
+      //       text: 'Select a size.',
+      //       confirmButtonText: 'OK'
+      //     });
+      //     return;
+      //   }
+
+      //   // === check for empty image slots ===
+      //   const emptyIndexes = state.slots
+      //     .map((v, i) => (v === null || v === '' ? i : -1))
+      //     .filter(i => i !== -1);
+
+      //   if (emptyIndexes.length > 0) {
+      //     Swal.fire({
+      //       icon: 'warning',
+      //       title: 'Please fill all image slots',
+      //       html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
+      //       confirmButtonText: 'OK'
+      //     });
+      //     return;
+      //   }
+
+      //   // === Original hidden inputs ===
+      //   const cont = $("#imageHiddenInputs");
+      //   cont.innerHTML = "";
+      //   state.slots.forEach((val, i) => {
+      //     const inp = document.createElement('input');
+      //     inp.type = 'hidden';
+      //     inp.name = `images[${i}]`;
+      //     inp.value = val || '';
+      //     cont.appendChild(inp);
+      //   });
+
+      //   // === NEW: selected size + colors ===
+      //   const selectedSizeId = selectedSizeBtn.getAttribute('data-id') || null;
+      //   const selectedColors = state.slots
+      //     .filter(val => val !== null && val !== '')
+      //     .map(url => COLOR_LOOKUP[url] || null)
+      //     .filter(id => id !== null);
+
+      //   // === 🔥 NEW: selected box ===
+      //   const selectedBoxBtn = document.querySelector('#boxRow .pill.is-active');
+      //   const selectedBoxIdFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-id') : null;
+      //   const selectedBoxSizeFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-box') : null;
+
+      //   console.log('✅ Selected Size ID:', selectedSizeId);
+      //   console.log('🎨 Selected Color IDs:', selectedColors);
+      //   console.log('📦 Selected Box ID:', selectedBoxIdFinal);
+      //   console.log('📏 Selected Box Size:', selectedBoxSizeFinal);
+      //   // === 🔥 AJAX call to backend ===
+      //   try {
+      //     const response = await fetch(`{{ route('bangle-box.add-to-cart') }}`, {
+      //       method: 'POST',
+      //       headers: {
+      //         'Content-Type': 'application/json',
+      //         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+      //       },
+      //       body: JSON.stringify({
+      //         size_id: selectedSizeId,
+      //         color_ids: selectedColors,
+      //         box_id: selectedBoxIdFinal,
+      //         box_size: selectedBoxSizeFinal
+      //       })
+      //     });
+
+      //     const data = await response.json();
+
+      //     if (response.ok) {
+      //       Swal.fire({
+      //         icon: 'success',
+      //         title: 'Added to Cart',
+      //         text: data.message || 'Bangle box added successfully!'
+      //       });
+      //     } else {
+      //       Swal.fire({
+      //         icon: 'error',
+      //         title: 'Error',
+      //         text: data.message || 'Something went wrong!'
+      //       });
+      //     }
+
+      //   } catch (err) {
+      //     console.error(err);
+      //     Swal.fire({
+      //       icon: 'error',
+      //       title: 'Request Failed',
+      //       text: 'Unable to add to cart. Please try again.'
+      //     });
+      //   }
+      // });
+      $("#bangleForm").addEventListener('submit', async ev => {
+        ev.preventDefault();
+
+        // === check size selection ===
+        const selectedSizeBtn = document.querySelector('#sizeRow .pill.is-active');
+        if (!selectedSizeBtn) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Please select a size',
+            text: 'Select a size.',
+            confirmButtonText: 'OK'
+          });
+          return;
+        }
+
+        // === check for empty image slots ===
+        const emptyIndexes = state.slots
+          .map((v, i) => (v === null || v === '' ? i : -1))
+          .filter(i => i !== -1);
+
+        if (emptyIndexes.length > 0) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Please fill all image slots',
+            html: `You have <strong>${emptyIndexes.length}</strong> empty image slot(s). Please add images to all slots before submitting.`,
+            confirmButtonText: 'OK'
+          });
+          return;
+        }
+
+        // === Hidden inputs (original logic) ===
+        const cont = $("#imageHiddenInputs");
+        cont.innerHTML = "";
+        state.slots.forEach((val, i) => {
+          const inp = document.createElement('input');
+          inp.type = 'hidden';
+          inp.name = `images[${i}]`;
+          inp.value = val || '';
+          cont.appendChild(inp);
+        });
+
+        // === Gather selected info ===
+        const selectedSizeId = selectedSizeBtn.getAttribute('data-id') || null;
+        const selectedColors = state.slots
+          .filter(val => val !== null && val !== '')
+          .map(url => COLOR_LOOKUP[url] || null)
+          .filter(id => id !== null);
+
+        const selectedBoxBtn = document.querySelector('#boxRow .pill.is-active');
+        const selectedBoxIdFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-id') : null;
+        const selectedBoxSizeFinal = selectedBoxBtn ? selectedBoxBtn.getAttribute('data-box') : null;
+
+        console.log('✅ Selected Size ID:', selectedSizeId);
+        console.log('🎨 Selected Color IDs:', selectedColors);
+        console.log('📦 Selected Box ID:', selectedBoxIdFinal);
+        console.log('📏 Selected Box Size:', selectedBoxSizeFinal);
+
+        // === 🔥 AJAX call to backend ===
+        try {
+          const response = await fetch(`{{ route('bangle-box.add-to-cart') }}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({
+              size_id: selectedSizeId,
+              color_ids: selectedColors,
+              box_id: selectedBoxIdFinal,
+              box_size: selectedBoxSizeFinal
+            })
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Added to Cart',
+              text: data.message || 'Bangle box added successfully!'
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: data.message || 'Something went wrong!'
+            });
+          }
+
+        } catch (err) {
+          console.error(err);
+          Swal.fire({
+            icon: 'error',
+            title: 'Request Failed',
+            text: 'Unable to add to cart. Please try again.'
+          });
+        }
+      });
 
 
 
@@ -750,83 +750,85 @@ $("#bangleForm").addEventListener('submit', async ev => {
         updateProgress();
       });
     </script>
-   <script>
-const SIZE_TO_ID = @json($sizes->pluck('id', 'size')); 
-const COLORS_BASE_URL = "{{ url('bangle-color') }}"; 
-const COLOR_LOOKUP = {}; // { "image_url": id }
+    <script>
+      const SIZE_TO_ID = @json($sizes - > pluck('id', 'size'));
+      const COLORS_BASE_URL = "{{ url('bangle-color') }}";
+      const COLOR_LOOKUP = {}; // { "image_url": id }
 
-const BANGLE_BOX_ASSET_BASE = "{{ asset('assets/images/bangle-box') }}";
+      const BANGLE_BOX_ASSET_BASE = "{{ asset('assets/images/bangle-box') }}";
 
-(function () {
-  document.querySelectorAll('#sizeRow .pill').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const sizeVal = btn.dataset.size;
-      const id = (SIZE_TO_ID && SIZE_TO_ID[sizeVal]) ? SIZE_TO_ID[sizeVal] : (btn.dataset.id || null);
+      (function() {
+        document.querySelectorAll('#sizeRow .pill').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const sizeVal = btn.dataset.size;
+            const id = (SIZE_TO_ID && SIZE_TO_ID[sizeVal]) ? SIZE_TO_ID[sizeVal] : (btn.dataset.id || null);
 
-      const gallery = document.getElementById('colorGallery') || null;
+            const gallery = document.getElementById('colorGallery') || null;
 
-      if (!id) {
-        // no id found — clear gallery and swatches to avoid stale content
-        if (gallery) gallery.innerHTML = '<div class="p-3 text-muted">This size is not available</div>';
-        IMAGES.length = 0;
-        IMAGE_NAMES.length = 0;
-        if (typeof renderSwatches === 'function') renderSwatches();
-        return;
-      }
+            if (!id) {
+              // no id found — clear gallery and swatches to avoid stale content
+              if (gallery) gallery.innerHTML = '<div class="p-3 text-muted">This size is not available</div>';
+              IMAGES.length = 0;
+              IMAGE_NAMES.length = 0;
+              if (typeof renderSwatches === 'function') renderSwatches();
+              return;
+            }
 
-      if (gallery) gallery.innerHTML = '<div class="p-3">Loading colors…</div>';
+            if (gallery) gallery.innerHTML = '<div class="p-3">Loading colors…</div>';
 
-      try {
-        const res = await fetch(`${COLORS_BASE_URL}/${id}`);
+            try {
+              const res = await fetch(`${COLORS_BASE_URL}/${id}`);
 
-        if (!res.ok) {
-          // read error message if available
-          const err = await res.json().catch(() => ({ error: 'This size is not available' }));
-          const msg = err.error || err.message || 'This size is not available';
+              if (!res.ok) {
+                // read error message if available
+                const err = await res.json().catch(() => ({
+                  error: 'This size is not available'
+                }));
+                const msg = err.error || err.message || 'This size is not available';
 
-          // Clear existing swatches and gallery to avoid showing stale products
-          IMAGES.length = 0;
-          IMAGE_NAMES.length = 0;
-          if (typeof renderSwatches === 'function') renderSwatches();
+                // Clear existing swatches and gallery to avoid showing stale products
+                IMAGES.length = 0;
+                IMAGE_NAMES.length = 0;
+                if (typeof renderSwatches === 'function') renderSwatches();
 
-          if (gallery) gallery.innerHTML = `<div class="p-3 text-danger">${msg}</div>`;
-          return;
-        }
+                if (gallery) gallery.innerHTML = `<div class="p-3 text-danger">${msg}</div>`;
+                return;
+              }
 
-        const colors = await res.json();
+              const colors = await res.json();
 
-        if (!Array.isArray(colors) || colors.length === 0) {
-          // Clear existing swatches and show the "not available" message
-          IMAGES.length = 0;
-          IMAGE_NAMES.length = 0;
-          if (typeof renderSwatches === 'function') renderSwatches();
+              if (!Array.isArray(colors) || colors.length === 0) {
+                // Clear existing swatches and show the "not available" message
+                IMAGES.length = 0;
+                IMAGE_NAMES.length = 0;
+                if (typeof renderSwatches === 'function') renderSwatches();
 
-          if (gallery) gallery.innerHTML = '<div class="p-3 text-muted">This size is not available</div>';
-          return;
-        }
+                if (gallery) gallery.innerHTML = '<div class="p-3 text-muted">This size is not available</div>';
+                return;
+              }
 
-        // populate arrays (mutate in-place so your code keeps working)
-        IMAGES.length = 0;
-        IMAGE_NAMES.length = 0;
+              // populate arrays (mutate in-place so your code keeps working)
+              IMAGES.length = 0;
+              IMAGE_NAMES.length = 0;
 
-      colors.forEach(c => {
-  if (!c.image) return;
-  const fullUrl = `${BANGLE_BOX_ASSET_BASE}/${c.image}`;
-  IMAGES.push(fullUrl);
-  IMAGE_NAMES.push(c.color_name || ('Image ' + (c.id || '')));
-  COLOR_LOOKUP[fullUrl] = c.id; // store mapping
-});
+              colors.forEach(c => {
+                if (!c.image) return;
+                const fullUrl = `${BANGLE_BOX_ASSET_BASE}/${c.image}`;
+                IMAGES.push(fullUrl);
+                IMAGE_NAMES.push(c.color_name || ('Image ' + (c.id || '')));
+                COLOR_LOOKUP[fullUrl] = c.id; // store mapping
+              });
 
 
-        // refresh swatches
-        if (typeof renderSwatches === 'function') renderSwatches();
+              // refresh swatches
+              if (typeof renderSwatches === 'function') renderSwatches();
 
-        // update small gallery (non-destructive)
-        if (gallery) {
-          gallery.innerHTML = colors.map(c => {
-            const imageUrl = c.image ? `${BANGLE_BOX_ASSET_BASE}/${c.image}` : '{{ asset("assets/images/no-image.png") }}';
-            const name = c.color_name || '';
-            return `
+              // update small gallery (non-destructive)
+              if (gallery) {
+                gallery.innerHTML = colors.map(c => {
+                  const imageUrl = c.image ? `${BANGLE_BOX_ASSET_BASE}/${c.image}` : '{{ asset("assets/images/no-image.png") }}';
+                  const name = c.color_name || '';
+                  return `
               <div class="text-center" style="width:120px;">
                 <a href="${imageUrl}" target="_blank">
                   <img src="${imageUrl}" alt="${name}" class="img-fluid rounded mb-1" style="width:100px;height:100px;object-fit:cover;">
@@ -834,67 +836,69 @@ const BANGLE_BOX_ASSET_BASE = "{{ asset('assets/images/bangle-box') }}";
                 <div style="font-size:13px;">${name}</div>
               </div>
             `;
-          }).join('');
-        }
+                }).join('');
+              }
 
-      } catch (err) {
-        console.error('Error loading bangle colors:', err);
+            } catch (err) {
+              console.error('Error loading bangle colors:', err);
 
-        // cleanup stale swatches
-        IMAGES.length = 0;
-        IMAGE_NAMES.length = 0;
-        if (typeof renderSwatches === 'function') renderSwatches();
+              // cleanup stale swatches
+              IMAGES.length = 0;
+              IMAGE_NAMES.length = 0;
+              if (typeof renderSwatches === 'function') renderSwatches();
 
-        if (gallery) gallery.innerHTML = '<div class="text-danger p-3">This size is not available</div>';
-      }
-    });
-  });
-})();
-</script>
+              if (gallery) gallery.innerHTML = '<div class="text-danger p-3">This size is not available</div>';
+            }
+          });
+        });
+      })();
+    </script>
 
-<script>
-document.querySelectorAll('#sizeRow .pill').forEach(btn => {
-  btn.addEventListener('click', async (e) => {
-    // Check if any slots are filled
-    const hasSelectedSlots = typeof state !== 'undefined' && state.slots && state.slots.some(v => v !== null && v !== '');
+    <script>
+      document.querySelectorAll('#sizeRow .pill').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          // Check if any slots are filled
+          const hasSelectedSlots = typeof state !== 'undefined' && state.slots && state.slots.some(v => v !== null && v !== '');
 
-    if (hasSelectedSlots) {
-      e.preventDefault(); // stop button default logic
-      e.stopImmediatePropagation(); // 🚫 stop other click listeners (like AJAX fetch)
+          if (hasSelectedSlots) {
+            e.preventDefault(); // stop button default logic
+            e.stopImmediatePropagation(); // 🚫 stop other click listeners (like AJAX fetch)
 
-      const result = await Swal.fire({
-        title: "Your bangle box will reset",
-        text: "Changing size will clear your selected bangles. Continue?",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes, continue",
-        cancelButtonText: "No, keep current",
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
+            const result = await Swal.fire({
+              title: "Your bangle box will reset",
+              text: "Changing size will clear your selected bangles. Continue?",
+              icon: "warning",
+              showCancelButton: true,
+              confirmButtonText: "Yes, continue",
+              cancelButtonText: "No, keep current",
+              confirmButtonColor: "#3085d6",
+              cancelButtonColor: "#d33",
+            });
+
+            if (!result.isConfirmed) {
+              // User canceled → do nothing and keep current active size
+              return;
+            }
+
+            // User confirmed → clear slots and allow new size selection
+            if (typeof state !== 'undefined' && state.box) {
+              state.slots = Array.from({
+                length: state.box
+              }, () => null);
+              renderBox();
+              updateProgress();
+            }
+
+            // ✅ manually activate the clicked button now
+            document.querySelectorAll('#sizeRow .pill').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+
+            // ✅ manually trigger your AJAX/fetch logic (since we stopped it above)
+            btn.click();
+          }
+        }, true); // useCapture ensures this runs before the AJAX listener
       });
-
-      if (!result.isConfirmed) {
-        // User canceled → do nothing and keep current active size
-        return;
-      }
-
-      // User confirmed → clear slots and allow new size selection
-      if (typeof state !== 'undefined' && state.box) {
-        state.slots = Array.from({ length: state.box }, () => null);
-        renderBox();
-        updateProgress();
-      }
-
-      // ✅ manually activate the clicked button now
-      document.querySelectorAll('#sizeRow .pill').forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-
-      // ✅ manually trigger your AJAX/fetch logic (since we stopped it above)
-      btn.click();
-    }
-  }, true); // useCapture ensures this runs before the AJAX listener
-});
-</script>
+    </script>
 
 
 
