@@ -5,10 +5,13 @@
       .price-tag {
         color: wheat !important;
         padding: 8px !important;
-    font-size: 30px;        /* make it larger */
-    font-weight: bold;      /* bold for emphasis */
-    color: #333;            /* darker color */
-}
+        font-size: 30px;
+        /* make it larger */
+        font-weight: bold;
+        /* bold for emphasis */
+        color: #333;
+        /* darker color */
+      }
 
       .blog-detail-hearo {
         margin-bottom: 0px
@@ -568,6 +571,156 @@
         scrollbar-color: #888 #f1f1f1;
         /* thumb color | track color */
       }
+      /* layout: left stacked images, right content */
+/* ------- BANGLE BOX LAYOUT ------- */
+/* Layout: use CSS Grid so footer sits below content, header left column fixed height */
+.product.bangle-box {
+  --header-width: 120px;   /* left column width (images column) */
+  --header-height: 270px;  /* fixed height you wanted */
+  display: grid;
+  grid-template-columns: var(--header-width) 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "header content"
+    "header footer";
+  gap: 18px;
+  padding: 14px 12px;
+  border-bottom: 1px solid #ececec;
+  background: #fff;
+  align-items: start;
+}
+
+/* Left - fixed header column */
+.product.bangle-box .bangle-header {
+  grid-area: header;
+  width: var(--header-width);
+  height: var(--header-height);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* Bundle images container fills header height */
+.bundle-images {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+/* Groups to toggle (only one visible) */
+.bundle-images .img-group {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+  transition: opacity .28s ease, transform .18s ease;
+  opacity: 0;
+}
+.bundle-images .img-group.active {
+  display: flex;
+  opacity: 1;
+}
+
+/* Image sizing will be adjusted by JS; provide default fallback */
+.bundle-images img {
+  width: calc(var(--header-width) - 8px); /* small padding inside column */
+  height: auto; /* set by JS */
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+  background: #fafafa;
+  display: block;
+}
+
+/* “Remove” overlay mimic other products */
+.product.bangle-box .remove.remove-bangle {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.product.bangle-box .remove.remove-bangle h3 {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  background: rgba(255,255,255,0.95);
+  padding: 5px 8px;
+  border-radius: 4px;
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.product.bangle-box:hover .remove.remove-bangle h3 { opacity: 1; }
+
+/* Middle content column (fixed min height to match header) */
+.product.bangle-box .bangle-content {
+  grid-area: content;
+  min-height: var(--header-height);
+  max-width: 720px;
+  overflow: hidden;
+}
+.product.bangle-box .bangle-content h1 { font-size: 16px; margin: 0 0 6px; font-weight:700; line-height:1.1; }
+.product.bangle-box .bangle-content p { margin: 6px 0; color:#444; font-size:14px; }
+
+/* Footer placed under content column */
+.product.bangle-box .bangle-footer {
+  grid-area: footer;
+  display:flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  justify-self: end;
+  padding-top: 6px;
+}
+
+/* Price box & qty controls */
+.product-price .full-price {
+  background: #b77964;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  display: inline-block;
+  font-size: 15px;
+}
+.product-price .price { color:#666; font-weight:600; font-size:13px; }
+
+/* Qty styling */
+.plus-minus-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #e6e6e6;
+  padding: 4px;
+  border-radius: 6px;
+  background: #fafafa;
+}
+.plus-minus-button button { background: transparent; border: none; width: 30px; height: 30px; cursor: pointer; font-size: 18px; color: #333; }
+.plus-minus-button .qt { min-width: 28px; text-align:center; font-weight:600; }
+
+/* responsive: stack on small screens */
+@media (max-width: 780px) {
+  .product.bangle-box {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header"
+      "content"
+      "footer";
+  }
+  .product.bangle-box .bangle-header { width: 100%; justify-content:center; }
+  .bundle-images img { width: 120px; }
+  .product.bangle-box .bangle-footer { width: 100%; align-items: space-between; flex-direction: row; justify-content: space-between; }
+}
+
+
+
     </style>
   </x-slot>
   <x-slot name="content">
@@ -579,9 +732,9 @@
       <div class="cart-main-wrapper ">
         <div class="cart-headig">
           <h1>Your Cart</h1>
-         @if ($products->isNotEmpty())
-    <h3>Cart Products</h3>
-@endif
+          @if ($products->isNotEmpty())
+          <h3>Cart Products</h3>
+          @endif
 
         </div>
 
@@ -616,14 +769,14 @@
 
               // Stock comes from variation or product
               $availableStock = $item->variation
-    ? (($item->variation->quantity ?? 0) - ($item->variation->unavailable_quantity ?? 0))
-    : (($item->product->quantity ?? 0) - ($item->product->unavailable_quantity ?? 0));
+              ? (($item->variation->quantity ?? 0) - ($item->variation->unavailable_quantity ?? 0))
+              : (($item->product->quantity ?? 0) - ($item->product->unavailable_quantity ?? 0));
 
-             // $availableStock = $item->variation ? $item->variation->quantity : $item->product->quantity;
+              // $availableStock = $item->variation ? $item->variation->quantity : $item->product->quantity;
               @endphp
 
               <article class="product" data-stock="{{ $availableStock }}">
-                <header>
+                <header style="background">
                   <a href="#" class="remove" data-id="{{ $item->id }}">
                     <div class="bundle-images">
                       <img src="{{ asset('assets/images/products/' . ($item->product->images[0] ?? 'c-1.jpg')) }}"
@@ -685,7 +838,7 @@
             </section>
 
 
-             @if ($bundles->isNotEmpty())
+            @if ($bundles->isNotEmpty())
             <h3 class="mt-3">Cart Bundle</h3>
             @endif
             <section id="cart">
@@ -781,48 +934,367 @@
               </article>
               @endforeach
             </section>
-@if ($giftCards->isNotEmpty())
-<h3 class="mt-3">Cart Gift Cards</h3>
+            @if ($giftCards->isNotEmpty())
+            <h3 class="mt-3">Cart Gift Cards</h3>
+            @endif
+            <section id="cart">
+              @foreach($giftCards as $giftCard)
+              <article class="product gift-card">
+                <header style="display: flex; align-items: center !important; justify-content: space-between;">
+                  <div class="bundle-images price-tag">
+                    ${{ number_format($giftCard->gift_card_price, 2) }}
+                  </div>
+                  <a href="#" class="remove" data-id="{{ $giftCard->id }}">
+                    <h3>Remove Gift Card</h3>
+                  </a>
+                </header>
+
+
+                <div class="content">
+                  {{-- Instead of image, we only show text --}}
+                  <h1>Gift Card</h1>
+                  <p>Value: ${{ number_format($giftCard->gift_card_price, 2) }}</p>
+
+                  {{-- ✅ Show email if available --}}
+                  @if(!empty($giftCard->recipient_email))
+                  <p><strong>Recipient:</strong> {{ $giftCard->recipient_email }}</p>
+                  @endif
+                </div>
+
+                <footer class="content">
+                  <div class="plus-minus-button">
+                    <span class="qt-minus" data-type="gift-card" data-id="{{ $giftCard->id }}">-</span>
+                    <span class="qt">{{ $giftCard->qty }}</span>
+                    <span class="qt-plus" data-type="gift-card" data-id="{{ $giftCard->id }}">+</span>
+                  </div>
+
+                  <div class="product-price">
+                    <h2 class="full-price">$ {{ number_format($giftCard->gift_card_price * $giftCard->qty, 2) }}</h2>
+                    <h2 class="price">$ {{ number_format($giftCard->gift_card_price, 2) }}</h2>
+                  </div>
+                </footer>
+              </article>
+              @endforeach
+            </section>
+<!-- {{-- BANGLE BOX — display like Bundle block --}}
+@if($bangleBoxCartItems->isNotEmpty())
+    <h3 class="mt-3">Cart - Bangle Boxes</h3>
 @endif
+
 <section id="cart">
-  @foreach($giftCards as $giftCard)
-   <article class="product gift-card">
-<header style="display: flex; align-items: center !important; justify-content: space-between;">
-    <div class="bundle-images price-tag">
-        ${{ number_format($giftCard->gift_card_price, 2) }}
+  @foreach($bangleBoxCartItems as $item)
+      @php
+          $bangleBox = $item->bangleBox;       // BoxSize model (variation)
+          $bangleSize = $item->bangleSize;     // BangleBoxSize model
+          $colors = $item->bangleCartColors ?? collect();
+          $colorModels = $colors->map(fn($bc) => $bc->color)->filter();
+          // build small array of image filenames (first 3)
+          $images = $colorModels->pluck('image')->filter()->values()->toArray();
+          // a friendly description similar to bundle
+          $descParts = [];
+          if ($bangleSize && $bangleSize->size) $descParts[] = 'Size: '.$bangleSize->size;
+          if ($bangleBox && $bangleBox->size)  $descParts[] = 'Box size: '.$bangleBox->size;
+          $desc = implode(' - ', $descParts);
+          // order price logic (use box price)
+          $unitPrice = $bangleBox->price ?? 0;
+          $qty = (int) ($item->qty ?? 1);
+      @endphp
+
+      <article class="product bundle bangle-like" data-bangle-id="{{ $item->id }}">
+      <header>
+  <a href="#" class="remove" data-id="{{ $item->id }}">
+    <div class="bundle-images">
+      @foreach(array_slice($images, 0, 3) as $img)
+        <img src="{{ asset('assets/images/bangle-box/' . $img) }}" alt="bangle-color">
+      @endforeach
     </div>
-    <a href="#" class="remove" data-id="{{ $giftCard->id }}">
-        <h3>Remove Gift Card</h3>
-    </a>
+    <h3>Remove bangle box</h3>
+  </a>
 </header>
 
 
-      <div class="content">
-         {{-- Instead of image, we only show text --}}
-         <h1>Gift Card</h1>
-         <p>Value: ${{ number_format($giftCard->gift_card_price, 2) }}</p>
+        <div class="content">
+          <h1 class="bundle-title">Build Your Own Bangle Box</h1>
 
-         {{-- ✅ Show email if available --}}
-         @if(!empty($giftCard->recipient_email))
-            <p><strong>Recipient:</strong> {{ $giftCard->recipient_email }}</p>
-         @endif
+          <p class="bundle-desc">
+            {!! nl2br(e($desc)) !!}
+            @if(optional($bangleBox)->price)
+              <br>
+              <small>- ${{ number_format(optional($bangleBox)->price, 2) }} CAD</small>
+            @endif
+          </p>
+
+          {{-- List the colors as the bundle lists products — keep same look --}}
+          @if($colorModels->isNotEmpty())
+            @php $index = 0; @endphp
+            @foreach($colorModels as $c)
+              @php $index++; @endphp
+              <p class="color-line">
+                <strong>{{ $index }}{{ ($index == 1) ? 'st' : (($index==2)?'nd':(($index==3)?'rd':'th')) }} Color:</strong>
+                {{ $c->color_name ?? '-' }}
+              </p>
+            @endforeach
+          @else
+            <p><em>No colors selected</em></p>
+          @endif
+        </div>
+
+        <footer class="content">
+          <div class="plus-minus-button">
+            {{-- use same span pattern as bundle so existing JS works --}}
+            <span class="qt-minus" data-type="bangle_box" data-id="{{ $item->id }}">-</span>
+            <span class="qt">{{ $qty }}</span>
+            <span class="qt-plus" data-type="bangle_box" data-id="{{ $item->id }}">+</span>
+          </div>
+
+          <div class="product-price">
+            @php
+              $totalPrice = $unitPrice * $qty;
+            @endphp
+            <h2 class="full-price">$ {{ number_format($totalPrice, 2) }} </h2>
+            <h2 class="price">$ {{ number_format($unitPrice, 2) }} </h2>
+          </div>
+        </footer>
+      </article>
+  @endforeach
+</section> -->
+@if($bangleBoxCartItems->isNotEmpty())
+  <h3 class="mt-3">Cart - Bangle Boxes</h3>
+@endif
+
+<section id="cart">
+  @foreach($bangleBoxCartItems as $item)
+    @php
+      $bangleBox = $item->bangleBox;
+      $bangleSize = $item->bangleSize;
+      $colors = $item->bangleCartColors ?? collect();
+      $colorModels = $colors->map(fn($bc) => $bc->color)->filter();
+
+      $firstColor = $colorModels->first();
+      $unitPrice = $bangleBox->price ?? 0;
+      $qty = (int) ($item->qty ?? 1);
+      $totalPrice = $unitPrice * $qty;
+
+      $bangleData = $colorModels->map(fn($c, $index) => [
+        'index' => $index,
+        'name' => $c->color_name,
+        'image' => $c->image,
+      ])->values()->toArray();
+
+      $descParts = [];
+      if ($bangleSize && $bangleSize->size) $descParts[] = 'Size: '.$bangleSize->size;
+      if ($bangleBox && $bangleBox->size)  $descParts[] = 'Box size: '.$bangleBox->size;
+      $desc = implode(' - ', $descParts);
+    @endphp
+
+    <article class="product bundle bangle-like" data-bangle='@json($bangleData)' data-id="{{ $item->id }}">
+      <!-- <header>
+        <a href="#" class="remove" data-id="{{ $item->id }}">
+          <div class="bundle-images">
+            @if($firstColor && $firstColor->image)
+              <img src="{{ asset('assets/images/bangle-box/' . $firstColor->image) }}" alt="bangle-color" class="active-image">
+            @else
+              <img src="{{ asset('assets/images/no-image.png') }}" alt="no-image" class="active-image">
+            @endif
+          </div>
+          <h3>Remove bangle box</h3>
+        </a>
+      </header> -->
+<header style="position: relative; background-color: #fff; border-radius: 8px; height: 190px; overflow: hidden;">
+  <a href="#" class="remove" data-id="{{ $item->id }}" 
+     style="position: absolute; inset: 0; text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: center;">
+
+    <div class="bundle-images" 
+         style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+      @if($firstColor && $firstColor->image)
+        <img src="{{ asset('assets/images/bangle-box/' . $firstColor->image) }}"
+             alt="bangle-color"
+             class="active-image"
+             style="max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.3s ease, opacity 0.3s ease;">
+      @else
+        <img src="{{ asset('assets/images/no-image.png') }}"
+             alt="no-image"
+             class="active-image"
+             style="max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.3s ease, opacity 0.3s ease;">
+      @endif
+    </div>
+
+    <h3 style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #fff; background: rgba(0, 0, 0, 0.6); margin: 0; opacity: 0; transition: opacity 0.3s ease;">
+      Remove bangle box
+    </h3>
+  </a>
+</header>
+
+<script>
+  document.querySelectorAll('header').forEach(header => {
+    const removeText = header.querySelector('h3');
+    const img = header.querySelector('img');
+    if (!removeText || !img) return;
+
+    header.addEventListener('mouseenter', () => {
+      removeText.style.opacity = '1';
+      img.style.transform = 'scale(1.05)';
+      img.style.opacity = '0.5';
+    });
+    header.addEventListener('mouseleave', () => {
+      removeText.style.opacity = '0';
+      img.style.transform = 'scale(1)';
+      img.style.opacity = '1';
+    });
+  });
+</script>
+
+
+
+
+
+      <div class="content">
+
+        <p class="bundle-desc">
+          {!! nl2br(e($desc)) !!}
+          @if(optional($bangleBox)->price)
+            <br>
+            <small>- ${{ number_format(optional($bangleBox)->price, 2) }} CAD</small>
+          @endif
+        </p>
+
+        {{-- ✅ Default color name and dropdown --}}
+        @if($firstColor)
+          <p class="bangle-current-color">
+            <strong>Color:</strong> <span>{{ $firstColor->color_name }}</span>
+          </p>
+        @endif
+
+        @if($colorModels->isNotEmpty())
+          <select class="dropdown bangle-switcher">
+            @foreach($colorModels as $index => $color)
+              <option value="{{ $index }}" {{ $index === 0 ? 'selected' : '' }}>
+                {{ $color->color_name ?? 'Color' }}
+              </option>
+            @endforeach
+          </select>
+        @endif
       </div>
 
       <footer class="content">
-         <div class="plus-minus-button">
-            <span class="qt-minus" data-type="gift-card" data-id="{{ $giftCard->id }}">-</span>
-            <span class="qt">{{ $giftCard->qty }}</span>
-            <span class="qt-plus" data-type="gift-card" data-id="{{ $giftCard->id }}">+</span>
-         </div>
+        <div class="plus-minus-button">
+          <span class="qt-minus" data-type="bangle_box" data-id="{{ $item->id }}">-</span>
+          <span class="qt">{{ $qty }}</span>
+          <span class="qt-plus" data-type="bangle_box" data-id="{{ $item->id }}">+</span>
+        </div>
 
-         <div class="product-price">
-            <h2 class="full-price">$ {{ number_format($giftCard->gift_card_price * $giftCard->qty, 2) }}</h2>
-            <h2 class="price">$ {{ number_format($giftCard->gift_card_price, 2) }}</h2>
-         </div>
+        <div class="product-price">
+          <h2 class="full-price">$ {{ number_format($totalPrice, 2) }}</h2>
+          <h2 class="price">$ {{ number_format($unitPrice, 2) }}</h2>
+        </div>
       </footer>
-   </article>
+    </article>
   @endforeach
 </section>
+
+
+<!-- {{-- BANGLE BOX: Friendly human-readable summary with stacked images + remove-on-hover --}}
+@if($bangleBoxCartItems->isNotEmpty())
+    <h3 class="mt-3">Cart - Bangle Boxes</h3>
+@endif
+
+<section id="cart">
+@foreach($bangleBoxCartItems as $item)
+    @php
+        $bangleBox = $item->bangleBox;       // BoxSize model (variation)
+        $bangleSize = $item->bangleSize;     // BangleBoxSize model
+        $colors = $item->bangleCartColors ?? collect(); // collection of BangleCartColor
+        $colorModels = $colors->map(fn($bc) => $bc->color)->filter();
+        $ordinal = function($n) {
+            if ($n % 100 >= 11 && $n % 100 <= 13) return $n . 'th';
+            switch ($n % 10) { case 1: return $n . 'st'; case 2: return $n . 'nd'; case 3: return $n . 'rd'; default: return $n . 'th'; }
+        };
+
+        // split colors into two groups for toggling
+        $totalColors = $colorModels->count();
+        $half = (int) ceil($totalColors / 2);
+        $groupA = $colorModels->slice(0, $half);
+        $groupB = $colorModels->slice($half);
+    @endphp
+
+    <article class="product bangle-box">
+        <header class="bangle-header" style="background: white !important;">
+            {{-- Wrap images and remove link into same clickable area like other products --}}
+            <a href="#" class="remove remove-bangle" data-id="{{ $item->id }}">
+                <div class="bundle-images" data-item-id="{{ $item->id }}">
+                    <div class="img-group group-a @if($groupB->isEmpty()) active @endif">
+                        @if($groupA->isEmpty())
+                            <img src="{{ asset('assets/images/no-image.png') }}" alt="No image">
+                        @else
+                            @foreach($groupA as $c)
+                                <img src="{{ asset('assets/images/bangle-box/' . ($c->image ?? 'no-image.png')) }}"
+                                     alt="{{ $c->color_name ?? '' }}">
+                            @endforeach
+                        @endif
+                    </div>
+
+                    @if($groupB->isNotEmpty())
+                    <div class="img-group group-b">
+                        @foreach($groupB as $c)
+                            <img src="{{ asset('assets/images/bangle-box/' . ($c->image ?? 'no-image.png')) }}"
+                                 alt="{{ $c->color_name ?? '' }}">
+                        @endforeach
+                    </div>
+                    @endif
+                </div>
+
+                <h3 class="sr-only">Remove Bangle Box</h3>
+            </a>
+        </header>
+
+        <div class="content bangle-content">
+            <h1>Build Your Own Bangle Box</h1>
+
+            <p><strong>Size:</strong> {{ optional($bangleSize)->size ?? ($item->bangle_size_id ? 'Size #' . $item->bangle_size_id : '-') }}</p>
+
+            <p>
+                <strong>Box size:</strong>
+                {{ optional($bangleBox)->size ?? ($item->box_size ?? '-') }}
+                @if(optional($bangleBox)->price)
+                    &nbsp; - &nbsp; ${{ number_format(optional($bangleBox)->price, 2) }} CAD
+                @endif
+            </p>
+
+            <div class="mt-2 bangle-colors-list">
+                @if($colorModels->isEmpty())
+                    <p><em>No colors selected</em></p>
+                @else
+                    @foreach($colorModels as $index => $color)
+                        <p>
+                            <strong>{{ $ordinal($index + 1) }} Color:</strong>
+                            {{ $color->color_name ?? '-' }}
+                        </p>
+                    @endforeach
+                @endif
+            </div>
+        </div>
+
+        <footer class="content bangle-footer">
+            <div class="product-price">
+                @php
+                    $unitPrice = $bangleBox->price ?? 0;
+                    $qty = (int) ($item->qty ?? 1);
+                    $totalPrice = $unitPrice * $qty;
+                @endphp
+
+                <h2 class="full-price">$ {{ number_format($totalPrice, 2) }}</h2>
+                <h2 class="price">$ {{ number_format((float) $unitPrice, 2) }}</h2>
+            </div>
+
+            <div class="plus-minus-button">
+                <button type="button" class="qt-minus" data-type="bangle_box" data-id="{{ $item->id }}" @if($qty <=1) disabled @endif>-</button>
+                <span class="qt">{{ $qty }}</span>
+                <button type="button" class="qt-plus" data-type="bangle_box" data-id="{{ $item->id }}">+</button>
+            </div>
+        </footer>
+    </article>
+@endforeach
+</section> -->
 
 
 
@@ -857,17 +1329,17 @@
 
               </div>
 
-  {{-- ✅ Only show nav buttons if more than 3 products --}}
-  @if($topListedProducts->count() > 2)
-    <div class="nav-buttons">
-      <button class="nav prev">
-        <img src="{{ asset('assets/images/slide-left.png') }}" alt="Prev">
-      </button>
-      <button class="nav next">
-        <img src="{{ asset('assets/images/slide-right.png') }}" alt="Next">
-      </button>
-    </div>
-  @endif
+              {{-- ✅ Only show nav buttons if more than 3 products --}}
+              @if($topListedProducts->count() > 2)
+              <div class="nav-buttons">
+                <button class="nav prev">
+                  <img src="{{ asset('assets/images/slide-left.png') }}" alt="Prev">
+                </button>
+                <button class="nav next">
+                  <img src="{{ asset('assets/images/slide-right.png') }}" alt="Next">
+                </button>
+              </div>
+              @endif
             </div>
 
           </div>
@@ -878,7 +1350,7 @@
               <div class="left">
                 <h2 class="subtotal">Subtotal: <span> $ 163.96</span> </h2>
                 <h3 class="tax">Taxes (5%): <span> $ 8.2 </span></h3>
-                <h3 class="shipping">Shipping: <span>  $ 5.00 </span> </h3>
+                <h3 class="shipping">Shipping: <span> $ 5.00 </span> </h3>
               </div>
 
               <div class="right">
@@ -956,7 +1428,7 @@
           $(".subtotal span").text("$ " + subtotal.toFixed(2));
           $(".tax span").text("$ " + tax.toFixed(2));
           $(".shipping span").text("$ " + shipping.toFixed(2));
-          $(".total span").text("$ " + total.toFixed(2) );
+          $(".total span").text("$ " + total.toFixed(2));
 
           // hide/show Order Summary
           if (subtotal <= 0) {
@@ -967,131 +1439,157 @@
         }
 
         // attach handlers when DOM ready
-      $(document).ready(function() {
-    changeTotal(); // initial total calc
+        $(document).ready(function() {
+          changeTotal(); // initial total calc
 
-    // detach previous handlers just in case
-    $(".qt-plus").off('click');
-    $(".qt-minus").off('click');
+          // detach previous handlers just in case
+          $(".qt-plus").off('click');
+          $(".qt-minus").off('click');
 
-    function updateStockUI($article, qty) {
-        var stock = parseInt($article.data('stock')) || 0;
-        var $plusBtn = $article.find('.qt-plus');
-        var $minusBtn = $article.find('.qt-minus');
-        var $stockMsg = $article.find('.stock-msg');
+          function updateStockUI($article, qty) {
+            var stock = parseInt($article.data('stock')) || 0;
+            var $plusBtn = $article.find('.qt-plus');
+            var $minusBtn = $article.find('.qt-minus');
+            var $stockMsg = $article.find('.stock-msg');
 
-        // Update buttons
-        if (qty >= stock) {
-            $plusBtn.prop('disabled', true);
-        } else {
-            $plusBtn.prop('disabled', false);
-        }
-        if (qty <= 1) {
-            $minusBtn.prop('disabled', true);
-        } else {
-            $minusBtn.prop('disabled', false);
-        }
-// alert(stock);
-        // Update stock message
-        if (stock - qty <= 0) {
-            $stockMsg.text("No more product available").removeClass().addClass("stock-msg text-danger");
-            $plusBtn.prop('disabled', true);
-        } else if (stock - qty <= 5) {
-            $stockMsg.text("Only " + (stock - qty) + " left").removeClass().addClass("stock-msg text-warning");
-        } else {
-            // $stockMsg.text((stock - qty) + " in stock").removeClass().addClass("stock-msg text-success");
-        }
-    }
+            // Update buttons
+            if (qty >= stock) {
+              $plusBtn.prop('disabled', true);
+            } else {
+              $plusBtn.prop('disabled', false);
+            }
+            if (qty <= 1) {
+              $minusBtn.prop('disabled', true);
+            } else {
+              $minusBtn.prop('disabled', false);
+            }
+            // alert(stock);
+            // Update stock message
+            if (stock - qty <= 0) {
+              $stockMsg.text("No more product available").removeClass().addClass("stock-msg text-danger");
+              $plusBtn.prop('disabled', true);
+            } else if (stock - qty <= 5) {
+              $stockMsg.text("Only " + (stock - qty) + " left").removeClass().addClass("stock-msg text-warning");
+            } else {
+              // $stockMsg.text((stock - qty) + " in stock").removeClass().addClass("stock-msg text-success");
+            }
+          }
 
-    // PLUS handler
-    $(".qt-plus").on('click', function(e) {
-        e.preventDefault();
-        var $btn = $(this);
-        var typeId = $btn.data('id');
-        var variationId = $btn.data('variationId') || $btn.data('variation-id') || null;
-        var $article = $btn.closest('article.product');
-        var $qtyEl = $article.find('.qt').first();
-        var currentQty = parseInt($qtyEl.text()) || 1;
-        var newQty = currentQty + 1;
+          // PLUS handler
+          $(".qt-plus").on('click', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var typeId = $btn.data('id');
+            var variationId = $btn.data('variationId') || $btn.data('variation-id') || null;
+            var $article = $btn.closest('article.product');
+            var $qtyEl = $article.find('.qt').first();
+            var currentQty = parseInt($qtyEl.text()) || 1;
+            var newQty = currentQty + 1;
 
-        var unitVal = parseMoney($article.find('.price').first().text());
-        var newFull = Math.round(unitVal * newQty * 100) / 100;
+            var unitVal = parseMoney($article.find('.price').first().text());
+            var newFull = Math.round(unitVal * newQty * 100) / 100;
 
-        $qtyEl.text(newQty);
-        $article.find('.full-price').first().text(' $' + newFull.toFixed(2));
+            $qtyEl.text(newQty);
+            $article.find('.full-price').first().text(' $' + newFull.toFixed(2));
 
-        // animation
-        $article.find('.full-price').addClass('added');
-        setTimeout(function(){ $article.find('.full-price').removeClass('added'); }, 150);
+            // animation
+            $article.find('.full-price').addClass('added');
+            setTimeout(function() {
+              $article.find('.full-price').removeClass('added');
+            }, 150);
 
-        // Update stock UI
-        updateStockUI($article, newQty);
+            // Update stock UI
+            updateStockUI($article, newQty);
 
-        if (typeof changeTotal === 'function') changeTotal();
+            if (typeof changeTotal === 'function') changeTotal();
 
-        // Send update to server
-        var payload = { id: typeId, qty: newQty };
-        if (variationId) payload.variation_id = variationId;
+            // Send update to server
+            var payload = {
+              id: typeId,
+              qty: newQty
+            };
+            if (variationId) payload.variation_id = variationId;
 
-        if (typeof sendCartUpdate === 'function') {
-            sendCartUpdate(payload);
-        } else {
-            // fallback fetch
-            var csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            var form = new FormData();
-            Object.keys(payload).forEach(k => form.append(k, payload[k]));
-            fetch(cartAddUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept':'application/json'}, body: form, credentials:'same-origin' });
-        }
-    });
+            if (typeof sendCartUpdate === 'function') {
+              sendCartUpdate(payload);
+            } else {
+              // fallback fetch
+              var csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+              var form = new FormData();
+              Object.keys(payload).forEach(k => form.append(k, payload[k]));
+              fetch(cartAddUrl, {
+                method: 'POST',
+                headers: {
+                  'X-CSRF-TOKEN': csrf,
+                  'Accept': 'application/json'
+                },
+                body: form,
+                credentials: 'same-origin'
+              });
+            }
+          });
 
-    // MINUS handler
-    $(".qt-minus").on('click', function(e) {
-        e.preventDefault();
-        var $btn = $(this);
-        var typeId = $btn.data('id');
-        var variationId = $btn.data('variationId') || $btn.data('variation-id') || null;
-        var $article = $btn.closest('article.product');
-        var $qtyEl = $article.find('.qt').first();
-        var currentQty = parseInt($qtyEl.text()) || 1;
-        if (currentQty <= 1) return;
-        var newQty = currentQty - 1;
+          // MINUS handler
+          $(".qt-minus").on('click', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var typeId = $btn.data('id');
+            var variationId = $btn.data('variationId') || $btn.data('variation-id') || null;
+            var $article = $btn.closest('article.product');
+            var $qtyEl = $article.find('.qt').first();
+            var currentQty = parseInt($qtyEl.text()) || 1;
+            if (currentQty <= 1) return;
+            var newQty = currentQty - 1;
 
-        var unitVal = parseMoney($article.find('.price').first().text());
-        var newFull = Math.round(unitVal * newQty * 100) / 100;
+            var unitVal = parseMoney($article.find('.price').first().text());
+            var newFull = Math.round(unitVal * newQty * 100) / 100;
 
-        $qtyEl.text(newQty);
-        $article.find('.full-price').first().text(' $' + newFull.toFixed(2) );
+            $qtyEl.text(newQty);
+            $article.find('.full-price').first().text(' $' + newFull.toFixed(2));
 
-        // animation
-        $article.find('.full-price').addClass('minused');
-        setTimeout(function(){ $article.find('.full-price').removeClass('minused'); }, 150);
+            // animation
+            $article.find('.full-price').addClass('minused');
+            setTimeout(function() {
+              $article.find('.full-price').removeClass('minused');
+            }, 150);
 
-        // Update stock UI
-        updateStockUI($article, newQty);
+            // Update stock UI
+            updateStockUI($article, newQty);
 
-        if (typeof changeTotal === 'function') changeTotal();
+            if (typeof changeTotal === 'function') changeTotal();
 
-        // Send update to server
-        var payload = { id: typeId, qty: newQty };
-        if (variationId) payload.variation_id = variationId;
+            // Send update to server
+            var payload = {
+              id: typeId,
+              qty: newQty
+            };
+            if (variationId) payload.variation_id = variationId;
 
-        if (typeof sendCartUpdate === 'function') {
-            sendCartUpdate(payload);
-        } else {
-            var csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            var form = new FormData();
-            Object.keys(payload).forEach(k => form.append(k, payload[k]));
-            fetch(cartAddUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept':'application/json'}, body: form, credentials:'same-origin' });
-        }
-    });
+            if (typeof sendCartUpdate === 'function') {
+              sendCartUpdate(payload);
+            } else {
+              var csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+              var form = new FormData();
+              Object.keys(payload).forEach(k => form.append(k, payload[k]));
+              fetch(cartAddUrl, {
+                method: 'POST',
+                headers: {
+                  'X-CSRF-TOKEN': csrf,
+                  'Accept': 'application/json'
+                },
+                body: form,
+                credentials: 'same-origin'
+              });
+            }
+          });
 
-    // Initialize stock UI on page load
-    $("article.product").each(function() {
-        var $article = $(this);
-        var qty = parseInt($article.find('.qt').first().text()) || 1;
-        updateStockUI($article, qty);
-    });
-});
+          // Initialize stock UI on page load
+          $("article.product").each(function() {
+            var $article = $(this);
+            var qty = parseInt($article.find('.qt').first().text()) || 1;
+            updateStockUI($article, qty);
+          });
+        });
 
 
 
@@ -1140,7 +1638,7 @@
             .then(function(res) {
               return res.json().catch(() => ({})).then(function(data) {
                 if (res.ok) {
-                  
+
                   // animate removal (matches your existing animation)
                   $article.addClass('removed');
                   setTimeout(function() {
@@ -1152,7 +1650,7 @@
                       }
 
                       // Update totals
-                      
+
                       if (typeof changeTotal === 'function') changeTotal();
                     });
                   }, 200);
@@ -1247,57 +1745,247 @@
         });
       })();
     </script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        const carousel = document.querySelector(".carousel");
+        const prevBtn = document.querySelector(".nav.prev");
+        const nextBtn = document.querySelector(".nav.next");
+
+        if (carousel && prevBtn && nextBtn) {
+          const cardWidth = carousel.querySelector(".card")?.offsetWidth || 200; // fallback
+
+          prevBtn.addEventListener("click", () => {
+            carousel.scrollBy({
+              left: -cardWidth,
+              behavior: "smooth"
+            });
+          });
+
+          nextBtn.addEventListener("click", () => {
+            carousel.scrollBy({
+              left: cardWidth,
+              behavior: "smooth"
+            });
+          });
+        }
+      });
+    </script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        const carousel = document.querySelector(".carousel");
+        const prevBtn = document.querySelector(".nav.prev");
+        const nextBtn = document.querySelector(".nav.next");
+        const cards = carousel.querySelectorAll(".card");
+
+        if (carousel && prevBtn && nextBtn && cards.length > 0) {
+          const cardWidth = cards[0].offsetWidth + 10; // include margin-right
+          const visibleCards = 3; // based on your CSS calc(100% / 3)
+          const totalCards = cards.length;
+
+          nextBtn.addEventListener("click", () => {
+            if (carousel.scrollLeft + carousel.offsetWidth >= carousel.scrollWidth - 5) {
+              // ✅ If at the end → go back to start
+              carousel.scrollTo({
+                left: 0,
+                behavior: "smooth"
+              });
+            } else {
+              carousel.scrollBy({
+                left: cardWidth * visibleCards,
+                behavior: "smooth"
+              });
+            }
+          });
+
+          prevBtn.addEventListener("click", () => {
+            if (carousel.scrollLeft <= 0) {
+              // ✅ If at the start → jump to end
+              carousel.scrollTo({
+                left: carousel.scrollWidth,
+                behavior: "smooth"
+              });
+            } else {
+              carousel.scrollBy({
+                left: -cardWidth * visibleCards,
+                behavior: "smooth"
+              });
+            }
+          });
+        }
+      });
+    </script>
+<!-- <script>
+(function() {
+  // cycle interval in ms
+  const INTERVAL = 1000;
+
+  // For each bangle item, find the bundle-images and cycle group-a / group-b
+  document.querySelectorAll('.bundle-images').forEach(function(container) {
+    const groupA = container.querySelector('.img-group.group-a');
+    const groupB = container.querySelector('.img-group.group-b');
+
+    // nothing to toggle when only one group exists
+    if (!groupB) {
+      if (groupA) groupA.classList.add('active');
+      return;
+    }
+
+    // start with groupA active
+    groupA.classList.add('active');
+
+    let showA = true;
+    setInterval(() => {
+      showA = !showA;
+      if (showA) {
+        groupA.classList.add('active');
+        groupB.classList.remove('active');
+      } else {
+        groupB.classList.add('active');
+        groupA.classList.remove('active');
+      }
+    }, INTERVAL);
+  });
+})();
+</script> -->
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-  const carousel = document.querySelector(".carousel");
-  const prevBtn = document.querySelector(".nav.prev");
-  const nextBtn = document.querySelector(".nav.next");
+  const bangleImageBase = "{{ asset('assets/images/bangle-box') }}"; // ✅ Laravel base URL
 
-  if (carousel && prevBtn && nextBtn) {
-    const cardWidth = carousel.querySelector(".card")?.offsetWidth || 200; // fallback
+  $(document).on('change', '.bangle-switcher', function() {
+    const $select = $(this);
+    const selectedIndex = parseInt($select.val());
+    const $article = $select.closest('article.product.bundle.bangle-like');
+    const bangleData = $article.data('bangle') || [];
 
-    prevBtn.addEventListener("click", () => {
-      carousel.scrollBy({ left: -cardWidth, behavior: "smooth" });
-    });
+    if (!bangleData || !bangleData[selectedIndex]) return;
 
-    nextBtn.addEventListener("click", () => {
-      carousel.scrollBy({ left: cardWidth, behavior: "smooth" });
+    const selected = bangleData[selectedIndex];
+
+    // === Update image (fix path) ===
+    const $img = $article.find('.bundle-images img.active-image');
+    const encodedImg = encodeURIComponent(selected.image);
+    $img.attr('src', `${bangleImageBase}/${encodedImg}`);
+
+    // === Update color name ===
+    $article.find('.bangle-current-color span').text(selected.name);
+  });
+</script>
+
+<!-- <script>
+(function(){
+  const GAP = 8; // must match CSS .bundle-images gap
+  const PADDING = 12; // small padding allowance inside header
+  const DEFAULT_HEADER = 270; // default header height in px
+  const MAX_HEADER = 480; // max allowed header height before enabling scroll
+  const INTERVAL = 1000; // toggle interval ms
+
+  function adjustBangleImages() {
+    document.querySelectorAll('.product.bangle-box').forEach(item => {
+      const productRoot = item;
+      const header = item.querySelector('.bangle-header');
+      const bundle = item.querySelector('.bundle-images');
+      if (!header || !bundle) return;
+
+      // groups inside bundle
+      const groups = Array.from(bundle.querySelectorAll('.img-group'));
+      if (groups.length === 0) return;
+
+      // compute max images shown at once across groups (groupA or groupB)
+      let maxCount = 0;
+      groups.forEach(g => {
+        const cnt = g.querySelectorAll('img').length;
+        if (cnt > maxCount) maxCount = cnt;
+      });
+      if (maxCount === 0) return;
+
+      // compute desired image height
+      let idealImgH;
+      if (maxCount <= 2) idealImgH = 110;
+      else if (maxCount <= 3) idealImgH = 90;
+      else if (maxCount <= 5) idealImgH = 72;
+      else idealImgH = 56;
+
+      const totalGaps = Math.max(0, (maxCount - 1) * GAP);
+      const neededHeight = Math.max(DEFAULT_HEADER, (idealImgH * maxCount) + totalGaps + PADDING);
+
+      let finalHeaderHeight = Math.min(neededHeight, MAX_HEADER);
+      productRoot.style.setProperty('--header-height', finalHeaderHeight + 'px');
+
+      if (neededHeight > MAX_HEADER) {
+        bundle.style.overflowY = 'auto';
+        bundle.style.maxHeight = (finalHeaderHeight - 8) + 'px';
+      } else {
+        bundle.style.overflowY = '';
+        bundle.style.maxHeight = '';
+      }
+
+      const headerHeightPx = finalHeaderHeight;
+      const available = Math.max(48, headerHeightPx - totalGaps - PADDING);
+      const imgH = Math.max(40, Math.floor(available / maxCount));
+
+      bundle.querySelectorAll('img').forEach(img => {
+        img.style.height = imgH + 'px';
+        img.style.width = 'auto';
+      });
     });
   }
-});
-</script>
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-  const carousel = document.querySelector(".carousel");
-  const prevBtn = document.querySelector(".nav.prev");
-  const nextBtn = document.querySelector(".nav.next");
-  const cards = carousel.querySelectorAll(".card");
 
-  if (carousel && prevBtn && nextBtn && cards.length > 0) {
-    const cardWidth = cards[0].offsetWidth + 10; // include margin-right
-    const visibleCards = 3; // based on your CSS calc(100% / 3)
-    const totalCards = cards.length;
+  function initAndStartToggle() {
+    document.querySelectorAll('.bundle-images').forEach(container => {
+      const groupA = container.querySelector('.img-group.group-a');
+      const groupB = container.querySelector('.img-group.group-b');
 
-    nextBtn.addEventListener("click", () => {
-      if (carousel.scrollLeft + carousel.offsetWidth >= carousel.scrollWidth - 5) {
-        // ✅ If at the end → go back to start
-        carousel.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        carousel.scrollBy({ left: cardWidth * visibleCards, behavior: "smooth" });
+      // ensure at least groupA exists
+      if (groupA) groupA.classList.add('active');
+
+      // if there's no groupB, just size and continue
+      if (!groupB) {
+        adjustBangleImages();
+        return;
       }
-    });
 
-    prevBtn.addEventListener("click", () => {
-      if (carousel.scrollLeft <= 0) {
-        // ✅ If at the start → jump to end
-        carousel.scrollTo({ left: carousel.scrollWidth, behavior: "smooth" });
-      } else {
-        carousel.scrollBy({ left: -cardWidth * visibleCards, behavior: "smooth" });
-      }
+      // both groups exist -> start toggling, ensure groupA visible first
+      groupA.classList.add('active');
+      groupB.classList.remove('active');
+      adjustBangleImages();
+
+      let showA = true;
+      setInterval(() => {
+        showA = !showA;
+        if (showA) {
+          groupB.classList.remove('active');
+          groupA.classList.add('active');
+        } else {
+          groupA.classList.remove('active');
+          groupB.classList.add('active');
+        }
+        // recompute sizes after toggle (so scroll/fit remains correct)
+        adjustBangleImages();
+      }, INTERVAL);
     });
   }
-});
-</script>
+
+  // init on DOM ready and on resize
+  window.addEventListener('DOMContentLoaded', () => {
+    initAndStartToggle();
+  });
+
+  window.addEventListener('load', () => {
+    // in case images load later
+    adjustBangleImages();
+  });
+
+  window.addEventListener('resize', () => {
+    clearTimeout(window._bangleImgResizeTimer);
+    window._bangleImgResizeTimer = setTimeout(() => {
+      adjustBangleImages();
+    }, 120);
+  });
+
+  // expose for manual calls if your AJAX changes items
+  window.adjustBangleImages = adjustBangleImages;
+  window.initBangleToggle = initAndStartToggle;
+})();
+</script> -->
 
   </x-slot>
 </x-layouts.user-default>

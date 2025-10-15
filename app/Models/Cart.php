@@ -18,7 +18,10 @@ class Cart extends Model
         'session_id',
         'qty',
         'variation_id',
-        'recipient_email'
+        'recipient_email',
+        'bangle_box_size',
+        'bangle_box_id',
+        'bangle_size_id',
     ];
 
       public function product()
@@ -34,5 +37,17 @@ class Cart extends Model
     public function bundle()
     {
         return $this->belongsTo(Bundle::class, 'type_id');
+    }
+    public function bangleCartColors()
+    {
+        return $this->hasMany(BangleCartColor::class, 'cart_id');
+    }
+    public function bangleSize()
+    {
+        return $this->belongsTo(BangleBoxSize::class, 'bangle_size_id');
+    }
+    public function bangleBox()
+    {
+        return $this->belongsTo(BoxSize::class, 'bangle_box_id');
     }
 }

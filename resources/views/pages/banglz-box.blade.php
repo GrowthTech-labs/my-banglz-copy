@@ -855,9 +855,12 @@ const BANGLE_BOX_ASSET_BASE = "{{ asset('assets/images/bangle-box') }}";
 <script>
 document.querySelectorAll('#sizeRow .pill').forEach(btn => {
   btn.addEventListener('click', async (e) => {
-    // If there are selected bangles/colors
-    if (typeof IMAGES !== 'undefined' && IMAGES.length > 0) {
-      e.preventDefault();
+    // Check if any slots are filled
+    const hasSelectedSlots = typeof state !== 'undefined' && state.slots && state.slots.some(v => v !== null && v !== '');
+
+    if (hasSelectedSlots) {
+      e.preventDefault(); // stop button default logic
+      e.stopImmediatePropagation(); // 🚫 stop other click listeners (like AJAX fetch)
 
       const result = await Swal.fire({
         title: "Your bangle box will reset",
@@ -871,20 +874,29 @@ document.querySelectorAll('#sizeRow .pill').forEach(btn => {
       });
 
       if (!result.isConfirmed) {
-        // Stop everything — don’t trigger original logic
+        // User canceled → do nothing and keep current active size
         return;
       }
 
-      // If confirmed, clear all first
+      // User confirmed → clear slots and allow new size selection
       if (typeof state !== 'undefined' && state.box) {
         state.slots = Array.from({ length: state.box }, () => null);
         renderBox();
         updateProgress();
       }
+
+      // ✅ manually activate the clicked button now
+      document.querySelectorAll('#sizeRow .pill').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      // ✅ manually trigger your AJAX/fetch logic (since we stopped it above)
+      btn.click();
     }
-  }, true); // useCapture=true → this runs BEFORE your existing listener
+  }, true); // useCapture ensures this runs before the AJAX listener
 });
 </script>
+
+
 
   </x-slot>
 </x-layouts.user-default>

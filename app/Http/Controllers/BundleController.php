@@ -323,7 +323,7 @@ class BundleController extends Controller
 {
     $userId    = Auth::check() ? Auth::id() : null;
     $sessionId = session()->get('cart_session_id');
-
+   
     $query = Cart::query();
     $topListedProducts = Product::where('is_top_listed', true)->get();
 
@@ -364,8 +364,12 @@ class BundleController extends Controller
             $cartItem->gift_card_price = $giftCardConfig[$giftCardId] ?? 0;
             return $cartItem;
         });
+ $bangleBoxCartItems = (clone $query)
+        ->where('type', 'bangle_box')
+        ->with('bangleBox', 'bangleSize', 'bangleCartColors.color')
+        ->get();
 
-    return view('pages.cart', compact('products', 'bundles', 'giftCards', 'topListedProducts'));
+    return view('pages.cart', compact('products', 'bundles', 'bangleBoxCartItems','giftCards', 'topListedProducts'));
 }
 
 
