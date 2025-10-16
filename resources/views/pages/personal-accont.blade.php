@@ -1,6 +1,6 @@
 <x-layouts.user-default>
     <x-slot name="insertstyle">
-           <!-- <span class="card-action-icon edit-card"
+        <!-- <span class="card-action-icon edit-card"
                                             data-id="${card.id}"
                                             data-full_name="${card.full_name ?? ''}"
                                             data-street="${card.street ?? ''}"
@@ -121,12 +121,12 @@
 
 
             .purchase-item .bundle-select {
-                margin-left: 6px;
+                margin-left: 0px;
                 font-size: 0.95em;
                 padding: 4px 6px;
                 border-radius: 4px;
                 width: auto;
-                max-width: 200px;
+                max-width: 230px;
             }
 
             li.disabled {
@@ -593,6 +593,263 @@
                         return el;
                     }
 
+                    // async function getOrders() {
+                    //     try {
+                    //         const resp = await fetch("{{ route('user.orders') }}", {
+                    //             method: 'GET',
+                    //             headers: {
+                    //                 'X-Requested-With': 'XMLHttpRequest',
+                    //                 'Accept': 'application/json'
+                    //             },
+                    //             credentials: 'include'
+                    //         });
+                    //         const result = await resp.json();
+
+                    //         const fullContainer = document.querySelector("#purchase-history .purchase-history");
+                    //         const noDataCard = document.querySelector("#purchase-history .not-data-card");
+                    //         const previewContainer = document.querySelector(".persnal-left .dash-purchase-history");
+
+                    //         if (!fullContainer) {
+                    //             console.warn('purchase-history container not found');
+                    //             return;
+                    //         }
+
+                    //         fullContainer.innerHTML = '';
+                    //         if (previewContainer) previewContainer.innerHTML = '';
+
+                    //         if (!result || !result.status || !Array.isArray(result.data) || result.data.length === 0) {
+                    //             if (noDataCard) noDataCard.style.display = 'block';
+                    //             fullContainer.innerHTML = '<div class="no-orders-msg">You have no recent orders to track.</div>';
+                    //             return;
+                    //         } else {
+                    //             if (noDataCard) noDataCard.style.display = 'none';
+                    //         }
+
+                    //         const orders = result.data;
+
+                    //         orders.forEach((order, idx) => {
+                    //             try {
+                    //                 const purchaseCard = createEl('div', {
+                    //                     className: 'purchase-card'
+                    //                 });
+
+                    //                 const summary = createEl('div', {
+                    //                     className: 'purchase-summary'
+                    //                 });
+                    //                 const detailsId = 'order-' + (order.id ?? idx);
+
+                    //                 const spanOrderNumber = createEl('span', {
+                    //                     className: 'purchase-order-number',
+                    //                     text: `Order #${order.id ?? ''}`
+                    //                 });
+                    //                 const spanStatus = createEl('span', {
+                    //                     className: 'purchase-status ' + (order.status ? order.status.toString().toLowerCase() : ''),
+                    //                     text: capitalize(order.status) || 'Unknown'
+                    //                 });
+                    //                 const spanTotal = createEl('span', {
+                    //                     className: 'purchase-total',
+                    //                     text: formatCurrency(order.total_amount)
+                    //                 });
+
+                    //                 summary.appendChild(spanOrderNumber);
+                    //                 summary.appendChild(spanStatus);
+                    //                 summary.appendChild(spanTotal);
+
+                    //                 if (summary && typeof summary.addEventListener === 'function') {
+                    //                     summary.addEventListener('click', () => toggleDetails(detailsId));
+                    //                 }
+
+                    //                 const details = createEl('div', {
+                    //                     className: 'purchase-details'
+                    //                 });
+                    //                 details.id = detailsId;
+                    //                 details.style.display = 'none'; // hidden initially
+
+                    //                 const detailsTitle = createEl('h3', {
+                    //                     className: 'purchase-details-title',
+                    //                     text: 'Order Details'
+                    //                 });
+                    //                 details.appendChild(detailsTitle);
+
+                    //                 const itemsUl = createEl('ul', {
+                    //                     className: 'purchase-items'
+                    //                 });
+
+                    //                 const bundleGroups = {};
+                    //                 const singles = [];
+
+                    //                 if (Array.isArray(order.products)) {
+                    //                     order.products.forEach(pe => {
+                    //                         if (!pe) return;
+                    //                         if (pe.type === 'bundle') {
+                    //                             const bid = String(pe.bundle_id ?? 'bundle-unknown');
+                    //                             bundleGroups[bid] = bundleGroups[bid] || [];
+                    //                             bundleGroups[bid].push(pe);
+                    //                         } else {
+                    //                             singles.push(pe);
+                    //                         }
+                    //                     });
+                    //                 }
+
+                    //                 singles.forEach(pe => itemsUl.appendChild(createProductListItem(pe)));
+
+                    //                 // --- Replace the original bundle rendering loop with this block ---
+                    //                 Object.keys(bundleGroups).forEach(bundleKey => {
+                    //                     const group = bundleGroups[bundleKey];
+                    //                     if (!group || !group.length) return;
+
+                    //                     const firstEntry = group[0];
+                    //                     const defaultProduct = firstEntry.product || {};
+
+                    //                     const li = createEl('li', {
+                    //                         className: 'purchase-item'
+                    //                     });
+
+                    //                     const itemInfo = createEl('div', {
+                    //                         className: 'item-info'
+                    //                     });
+                    //                     itemInfo.style.cursor = 'pointer';
+
+                    //                     const img = createEl('img', {
+                    //                         className: 'item-image',
+                    //                         attrs: {
+                    //                             src: imgSrcForProduct(defaultProduct),
+                    //                             alt: safeText(defaultProduct.name, 'Bundle')
+                    //                         }
+                    //                     });
+
+                    //                     const nameDiv = createEl('div');
+                    //                     const nameSpan = createEl('span', {
+                    //                         className: 'item-name',
+                    //                         text: safeText(defaultProduct.name, 'Bundle')
+                    //                     });
+                    //                     nameDiv.appendChild(nameSpan);
+
+                    //                     itemInfo.appendChild(img);
+                    //                     itemInfo.appendChild(nameDiv);
+
+                    //                     const priceSpan = createEl('span', {
+                    //                         className: 'item-price'
+                    //                     });
+                    //                     const qtySpan = createEl('span', {
+                    //                         className: 'item-qty',
+                    //                         text: `Qty: ${firstEntry.qty ?? 1} (Bundle)`
+                    //                     });
+                    //                     priceSpan.appendChild(qtySpan);
+                    //                     priceSpan.appendChild(
+                    //                         document.createTextNode(' ' + formatCurrency(firstEntry.price))
+                    //                     );
+
+                    //                     // priceSpan.appendChild(document.createTextNode(' ' + formatCurrency(displayPriceForProduct(defaultProduct, firstEntry.price))));
+                    //                     // priceSpan.appendChild(
+                    //                     //     document.createTextNode(' ' + formatCurrency(firstEntry.price))
+                    //                     // );
+
+                    //                     li.appendChild(itemInfo);
+                    //                     li.appendChild(priceSpan);
+
+                    //                     // ---------- NEW: dropdown for bundle children ----------
+                    //                     const select = createEl('select', {
+                    //                         className: 'bundle-select',
+                    //                         attrs: {
+                    //                             'aria-label': 'Choose item from bundle'
+                    //                         }
+                    //                     });
+
+                    //                     group.forEach((childEntry, idx) => {
+                    //                         const child = childEntry.product || {};
+                    //                         const opt = createEl('option', {
+                    //                             text: safeText(child.name, `Item ${idx + 1}`)
+                    //                         });
+                    //                         // store useful data on the option for quick access
+                    //                         opt.value = idx;
+                    //                         opt.dataset.productImage = imgSrcForProduct(child);
+                    //                         opt.dataset.productName = safeText(child.name);
+                    //                         opt.dataset.productPrice = displayPriceForProduct(child, childEntry.price);
+                    //                         select.appendChild(opt);
+                    //                     });
+
+                    //                     // initialize with first option selected (already reflected by defaultProduct above)
+                    //                     select.selectedIndex = 0;
+
+                    //                     select.addEventListener('change', () => {
+                    //                         const opt = select.options[select.selectedIndex];
+                    //                         try {
+                    //                             img.src = opt.dataset.productImage || fallbackImage;
+                    //                             img.alt = opt.dataset.productName || img.alt;
+                    //                             nameSpan.textContent = opt.dataset.productName || nameSpan.textContent;
+
+                    //                             // update price display while keeping the qty span
+                    //                             priceSpan.innerHTML = '';
+                    //                             priceSpan.appendChild(qtySpan);
+                    //                             priceSpan.appendChild(document.createTextNode(' ' + formatCurrency(opt.dataset.productPrice || '0.00')));
+
+                    //                             // optionally add visual hint for chosen option (not required)
+                    //                             // Array.from(select.options).forEach(o => o.removeAttribute('data-selected'));
+                    //                             // select.options[select.selectedIndex].setAttribute('data-selected', '1');
+                    //                         } catch (e) {
+                    //                             console.error('bundle select change error', e);
+                    //                         }
+                    //                     });
+
+                    //                     // append select to the name area (so dropdown appears near the name)
+                    //                     nameDiv.appendChild(select);
+
+                    //                     // if you still want to toggle something when itemInfo is clicked, keep a simple toggle:
+                    //                     if (itemInfo && typeof itemInfo.addEventListener === 'function') {
+                    //                         itemInfo.addEventListener('click', (ev) => {
+                    //                             ev.stopPropagation();
+                    //                             // no nested UL to toggle anymore; you can add custom behavior here if desired
+                    //                             // e.g., focus the select when clicking the item
+                    //                             try {
+                    //                                 select.focus();
+                    //                             } catch (e) {}
+                    //                         });
+                    //                     }
+
+                    //                     itemsUl.appendChild(li);
+                    //                 });
+                    //                 // --- end replacement ---
+
+
+                    //                 details.appendChild(itemsUl);
+                    //                 purchaseCard.appendChild(summary);
+                    //                 purchaseCard.appendChild(details);
+                    //                 fullContainer.appendChild(purchaseCard);
+
+                    //                 // preview logic (unchanged)
+                    //                 const previewContainer = document.querySelector(".persnal-left .dash-purchase-history");
+                    //                 if (previewContainer && idx < 3) {
+                    //                     try {
+                    //                         const pCard = createEl('div', {
+                    //                             className: 'purchase-card'
+                    //                         });
+                    //                         const pSummary = summary.cloneNode(true);
+                    //                         if (pSummary && typeof pSummary.addEventListener === 'function') {
+                    //                             pSummary.addEventListener('click', () => toggleDetails(detailsId));
+                    //                         } else if (pSummary) {
+                    //                             pSummary.onclick = function() {
+                    //                                 toggleDetails(detailsId);
+                    //                             };
+                    //                         }
+                    //                         pCard.appendChild(pSummary);
+                    //                         previewContainer.appendChild(pCard);
+                    //                     } catch (e) {
+                    //                         console.warn('preview append error', e);
+                    //                     }
+                    //                 }
+
+                    //             } catch (renderErr) {
+                    //                 console.error('Render error for order', order && order.id, renderErr);
+                    //             }
+                    //         });
+
+                    //     } catch (err) {
+                    //         console.error('getOrders error', err);
+                    //         const fullContainer = document.querySelector("#purchase-history .purchase-history");
+                    //         if (fullContainer) fullContainer.innerHTML = '<div class="error-msg">Error loading orders.</div>';
+                    //     }
+                    // }
                     async function getOrders() {
                         try {
                             const resp = await fetch("{{ route('user.orders') }}", {
@@ -626,6 +883,14 @@
                             }
 
                             const orders = result.data;
+
+                            // base path for bangle color images (public/assets/images/bangle-box)
+                            const bangleBase = "{{ asset('assets/images/bangle-box') }}";
+                            const localFallbackImage = (typeof fallbackImage !== 'undefined') ? fallbackImage : '/assets/images/default.jpg';
+                            const makeBangleImg = (filename) => {
+                                if (!filename) return localFallbackImage;
+                                return `${bangleBase}/${encodeURIComponent(filename)}`;
+                            };
 
                             orders.forEach((order, idx) => {
                                 try {
@@ -663,7 +928,7 @@
                                         className: 'purchase-details'
                                     });
                                     details.id = detailsId;
-                                    details.style.display = 'none'; // hidden initially
+                                    details.style.display = 'none';
 
                                     const detailsTitle = createEl('h3', {
                                         className: 'purchase-details-title',
@@ -676,6 +941,7 @@
                                     });
 
                                     const bundleGroups = {};
+                                    const bangleGroups = {};
                                     const singles = [];
 
                                     if (Array.isArray(order.products)) {
@@ -685,15 +951,20 @@
                                                 const bid = String(pe.bundle_id ?? 'bundle-unknown');
                                                 bundleGroups[bid] = bundleGroups[bid] || [];
                                                 bundleGroups[bid].push(pe);
+                                            } else if (pe.type === 'bangle_box') {
+                                                const key = 'bangle-' + String(pe.cart_id ?? Math.random().toString(36).slice(2, 9));
+                                                bangleGroups[key] = bangleGroups[key] || [];
+                                                bangleGroups[key].push(pe);
                                             } else {
                                                 singles.push(pe);
                                             }
                                         });
                                     }
 
+                                    // render normal single products unchanged
                                     singles.forEach(pe => itemsUl.appendChild(createProductListItem(pe)));
 
-                                    // --- Replace the original bundle rendering loop with this block ---
+                                    // render bundles unchanged (keeps your existing bundle UI)
                                     Object.keys(bundleGroups).forEach(bundleKey => {
                                         const group = bundleGroups[bundleKey];
                                         if (!group || !group.length) return;
@@ -736,19 +1007,11 @@
                                             text: `Qty: ${firstEntry.qty ?? 1} (Bundle)`
                                         });
                                         priceSpan.appendChild(qtySpan);
-                                        priceSpan.appendChild(
-                                            document.createTextNode(' ' + formatCurrency(firstEntry.price))
-                                        );
-
-                                        // priceSpan.appendChild(document.createTextNode(' ' + formatCurrency(displayPriceForProduct(defaultProduct, firstEntry.price))));
-                                        // priceSpan.appendChild(
-                                        //     document.createTextNode(' ' + formatCurrency(firstEntry.price))
-                                        // );
+                                        priceSpan.appendChild(document.createTextNode(' ' + formatCurrency(firstEntry.price)));
 
                                         li.appendChild(itemInfo);
                                         li.appendChild(priceSpan);
 
-                                        // ---------- NEW: dropdown for bundle children ----------
                                         const select = createEl('select', {
                                             className: 'bundle-select',
                                             attrs: {
@@ -756,51 +1019,39 @@
                                             }
                                         });
 
-                                        group.forEach((childEntry, idx) => {
+                                        group.forEach((childEntry, ci) => {
                                             const child = childEntry.product || {};
                                             const opt = createEl('option', {
-                                                text: safeText(child.name, `Item ${idx + 1}`)
+                                                text: safeText(child.name, `Item ${ci + 1}`)
                                             });
-                                            // store useful data on the option for quick access
-                                            opt.value = idx;
+                                            opt.value = ci;
                                             opt.dataset.productImage = imgSrcForProduct(child);
                                             opt.dataset.productName = safeText(child.name);
                                             opt.dataset.productPrice = displayPriceForProduct(child, childEntry.price);
                                             select.appendChild(opt);
                                         });
 
-                                        // initialize with first option selected (already reflected by defaultProduct above)
                                         select.selectedIndex = 0;
 
                                         select.addEventListener('change', () => {
                                             const opt = select.options[select.selectedIndex];
                                             try {
-                                                img.src = opt.dataset.productImage || fallbackImage;
+                                                img.src = opt.dataset.productImage || localFallbackImage;
                                                 img.alt = opt.dataset.productName || img.alt;
                                                 nameSpan.textContent = opt.dataset.productName || nameSpan.textContent;
-
-                                                // update price display while keeping the qty span
                                                 priceSpan.innerHTML = '';
                                                 priceSpan.appendChild(qtySpan);
                                                 priceSpan.appendChild(document.createTextNode(' ' + formatCurrency(opt.dataset.productPrice || '0.00')));
-
-                                                // optionally add visual hint for chosen option (not required)
-                                                // Array.from(select.options).forEach(o => o.removeAttribute('data-selected'));
-                                                // select.options[select.selectedIndex].setAttribute('data-selected', '1');
                                             } catch (e) {
                                                 console.error('bundle select change error', e);
                                             }
                                         });
 
-                                        // append select to the name area (so dropdown appears near the name)
                                         nameDiv.appendChild(select);
 
-                                        // if you still want to toggle something when itemInfo is clicked, keep a simple toggle:
                                         if (itemInfo && typeof itemInfo.addEventListener === 'function') {
                                             itemInfo.addEventListener('click', (ev) => {
                                                 ev.stopPropagation();
-                                                // no nested UL to toggle anymore; you can add custom behavior here if desired
-                                                // e.g., focus the select when clicking the item
                                                 try {
                                                     select.focus();
                                                 } catch (e) {}
@@ -809,16 +1060,149 @@
 
                                         itemsUl.appendChild(li);
                                     });
-                                    // --- end replacement ---
+
+                                    // ---------- NEW: render each bangle cart item exactly like bundle UI, with color dropdown ----------
+                                    // ---------- REPLACE bangle rendering: use identical DOM/classes as bundle ----------
+                                    Object.keys(bangleGroups).forEach(bKey => {
+                                        const group = bangleGroups[bKey];
+                                        if (!group || !group.length) return;
+
+                                        const entry = group[0];
+                                        const bangle = entry.bangle_box || {};
+                                        const colors = Array.isArray(entry.colors) ? entry.colors : [];
+
+                                        // li.purchase-item (same as bundle)
+                                        const li = createEl('li', {
+                                            className: 'purchase-item'
+                                        });
+
+                                        // left column: item-info
+                                        const itemInfo = createEl('div', {
+                                            className: 'item-info'
+                                        });
+                                        itemInfo.style.cursor = 'pointer';
+
+                                        // image: show the color image (instead of product image)
+                                        const initialColor = colors[0] || null;
+                                        const initialImg = initialColor ? makeBangleImg(initialColor.image) : localFallbackImage;
+                                        const img = createEl('img', {
+                                            className: 'item-image',
+                                            attrs: {
+                                                src: initialImg,
+                                                alt: safeText(initialColor ? (initialColor.name ?? initialColor.color_name) : 'Bangle Color')
+                                            }
+                                        });
+
+                                        // nameDiv: contains item-name (we'll show color name here) and then the dropdown (bundle-select)
+                                        const nameDiv = createEl('div');
+                                        const nameSpan = createEl('span', {
+                                            className: 'item-name',
+                                            // show color name here exactly where bundle shows product name
+                                            text: initialColor ? safeText(initialColor.name ?? initialColor.color_name) : safeText(`Bangle Box`)
+                                        });
+                                        nameDiv.appendChild(nameSpan);
+
+                                        // build select (use exact class "bundle-select" so it picks up your bundle styling)
+                                        const select = createEl('select', {
+                                            className: 'bundle-select bangle-color-select',
+                                            attrs: {
+                                                'aria-label': 'Choose bangle color'
+                                            }
+                                        });
+
+                                        if (colors.length) {
+                                            colors.forEach((c, i) => {
+                                                const imageUrl = makeBangleImg(c.image ?? c.image);
+                                                const opt = createEl('option', {
+                                                    text: safeText(c.name ?? c.color_name, `Color ${i + 1}`)
+                                                });
+                                                // value is image URL for easier switching
+                                                opt.value = imageUrl;
+                                                opt.dataset.colorName = safeText(c.name ?? c.color_name ?? '');
+                                                select.appendChild(opt);
+                                            });
+                                            // choose first by default
+                                            select.selectedIndex = 0;
+                                        } else {
+                                            const opt = createEl('option', {
+                                                text: 'No colors'
+                                            });
+                                            opt.value = '';
+                                            select.appendChild(opt);
+                                        }
+
+                                        // append select right under the name (same place bundle puts the dropdown)
+                                        nameDiv.appendChild(select);
+
+                                        // assemble left column exactly like bundle: image then nameDiv
+                                        itemInfo.appendChild(img);
+                                        itemInfo.appendChild(nameDiv);
+
+                                        // right column: item-price (same class as bundle)
+                                        const priceSpan = createEl('span', {
+                                            className: 'item-price'
+                                        });
+
+                                        // size label shown above quantity (we put it inside priceSpan so it sits above qty like you requested)
+                                        const sizeDiv = createEl('div', {
+                                            className: 'bangle-size-label',
+                                            text: bangle.size ? `Box Size - ${bangle.size} Colours` : ''
+                                        });
+                                        // qty span (same class as bundle)
+                                        const banglesize = createEl('span', {
+                                            className: 'item-qty',
+                                            text: `Bangle Size: ${entry.bangle_size.size ?? ''}`
+                                        });
+                                        const qtySpan = createEl('span', {
+                                            className: 'item-qty',
+                                            text: `Qty: ${entry.qty ?? 1}`
+                                        });
+
+                                        priceSpan.appendChild(sizeDiv);
+                                        priceSpan.appendChild(banglesize);
+                                        priceSpan.appendChild(qtySpan);
+
+                                        priceSpan.appendChild(document.createTextNode(' ' + formatCurrency(entry.line_total)));
+
+                                        // append left + right into li in same order bundle uses
+                                        li.appendChild(itemInfo);
+                                        li.appendChild(priceSpan);
+                                        itemsUl.appendChild(li);
+
+                                        // when select changes: update image + name text above (do not change size text)
+                                        select.addEventListener('change', () => {
+                                            try {
+                                                const opt = select.options[select.selectedIndex];
+                                                const newSrc = opt.value || localFallbackImage; // using value as the image URL
+                                                const newName = opt.dataset.colorName || opt.textContent || '';
+                                                img.src = newSrc;
+                                                img.alt = newName || img.alt;
+                                                // update nameSpan (color name shows in the same place bundle shows product name)
+                                                nameSpan.textContent = newName || nameSpan.textContent;
+                                            } catch (e) {
+                                                console.error('bangle select change error', e);
+                                            }
+                                        });
+
+                                        // bundle-like UX: clicking item focuses select
+                                        if (itemInfo && typeof itemInfo.addEventListener === 'function') {
+                                            itemInfo.addEventListener('click', (ev) => {
+                                                ev.stopPropagation();
+                                                try {
+                                                    select.focus();
+                                                } catch (e) {}
+                                            });
+                                        }
+                                    });
 
 
+                                    // append details
                                     details.appendChild(itemsUl);
                                     purchaseCard.appendChild(summary);
                                     purchaseCard.appendChild(details);
                                     fullContainer.appendChild(purchaseCard);
 
                                     // preview logic (unchanged)
-                                    const previewContainer = document.querySelector(".persnal-left .dash-purchase-history");
                                     if (previewContainer && idx < 3) {
                                         try {
                                             const pCard = createEl('div', {
@@ -1974,101 +2358,101 @@
                 loadCards();
 
                 // ---------- Add Card Form ----------
-             $('#cardForm').on('submit', function(e) {
-    e.preventDefault();
+                $('#cardForm').on('submit', function(e) {
+                    e.preventDefault();
 
-    // === Guard: prevent double/triple submissions ===
-    if (window._isAddingCard) return;
-    window._isAddingCard = true;
+                    // === Guard: prevent double/triple submissions ===
+                    if (window._isAddingCard) return;
+                    window._isAddingCard = true;
 
-    clearErrors();
-    const saveDefault = $('#is_default').is(':checked') ? true : false;
+                    clearErrors();
+                    const saveDefault = $('#is_default').is(':checked') ? true : false;
 
-    // --- plain-JS button disable + spinner (no jQuery for disabling) ---
-    const formEl = this;
-    const submitBtn = formEl.querySelector('button[type="submit"]') || formEl.querySelector('.save-card-btn');
+                    // --- plain-JS button disable + spinner (no jQuery for disabling) ---
+                    const formEl = this;
+                    const submitBtn = formEl.querySelector('button[type="submit"]') || formEl.querySelector('.save-card-btn');
 
-    // store original HTML once (so we can restore later)
-    if (submitBtn && !submitBtn.dataset.origHtml) {
-        submitBtn.dataset.origHtml = submitBtn.innerHTML;
-    }
+                    // store original HTML once (so we can restore later)
+                    if (submitBtn && !submitBtn.dataset.origHtml) {
+                        submitBtn.dataset.origHtml = submitBtn.innerHTML;
+                    }
 
-    if (submitBtn) {
-        submitBtn.disabled = true;                 // plain JS disable
-        submitBtn.setAttribute('aria-disabled', 'true');
-        submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...`;
-    }
+                    if (submitBtn) {
+                        submitBtn.disabled = true; // plain JS disable
+                        submitBtn.setAttribute('aria-disabled', 'true');
+                        submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...`;
+                    }
 
-    // create Stripe PaymentMethod
-    stripe.createPaymentMethod({
-        type: 'card',
-        card: cardNumber,
-        billing_details: {
-            name: $('#full_name').val() || null
-        }
-    }).then(function(result) {
-        if (result.error) {
-            $('#card-errors').text(result.error.message);
+                    // create Stripe PaymentMethod
+                    stripe.createPaymentMethod({
+                        type: 'card',
+                        card: cardNumber,
+                        billing_details: {
+                            name: $('#full_name').val() || null
+                        }
+                    }).then(function(result) {
+                        if (result.error) {
+                            $('#card-errors').text(result.error.message);
 
-            // restore button & flag
-            if (submitBtn) {
-                submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
-                submitBtn.disabled = false;
-                submitBtn.removeAttribute('aria-disabled');
-            }
-            window._isAddingCard = false;
-            return;
-        }
+                            // restore button & flag
+                            if (submitBtn) {
+                                submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
+                                submitBtn.disabled = false;
+                                submitBtn.removeAttribute('aria-disabled');
+                            }
+                            window._isAddingCard = false;
+                            return;
+                        }
 
-        const payment_method_id = result.paymentMethod.id;
+                        const payment_method_id = result.paymentMethod.id;
 
-        // send payment_method_id to server (keeps your existing jQuery AJAX)
-        $.ajax({
-            url: "{{ route('cards.store') }}",
-            method: "POST",
-            data: {
-                payment_method_id,
-                is_default: saveDefault ? 1 : 0,
-                _token: "{{ csrf_token() }}"
-            },
-            success: function(res) {
-                $('#cardForm')[0].reset();
-                $('#paymentModal').modal('hide');
-                if (typeof toastr !== 'undefined') toastr.success(res.message || 'Card saved');
+                        // send payment_method_id to server (keeps your existing jQuery AJAX)
+                        $.ajax({
+                            url: "{{ route('cards.store') }}",
+                            method: "POST",
+                            data: {
+                                payment_method_id,
+                                is_default: saveDefault ? 1 : 0,
+                                _token: "{{ csrf_token() }}"
+                            },
+                            success: function(res) {
+                                $('#cardForm')[0].reset();
+                                $('#paymentModal').modal('hide');
+                                if (typeof toastr !== 'undefined') toastr.success(res.message || 'Card saved');
 
-                // call your existing loader (unchanged)
-                loadCards();
+                                // call your existing loader (unchanged)
+                                loadCards();
 
-                // restore button & flag
-                if (submitBtn) {
-                    submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
-                    submitBtn.disabled = false;
-                    submitBtn.removeAttribute('aria-disabled');
-                }
-                window._isAddingCard = false;
-            },
-            error: function(xhr) {
-                if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
-                    const errors = xhr.responseJSON.errors;
-                    Object.keys(errors).forEach(k => {
-                        const msg = errors[k][0] || errors[k];
-                        $('#card-errors').append('<div>' + msg + '</div>');
+                                // restore button & flag
+                                if (submitBtn) {
+                                    submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
+                                    submitBtn.disabled = false;
+                                    submitBtn.removeAttribute('aria-disabled');
+                                }
+                                window._isAddingCard = false;
+                            },
+                            error: function(xhr) {
+                                if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                                    const errors = xhr.responseJSON.errors;
+                                    Object.keys(errors).forEach(k => {
+                                        const msg = errors[k][0] || errors[k];
+                                        $('#card-errors').append('<div>' + msg + '</div>');
+                                    });
+                                } else {
+                                    $('#card-errors').text(xhr.responseJSON?.message || 'Server error');
+                                }
+
+                                // restore button & flag on error
+                                if (submitBtn) {
+                                    submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
+                                    submitBtn.disabled = false;
+                                    submitBtn.removeAttribute('aria-disabled');
+                                }
+                                window._isAddingCard = false;
+                            }
+                        });
                     });
-                } else {
-                    $('#card-errors').text(xhr.responseJSON?.message || 'Server error');
-                }
-
-                // restore button & flag on error
-                if (submitBtn) {
-                    submitBtn.innerHTML = submitBtn.dataset.origHtml || submitBtn.innerHTML;
-                    submitBtn.disabled = false;
-                    submitBtn.removeAttribute('aria-disabled');
-                }
-                window._isAddingCard = false;
-            }
-        });
-    });
-});
+                });
 
 
             });
@@ -2087,32 +2471,32 @@
                 return '***';
             }
 
-           function loadCards() {
-    $.ajax({
-        url: "{{ route('cards.list') }}",
-        type: 'GET',
-        success: function(response) {
-            if (response.status === 'ok') {
-                let wrapper = $('#cardListWrapper');
+            function loadCards() {
+                $.ajax({
+                    url: "{{ route('cards.list') }}",
+                    type: 'GET',
+                    success: function(response) {
+                        if (response.status === 'ok') {
+                            let wrapper = $('#cardListWrapper');
 
-                // clear old cards
-                wrapper.find('.card-info-fields').remove();
+                            // clear old cards
+                            wrapper.find('.card-info-fields').remove();
 
-                // Ensure "no-data" UI is hidden by default
-                $('.no-data-footer, .no-data-action-sec').hide();
+                            // Ensure "no-data" UI is hidden by default
+                            $('.no-data-footer, .no-data-action-sec').hide();
 
-                // If there are cards -> hide the "add card" prompt (payment-card) and keep no-data hidden
-                if (response.cards.length > 0) {
-                    $('.payment-card').hide();
-                    $('.no-data-footer, .no-data-action-sec').hide();
-                } else {
-                    // No cards -> show the "add card" prompt and the no-data blocks
-                    $('.payment-card').show();
-                    $('.no-data-footer, .no-data-action-sec').show();
-                }
+                            // If there are cards -> hide the "add card" prompt (payment-card) and keep no-data hidden
+                            if (response.cards.length > 0) {
+                                $('.payment-card').hide();
+                                $('.no-data-footer, .no-data-action-sec').hide();
+                            } else {
+                                // No cards -> show the "add card" prompt and the no-data blocks
+                                $('.payment-card').show();
+                                $('.no-data-footer, .no-data-action-sec').show();
+                            }
 
-                response.cards.forEach(function(card) {
-                    let cardHtml = `
+                            response.cards.forEach(function(card) {
+                                let cardHtml = `
                         <div class="card-info-fields add-card mt-3" data-card-id="${card.id}">
                             <div class="input-field card-number-field">
                                 <p><strong>Card Number:</strong> ${maskCardNumber(card.card_number)}</p>
@@ -2144,12 +2528,12 @@
                             </div>
                         </div>
                     `;
-                    wrapper.prepend(cardHtml);
+                                wrapper.prepend(cardHtml);
+                            });
+                        }
+                    }
                 });
             }
-        }
-    });
-}
 
 
             // Load cards on page load

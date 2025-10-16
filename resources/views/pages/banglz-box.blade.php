@@ -668,11 +668,22 @@
           const data = await response.json();
 
           if (response.ok) {
-            Swal.fire({
-              icon: 'success',
-              title: 'Added to Cart',
-              text: data.message || 'Bangle box added successfully!'
-            });
+            // Swal.fire({
+            //   icon: 'success',
+            //   title: 'Added to Cart',
+            //   text: data.message || 'Bangle box added successfully!'
+            // });
+              Toast.fire({
+        icon: 'success',
+        title: data.message || 'Item added to cart.'
+      });
+      // ✅ Call global cart update
+      loadCartBadge();
+            if (state.box) {
+        state.slots = Array.from({ length: state.box }, () => null);
+        renderBox();
+        updateProgress();
+      }
           } else {
             Swal.fire({
               icon: 'error',
@@ -751,7 +762,7 @@
       });
     </script>
     <script>
-      const SIZE_TO_ID = @json($sizes - > pluck('id', 'size'));
+      const SIZE_TO_ID = @json($sizes -> pluck('id', 'size'));
       const COLORS_BASE_URL = "{{ url('bangle-color') }}";
       const COLOR_LOOKUP = {}; // { "image_url": id }
 

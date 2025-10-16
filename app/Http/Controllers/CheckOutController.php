@@ -64,7 +64,7 @@ class CheckOutController extends Controller
             'Products' => [],
             'Bundle'   => [],
             'GiftCards'  => [],
-            'BangleBox'  => [], 
+            'BangleBox'  => [],
         ];
 
         // Helper: calculate correct price
@@ -165,32 +165,51 @@ class CheckOutController extends Controller
             ];
         }
         $bangleBoxes = (clone $query)
-        ->where('type', 'bangle_box')
-        ->with(['bangleBox'])
-        ->get();
-foreach ($bangleBoxes as $cartItem) {
-        $bangleBox = $cartItem->bangleBox;
+            ->where('type', 'bangle_box')
+            ->with(['bangleBox', 'bangleSize', 'bangleCartColors.color'])
+            ->get();
+        foreach ($bangleBoxes as $cartItem) {
+            $bangleBox = $cartItem->bangleBox;
 
-        $price = $bangleBox->price ?? 0;
-        $lineTotal = $price * $cartItem->qty;
-        $subTotal += $lineTotal;
+            $price = $bangleBox->price ?? 0;
+            $lineTotal = $price * $cartItem->qty;
+            $subTotal += $lineTotal;
 
-        $metadata['BangleBox'][] = [
-            'cart_id'     => $cartItem->id,
-            'qty'         => $cartItem->qty,
-            'final_price' => $price,
-            'line_total'  => $lineTotal,
-            'bangle_box'  => $bangleBox,
-        ];
-    }
+            $metadata['BangleBox'][] = [
+                'cart_id'     => $cartItem->id,
+                'qty'         => $cartItem->qty,
+                'final_price' => $price,
+                'line_total'  => $lineTotal,
+                'bangle_box'  => $bangleBox,
+                'bangle_size' => $cartItem->bangleSize,
+                'colors'      => $cartItem->bangleCartColors,
+            ];
+        }
         // Totals
         $tax      = $subTotal * 0.05;
         $delivery = 5.00;
         // dd('total',$total,'subTotal',$subTotal,'tax',$tax,'delivery',$delivery 
         // );
-        $isGiftOnly = ($subTotal == 0 && empty($metadata['Products']) && empty($metadata['Bundle']) && !empty($metadata['GiftCards']));
-        $isProductOnly = (!empty($metadata['Products']) || !empty($metadata['Bundle'])) && empty($metadata['GiftCards']);
-        $isMixed = (!empty($metadata['Products']) || !empty($metadata['Bundle'])) && !empty($metadata['GiftCards']);
+        $isGiftOnly = (
+    $subTotal == 0 &&
+    empty($metadata['Products']) &&
+    empty($metadata['Bundle']) &&
+    empty($metadata['BangleBox']) &&
+    !empty($metadata['GiftCards'])
+);
+
+$isProductOnly = (
+    (!empty($metadata['Products']) || !empty($metadata['Bundle']) || !empty($metadata['BangleBox'])) &&
+    empty($metadata['GiftCards'])
+);
+
+$isMixed = (
+    (!empty($metadata['Products']) || !empty($metadata['Bundle']) || !empty($metadata['BangleBox'])) &&
+    !empty($metadata['GiftCards'])
+);
+        // $isGiftOnly = ($subTotal == 0 && empty($metadata['Products']) && empty($metadata['Bundle']) && !empty($metadata['GiftCards']));
+        // $isProductOnly = (!empty($metadata['Products']) || !empty($metadata['Bundle'])) && empty($metadata['GiftCards']);
+        // $isMixed = (!empty($metadata['Products']) || !empty($metadata['Bundle'])) && !empty($metadata['GiftCards']);
         if ($isGiftOnly) {
             $type = 'gift_card';
         } elseif ($isProductOnly) {
@@ -200,6 +219,7 @@ foreach ($bangleBoxes as $cartItem) {
         } else {
             $type = 'empty';
         }
+        // dd($metadata['BangleBox']);
         return view('pages.check-out', [
             'subTotal'          => $subTotal,
             'tax'               => $tax,
@@ -223,6 +243,7 @@ foreach ($bangleBoxes as $cartItem) {
         $usersMeta      = is_string($request->users_meta_data) ? json_decode($request->users_meta_data, true) : $request->users_meta_data;
         $deliveryMeta   = is_string($request->delivery_meta_data) ? json_decode($request->delivery_meta_data, true) : $request->delivery_meta_data;
         $applied_gift_card_meta_data = is_string($request->applied_gift_card_meta_data) ? json_decode($request->applied_gift_card_meta_data, true) : $request->applied_gift_card_meta_data;
+        $bangle_box_meta_data   = is_string($request->bangle_box_meta_data) ? json_decode($request->bangle_box_meta_data, true) : $request->bangle_box_meta_data;
         $request->merge([
             'products_meta_data' => $productsMeta ?? [],
             'users_meta_data'    => $usersMeta ?? [],
@@ -310,6 +331,7 @@ foreach ($bangleBoxes as $cartItem) {
                     'products_meta_data' => json_encode($request->input('products_meta_data')),
                     'delivery_meta_data' => json_encode($request->input('delivery_meta_data')),
                     'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
+                    'bangle_box_meta_data' => json_encode($request->input('bangle_box_meta_data')),
                     'total_amount' => 0,
                     'tax' => $request->input('tax'),
                     'shipping_fee' => $request->input('shipping_fee'),
@@ -331,6 +353,7 @@ foreach ($bangleBoxes as $cartItem) {
                     'products_meta_data' => json_encode($request->input('products_meta_data')),
                     'delivery_meta_data' => json_encode($request->input('delivery_meta_data')),
                     'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
+                    'bangle_box_meta_data' => json_encode($request->input('bangle_box_meta_data')),
                     'total_amount' => 0,
                     'tax' => $request->input('tax'),
                     'shipping_fee' => $request->input('shipping_fee'),
@@ -407,6 +430,8 @@ foreach ($bangleBoxes as $cartItem) {
                         'products_meta_data' => json_encode($request->input('products_meta_data')),
                         'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
                         'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
+                        'bangle_box_meta_data' => json_encode($request->input('bangle_box_meta_data')),
+
                         'total_amount' => $request->input('amount'),
                         'tax' => $request->input('tax'),
                         'shipping_fee' => $request->input('shipping_fee'),
@@ -432,6 +457,8 @@ foreach ($bangleBoxes as $cartItem) {
                         'products_meta_data' => json_encode($request->input('products_meta_data')),
                         'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
                         'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
+                        'bangle_box_meta_data' => json_encode($request->input('bangle_box_meta_data')),
+
                         'total_amount' => $request->input('amount'),
                         'tax' => $request->input('tax'),
                         'shipping_fee' => $request->input('shipping_fee'),
@@ -493,6 +520,8 @@ foreach ($bangleBoxes as $cartItem) {
                     'products_meta_data' => json_encode($request->input('products_meta_data')),
                     'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
                     'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
+                    'bangle_box_meta_data' => json_encode($request->input('bangle_box_meta_data')),
+
                     'total_amount' => $request->input('amount'),
                     'tax' => $request->input('tax'),
                     'shipping_fee' => $request->input('shipping_fee'),
@@ -518,6 +547,8 @@ foreach ($bangleBoxes as $cartItem) {
                     'products_meta_data' => json_encode($request->input('products_meta_data')),
                     'delivery_meta_data' => json_encode($request->input('delivery_meta_data')), // added
                     'applied_gift_card_meta_data' => json_encode($request->input('applied_gift_card_meta_data')),
+                    'bangle_box_meta_data' => json_encode($request->input('bangle_box_meta_data')),
+
                     'total_amount' => $request->input('amount'),
                     'tax' => $request->input('tax'),
                     'shipping_fee' => $request->input('shipping_fee'),
@@ -549,6 +580,8 @@ foreach ($bangleBoxes as $cartItem) {
     {
         $order = Order::create($orderData);
         $productsMeta = json_decode($orderData['products_meta_data'], true);
+        $bangle_box_meta_data = json_decode($orderData['bangle_box_meta_data'], true);
+        // dd($bangle_box_meta_data);
         if (!empty($productsMeta['Products'])) {
             foreach ($productsMeta['Products'] as $item) {
                 $product   = $item['product'] ?? null;
@@ -660,9 +693,22 @@ foreach ($bangleBoxes as $cartItem) {
             'email' => $user->email,
 
         ]);
+ if (!empty($bangle_box_meta_data)) {
+    if (is_string($bangle_box_meta_data)) {
+        $bangle_box_meta_data = json_decode($bangle_box_meta_data, true);
+    }
 
+    $cartIds = collect($bangle_box_meta_data)
+        ->pluck('cart_id')
+        ->filter()
+        ->toArray();
 
+    if (!empty($cartIds)) {
+        Cart::whereIn('id', $cartIds)->delete();
+    }
+}
 
+        // dd('jhjhj');
         return $order;
     }
 

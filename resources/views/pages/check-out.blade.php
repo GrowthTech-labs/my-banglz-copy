@@ -526,6 +526,7 @@
                 // Product metadata from server (keep structure provided by controller)
                 const PRODUCTS_META = @json($product_meta_data);
                 const GIFT_CARD_META = @json($gift_card_mata_data);
+                const BangleBox_META = @json($bangle_box_meta_data);
                 // server-side totals
                 const TAX = parseFloat("{{ $tax ?? 0 }}") || 0;
                 const CURRENCY = 'usd';
@@ -790,6 +791,8 @@
                                 Bundle: []
                             }),
                             gift_card_meta_data: JSON.stringify(GIFT_CARD_META || []),
+     bangle_box_meta_data: JSON.stringify(BangleBox_META || []),
+
                             users_meta_data: JSON.stringify(formDataParts.users_meta_data),
                             delivery_meta_data: JSON.stringify(formDataParts.delivery_meta_data),
                             tax: TAX,
@@ -882,6 +885,8 @@
                             currency: currency,
                             save_card: saveCard,
                             gift_card_meta_data: JSON.stringify(GIFT_CARD_META || []),
+     bangle_box_meta_data: JSON.stringify(BangleBox_META || []),
+
                             payment_method_id: result.paymentMethod.id,
                             products_meta_data: JSON.stringify(PRODUCTS_META || {
                                 Products: [],

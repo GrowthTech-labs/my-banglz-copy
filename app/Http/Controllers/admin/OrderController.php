@@ -87,6 +87,12 @@ class OrderController extends Controller
     $deliverMetaData = json_decode($order->delivery_meta_data, true);
      $giftCardMetaData = json_decode($order->applied_gift_card_meta_data, true);
     $userMetaData = json_decode($order->user_meta_data, true);
+      $bangletMetaData = json_decode($order->bangle_box_meta_data ?? $order->bangle_meta_data ?? '[]', true);
+    if (is_string($bangletMetaData)) {
+        $bangletMetaData = json_decode($bangletMetaData, true) ?: [];
+    }
+    // normalize to array
+    $bangletMetaData = is_array($bangletMetaData) ? $bangletMetaData : [];
     // Check if gift card amount is available
     if (!empty($giftCardMetaData) && isset($giftCardMetaData[0]['applied'])) {
         $order->appliedgiftcard = $giftCardMetaData[0]['applied'];
@@ -97,7 +103,7 @@ class OrderController extends Controller
     $userMetaData['order_count'] = $userOrdersCount;
     $order->user_meta_data = $userMetaData;
     //  dd($productsMetaData);
-    return view('admin.order.create-label', compact('order', 'productsMetaData','deliverMetaData'));
+    return view('admin.order.create-label', compact('order', 'productsMetaData','deliverMetaData','bangletMetaData'));
 }
 
 public function updateAddress(Request $request)

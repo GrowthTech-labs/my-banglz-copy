@@ -43,7 +43,10 @@ public function userOrders()
         if (is_string($productsMeta)) {
             $productsMeta = json_decode($productsMeta, true);
         }
-
+   $bangleBoxesMeta = json_decode($order->bangle_box_meta_data, true);
+        if (is_string($bangleBoxesMeta)) {
+            $bangleBoxesMeta = json_decode($bangleBoxesMeta, true);
+        }
         $allProducts = [];
 
         // ✅ Normal products
@@ -106,7 +109,34 @@ public function userOrders()
                 }
             }
         }
+if (!empty($bangleBoxesMeta)) {
+            foreach ($bangleBoxesMeta as $b) {
+                $colors = [];
 
+                if (!empty($b['colors'])) {
+                    foreach ($b['colors'] as $c) {
+                        if (isset($c['color'])) {
+                            $colors[] = [
+                                'id'   => $c['color']['id'] ?? null,
+                                'name' => $c['color']['color_name'] ?? null,
+                                'image' => $c['color']['image'] ?? null,
+                            ];
+                        }
+                    }
+                }
+
+                $allProducts[] = [
+                    'type'        => 'bangle_box',
+                    'cart_id'     => $b['cart_id'] ?? null,
+                    'qty'         => $b['qty'] ?? 1,
+                    'line_total'  => $b['line_total'] ?? 0,
+                    'price'       => $b['final_price'] ?? null,
+                    'bangle_box'  => $b['bangle_box'] ?? null,
+                    'bangle_size' => $b['bangle_size'] ?? null,
+                    'colors'      => $colors,
+                ];
+            }
+        }
         return [
             'id'                 => $order->id,
             'total_amount'       => $order->total_amount,

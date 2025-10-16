@@ -28,7 +28,8 @@ class Order extends Model
         'applied_shipping',
         'rewards_discount',
         'sub_total',
-        'applied_gift_card_meta_data'
+        'applied_gift_card_meta_data',
+        'bangle_box_meta_data'
     ];
 
     protected $casts = [

@@ -1303,6 +1303,93 @@
                                 </div>
                                 @endforeach
                                 @endif
+
+                        {{-- 🩶 Bangle Boxes --}}
+@if(!empty($bangletMetaData))
+    @foreach($bangletMetaData as $i => $bItem)
+        @php
+            $bangleBox   = $bItem['bangle_box'] ?? [];
+            $bangleSize  = $bItem['bangle_size'] ?? [];
+            $colors      = $bItem['colors'] ?? [];
+
+            // Get first color data
+            $firstColor     = $colors[0]['color'] ?? $colors[0] ?? null;
+            $firstImageFile = $firstColor['image'] ?? 'default.jpg';
+            $firstImage     = asset('assets/images/bangle-box/' . $firstImageFile);
+            $firstColorName = $firstColor['color_name'] ?? $firstColor['name'] ?? 'Default Color';
+
+            // Quantity, Price, Weight
+            $qty       = $bItem['qty'] ?? 1;
+            $weight    = $bItem['line_weight'] ?? ($bangleBox['weight'] ?? 0);
+            $weight    = $weight ? (float)$weight : 0;
+        @endphp
+
+        <div class="item-row">
+            {{-- Left: image and dropdown --}}
+            <div class="item-left">
+                <img id="bangleImage{{ $loop->index }}" src="{{ $firstImage }}" alt="bangle" class="thumb">
+
+                <div class="prod-info" style="min-width:220px;">
+                    <div class="prod-name">
+                        {{ $bangleBox['name'] ?? 'Bangle Box' }}
+                    </div>
+
+                    {{-- Dropdown (select color/variant) --}}
+                    <div>
+                        <select class="form-select form-select-sm bangleProductSelect" 
+                                data-index="{{ $loop->index }}" style="max-width:300px;">
+                            @foreach($colors as $ci => $colorWrap)
+                                @php
+                                    $color = $colorWrap['color'] ?? $colorWrap;
+                                    $cName = $color['color_name'] ?? $color['name'] ?? "Color {$ci}";
+                                    $cImage = $color['image'] ?? 'default.jpg';
+                                    $cImageUrl = asset('assets/images/bangle-box/' . $cImage);
+                                @endphp
+                                <option value="{{ $ci }}"
+                                    data-image="{{ $cImageUrl }}"
+                                    data-qty="{{ $qty }}"
+                                    data-weight="{{ $bangleBox['weight'] ?? 0 }}"
+                                    data-size="{{ $bangleBox['size'] ?? '' }}"
+                                    data-bangle-size="{{ $bangleSize['size'] ?? '' }}"
+                                    data-color-name="{{ $cName }}">
+                                    {{ $cName }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Variant details (Box Size + Bangle Size) --}}
+                    <div class="prod-variant mt-1" id="bangleVariant{{ $loop->index }}">
+                        <strong>Box Size:</strong> {{ $bangleBox['size'] ?? '-' }} 
+                        &nbsp;|&nbsp;
+                        <strong>Bangle Size:</strong> {{ $bangleSize['size'] ?? '-' }}
+                    </div>
+                </div>
+            </div>
+
+            {{-- Qty --}}
+            <div class="col-qty">{{ $qty }}</div>
+
+            {{-- Weight --}}
+            <div class="col-weight">
+                <div class="weight-input">
+                    <input type="number" min="0" step="1"
+                        value="{{ number_format($weight, 0, '.', '') }}"
+                        class="form-control form-control-sm bangle-weight-field" 
+                        data-index="{{ $loop->index }}">
+                    <div class="weight-unit">
+                        <select class="form-select form-select-sm unit-select" style="border:0; background:transparent; padding:0;">
+                            <option value="g" selected>g</option>
+                            <option value="kg">kg</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
+@endif
+
+
                             </div> {{-- .items-body --}}
                         </div> {{-- .items-table --}}
                     </div> {{-- .card-body --}}
@@ -2011,6 +2098,51 @@
             // initial trigger
             handleChange();
         });
+// ---------- Bangle dropdown handler ----------
+document.querySelectorAll('.bangleProductSelect').forEach(function(sel) {
+    function handleChange() {
+        const index = sel.dataset.index;
+        const opt = sel.options[sel.selectedIndex];
+        const img = opt.dataset.image || '';
+        const weight = opt.dataset.weight || 0;
+        const size = opt.dataset.size || '';
+        const colorName = opt.getAttribute('data-color-name') || opt.dataset.colorName || '';
+        const colorHex = opt.getAttribute('data-color-hex') || opt.dataset.colorHex || '';
+
+        // image
+        const imgEl = document.getElementById('bangleImage' + index);
+        if (imgEl && img) imgEl.src = img;
+
+        // update weight field in this row (if present)
+        const wField = document.querySelector('.bangle-weight-field[data-index="' + index + '"]');
+        if (wField) wField.value = parseFloat(weight || 0).toFixed(0);
+
+        // update variant display element
+        const variantEl = document.getElementById('bangleVariant' + index);
+        if (variantEl) {
+            const parts = [];
+            if (size) parts.push(size);
+            if (colorName) parts.push(colorName);
+            const text = parts.join(' / ');
+            if (text) {
+                if (colorHex) {
+                    variantEl.innerHTML = '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + colorHex + ';margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,0.06)"></span> ' + text;
+                } else {
+                    variantEl.textContent = text;
+                }
+            } else {
+                variantEl.textContent = '';
+            }
+        }
+
+        // trigger a recalc (allow other handlers to run first)
+        setTimeout(recalcTotalWeight, 90);
+    }
+
+    sel.addEventListener('change', handleChange);
+    // initial trigger
+    handleChange();
+});
 
         // ---------- Event wiring: item weight/unit/package changes ----------
         // Any change to weight inputs, unit selects or package select recalculates total

@@ -456,7 +456,6 @@
                             <span class="ms-2 text-muted">{{ $order->shipping_description ?? ($order->shipping_title ?? 'Free Standard Shipping') }}</span>
                         </div>
 
-                        {{-- Product list: single products --}}
                        {{-- Product list: single products --}}
 @if(!empty($productsMetaData['Products']))
     @foreach($productsMetaData['Products'] as $item)
@@ -529,7 +528,6 @@
 @endif
 
 
-                        {{-- Bundles (keeps dropdown) --}}
                        {{-- Bundles (keeps dropdown) --}}
 @if(!empty($productsMetaData['Bundle']))
     <h6 class="fw-bold mt-3 mb-2">Bundles</h6>
@@ -604,6 +602,75 @@
     @endforeach
 @endif
 
+<!-- {Bangle Box } -->
+ @if(!empty($bangletMetaData))
+    <h6 class="fw-bold mt-3 mb-2">Bangle Boxes</h6>
+
+    @foreach($bangletMetaData as $i => $bItem)
+        @php
+            // each $bItem structure: cart_id, qty, final_price, line_total, bangle_box, bangle_size, colors[]
+            $bangle = $bItem['bangle_box'] ?? [];
+            $bangleSize = $bItem['bangle_size'] ?? [];
+            $colors = $bItem['colors'] ?? [];
+
+            // first color image and name (fallback)
+            $firstColor = $colors[0]['color'] ?? $colors[0] ?? null;
+            $firstImageFile = $firstColor['image'] ?? 'default.jpg';
+            $firstImage = asset('assets/images/bangle-box/' . $firstImageFile);
+            $firstColorName = $firstColor['color_name'] ?? $firstColor['name'] ?? '';
+
+            $qty = $bItem['qty'] ?? 1;
+            $price = $bItem['final_price'] ?? $bItem['price'] ?? 0;
+            $lineTotal = $bItem['line_total'] ?? ($qty * $price);
+        @endphp
+
+        <div class="product-row">
+            {{-- color image shown like product thumb --}}
+            <img id="bangleImage{{ $loop->index }}" src="{{ $firstImage }}" alt="bangle" class="product-thumb">
+
+            <div class="product-main">
+                {{-- Show selected color name where bundle shows product name --}}
+                <span class="product-title">
+                    {{ $firstColorName ?: ('Bangle Box - Size ' . ($bangle['size'] ?? 'N/A')) }}
+                </span>
+
+                {{-- Dropdown: same classes & data attributes as bundle's select so CSS + JS behave the same --}}
+                <select class="form-select form-select-sm bangleProductSelect" data-index="{{ $loop->index }}" style="max-width:320px;">
+                    @foreach($colors as $ci => $c)
+                        @php
+                            // colors array may be nested: color => [...]
+                            $color = $c['color'] ?? $c;
+                            $c_name = $color['color_name'] ?? $color['name'] ?? "Color {$ci}";
+                            $c_image = $color['image'] ?? 'default.jpg';
+                            $c_image_url = asset('assets/images/bangle-box/' . $c_image);
+                        @endphp
+                        <option value="{{ $ci }}"
+                                data-image="{{ $c_image_url }}"
+                                data-qty="{{ $qty }}"
+                                data-price="{{ $price }}"
+                                data-size="{{ $bangle['size'] ?? '' }}"
+                                 data-bangle-size="{{ $bangleSize['size'] ?? '' }}"
+                                data-color-name="{{ $c_name }}">
+                            {{ $c_name }}
+                        </option>
+                    @endforeach
+                </select>
+
+                {{-- variant area: we will fill/update with JS (keeps parity with bundles) --}}
+                <div class="product-variant mt-1" id="bangleVariant{{ $loop->index }}">
+                    {{-- initial display: size (above qty) --}}
+                    <strong>Box Size:</strong> {{ $bangle['size'] ?? '-' }} Color
+                    <strong>Bangle Size:</strong> {{ $bangleSize['size'] ?? '-' }}
+                </div>
+            </div>
+
+            <div class="product-price-col">
+                <div class="line">${{ number_format((float)$price, 2) }} × {{ $qty }}</div>
+                <div class="total">${{ number_format((float)$lineTotal, 2) }}</div>
+            </div>
+        </div>
+    @endforeach
+@endif
 
                         {{-- Action Buttons (visual only) --}}
                         <div class="order-actions">
@@ -1017,6 +1084,70 @@
         variantEl.text('');
     }
 }).trigger('change');
+// --- Bangle Dropdown Change (parity with bundle behavior) ---
+$('.bangleProductSelect').on('change', function() {
+    const $sel = $(this);
+    const index = $sel.data('index');
+    const $opt = $sel.find('option:selected');
+
+    // update image
+    const newImg = $opt.data('image') || '';
+    if (newImg) {
+        $('#bangleImage' + index).attr('src', newImg);
+    }
+
+    // update product title to show color name (where bundles show product name)
+    const colorName = $opt.data('color-name') || '';
+    const $row = $('#bangleImage' + index).closest('.product-row');
+    if ($row.length) {
+        const $title = $row.find('.product-title').first();
+        if ($title.length) {
+            if (colorName) {
+                $title.text(colorName);
+            } else {
+                // fallback to size text if no color name
+                const sizeFallback = $opt.data('size') || '';
+                $title.text(sizeFallback ? ('Bangle Box - Size ' + sizeFallback) : 'Bangle Box');
+            }
+        }
+    }
+
+    // update variant display (size) - placed above qty per your Blade
+ // update variant display (Box Size / Color / Bangle Size) - placed above qty per your Blade
+const boxSize = $opt.data('size') || '';
+const bangleSize = $opt.data('bangle-size') || '';
+const $variantEl = $('#bangleVariant' + index);
+
+if ($variantEl.length) {
+    // Build the HTML once
+    const html = `
+        <strong>Box Size:</strong> ${boxSize || '-'} Color
+        <br>
+        <strong>Bangle Size:</strong> ${bangleSize || '-'}
+    `;
+    $variantEl.html(html);
+}
+
+
+    // update price/qty display in the row
+    const price = parseFloat($opt.data('price') || 0);
+    const qty = parseInt($opt.data('qty') || 1, 10);
+    const total = (price * qty);
+
+    // ensure formatted strings like your bundle code
+    const priceStr = price.toFixed(2);
+    const totalStr = total.toFixed(2);
+
+    if ($row.length) {
+        $row.find('.product-price-col .line').text(`$${priceStr} × ${qty}`);
+        $row.find('.product-price-col .total').text(`$${totalStr}`);
+    }
+});
+
+// trigger initial state for all bangle selects so UI is correct on load
+$('.bangleProductSelect').each(function() {
+    $(this).trigger('change');
+});
 
     });
 </script>
