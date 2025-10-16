@@ -377,9 +377,10 @@ $isMixed = (
             return response()->json([
                 'status'  => 'ok',
                 'message' => 'Order placed successfully (no payment needed).',
-                'order_id' => $order->id,
                 'amount' => 0,
                 'is_free' => true,
+                'order_id' => $order->order_id,
+                'date' => $order->created_at->toDateString(),
             ]);
         }
 
@@ -486,7 +487,9 @@ $isMixed = (
                 return response()->json([
                     'status' => 'ok',
                     'message' => 'Payment successful',
-                    'payment_intent' => $paymentIntent
+                    'payment_intent' => $paymentIntent,
+                    'order_id' => $order->order_id,
+                    'date' => $order->created_at->toDateString(),
                 ]);
             } catch (\Stripe\Exception\CardException $e) {
                 return response()->json([
@@ -571,7 +574,8 @@ $isMixed = (
                     $request->appliedGiftCardAmount,
                 );
             }
-            return response()->json(['status' => 'ok', 'client_secret' => $paymentIntent->client_secret]);
+            return response()->json(['message' => 'Order placed successfully','status' => 'ok', 'client_secret' => $paymentIntent->client_secret,'order_id' => $order->order_id,
+                    'date' => $order->created_at->toDateString(),]);
         } catch (\Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
         }

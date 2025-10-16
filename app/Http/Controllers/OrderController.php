@@ -178,4 +178,15 @@ public function getCartCount()
     return response()->json(['count' => $count]);
 }
 
+public function confirmation($trancationId, $date, $message)
+{
+    session()->put('transactionId', $trancationId);
+    session()->put('date', $date);
+   return view('pages.conformation', [
+        'transactionId' => session('transactionId'),
+        'date'          => session('date'),
+        'message' => urldecode($message?? 'Order placed successfully'),
+    ]);
+}
+
 }

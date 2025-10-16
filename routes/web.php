@@ -298,7 +298,7 @@ Route::post('pay', [PayPalController::class, 'pay'])->name('payment');
 Route::get('/success', [PayPalController::class, 'success'])->name('payment.success');
 Route::get('/error', [PayPalController::class, 'error'])->name('payment.error');
 
-
+Route::get('confirmation/{transactionId}/{date}/{message}', [OrderController::class, 'confirmation'])->name('order.confirmation');
 Route::get('/payment-conform', function () {
     return view('pages.conformation', [
         'transactionId' => session('transactionId'),

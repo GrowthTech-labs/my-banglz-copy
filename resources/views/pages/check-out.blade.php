@@ -804,6 +804,12 @@
                         }).done(resp => {
                             hideLoader();
                             if (resp && resp.status === 'ok') {
+                                                              const orderId = data.order_id;
+    const orderDate = data.date;
+    const message = encodeURIComponent(data.message || 'Order placed successfully');
+    console.log(data);
+            window.location.href = "{{ url('confirmation') }}/" + orderId + "/" + orderDate + "/" + message;
+    return; // already handled below
                                 if (resp.is_free) {
                                     $checkoutMessage.text('Order placed successfully — no payment needed.').css('color', '#3c763d');
                                     Swal.fire({
@@ -878,14 +884,14 @@
                             giftCardsTotal:window.GIFT_CARDS_TOTAL || 0,
                            type: window.TYPE || "",
                            appliedGiftCardAmount: window.appliedGiftCardAmount || 0, // ✅ amount used
-    appliedGiftCardCode: window.appliedGiftCardCode || '',     // ✅ single code
-     applied_gift_card_meta_data: JSON.stringify(window.APPLIED_GIFT_CARD_META || []),                             us_import_duties: US_DUTIES,
+                             appliedGiftCardCode: window.appliedGiftCardCode || '',     // ✅ single code
+                            applied_gift_card_meta_data: JSON.stringify(window.APPLIED_GIFT_CARD_META || []),                             us_import_duties: US_DUTIES,
                             rewards_discount: $('#discount-amount').text().replace('$', '').replace('-', '').replace(',', '') || 0,
                             subtotal: $('#subtotal-amount').text().replace('$', '').replace(',', '') || 0,
                             currency: currency,
                             save_card: saveCard,
                             gift_card_meta_data: JSON.stringify(GIFT_CARD_META || []),
-     bangle_box_meta_data: JSON.stringify(BangleBox_META || []),
+                           bangle_box_meta_data: JSON.stringify(BangleBox_META || []),
 
                             payment_method_id: result.paymentMethod.id,
                             products_meta_data: JSON.stringify(PRODUCTS_META || {
@@ -900,9 +906,15 @@
                             applied_points: USED_POINTS_FOR_CHECKOUT, // convert $ back → points
                             applied_shipping: appliedShipping ? 1 : 0, // free shipping used?
                             _token: "{{ csrf_token() }}"
-                        }).done(data => {
+                          }).done(data => {
                                 hideLoader();
                              if (data && data.status === 'ok') {
+                                    const orderId = data.order_id;
+    const orderDate = data.date;
+    const message = encodeURIComponent(data.message || 'Order placed successfully');
+    console.log(data);
+            window.location.href = "{{ url('confirmation') }}/" + orderId + "/" + orderDate + "/" + message;
+    return; // already handled below
                                 if (data.is_free) {
                                     $checkoutMessage.text('Order placed successfully — no payment needed.').css('color', '#3c763d');
                                     Swal.fire({

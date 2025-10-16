@@ -48,7 +48,7 @@
             <div class="main-conformation-secion container">
                 <div class="conformation-head">
                     <h1>Thank You</h1>
-                    <h3>You Order Was Completed Successfully</h3>
+                    <h3>@if($message) {{ $message }}@else Order placed successfully @endif</h3>
                 </div>
                 <div class="main-conformation-body">
                      @if($transactionId && $date)
