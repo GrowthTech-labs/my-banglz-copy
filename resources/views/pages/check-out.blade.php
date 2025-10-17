@@ -808,7 +808,7 @@
     const orderDate = data.date;
     const message = encodeURIComponent(data.message || 'Order placed successfully');
     console.log(data);
-            window.location.href = "{{ url('confirmation') }}/" + orderId + "/" + orderDate + "/" + message;
+            window.location.href = "{{ url('confirmation') }}/" + orderId + "/" + orderDate;
     return; // already handled below
                                 if (resp.is_free) {
                                     $checkoutMessage.text('Order placed successfully — no payment needed.').css('color', '#3c763d');
@@ -913,7 +913,7 @@
     const orderDate = data.date;
     const message = encodeURIComponent(data.message || 'Order placed successfully');
     console.log(data);
-            window.location.href = "{{ url('confirmation') }}/" + orderId + "/" + orderDate + "/" + message;
+            window.location.href = "{{ url('confirmation') }}/" + orderId + "/" + orderDate;
     return; // already handled below
                                 if (data.is_free) {
                                     $checkoutMessage.text('Order placed successfully — no payment needed.').css('color', '#3c763d');

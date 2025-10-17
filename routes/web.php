@@ -35,7 +35,10 @@ use App\Mail\ProductBackInStockMail;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Artisan;
+
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -51,7 +54,54 @@ use Illuminate\Support\Facades\Route;
 // Route::get('/', function () {
 //     return view('welcome');
 // });
+Route::get('/reset-database', function (Request $request) {
+    
+    $providedKey = $request->query('key');
+    $expectedKey = env('DB_RESET_SECRET');
 
+    if ($providedKey !== $expectedKey) {
+        abort(403, 'Unauthorized');
+    }
+
+    // Run migrations only
+    Artisan::call('migrate', ['--force' => true]);
+    echo "✅ Migrations executed successfully.<br>";
+    
+    //   Artisan::call('passport:install', ['--force' => true]);
+    // echo "✅ Passport installed successfully.<br>";
+    
+    $imagesPath = public_path('assets/images');
+    if (is_dir($imagesPath)) {
+        // Set directory permissions
+        @chmod($imagesPath, 0755);
+
+        // Set file permissions
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($imagesPath, RecursiveDirectoryIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        foreach ($files as $file) {
+            if ($file->isDir()) {
+                @chmod($file->getRealPath(), 0755);
+            } else {
+                @chmod($file->getRealPath(), 0644);
+            }
+        }
+
+        echo "✅ Permissions fixed for public/images.<br>";
+    } else {
+        echo "⚠️ public/images directory not found.<br>";
+    }
+    
+ Artisan::call('config:clear');
+    Artisan::call('cache:clear');
+    Artisan::call('route:clear');
+    Artisan::call('view:clear');
+    Artisan::call('config:cache');
+    echo "✅ Cache cleared successfully.<br>";
+    return 'All operations completed successfully.';
+});
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/product-detail/{slug}', [ProductsController::class, 'show'])->name('product.detail');
@@ -298,7 +348,7 @@ Route::post('pay', [PayPalController::class, 'pay'])->name('payment');
 Route::get('/success', [PayPalController::class, 'success'])->name('payment.success');
 Route::get('/error', [PayPalController::class, 'error'])->name('payment.error');
 
-Route::get('confirmation/{transactionId}/{date}/{message}', [OrderController::class, 'confirmation'])->name('order.confirmation');
+Route::get('confirmation/{transactionId}/{date}', [OrderController::class, 'confirmation'])->name('order.confirmation');
 Route::get('/payment-conform', function () {
     return view('pages.conformation', [
         'transactionId' => session('transactionId'),
