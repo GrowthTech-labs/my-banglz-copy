@@ -108,73 +108,82 @@ class OrderController extends Controller
 
 public function updateAddress(Request $request)
 {
-    $request->validate([
-        'order_id'       => 'required|exists:orders,id',
-        'name'           => 'nullable|string|max:100',
+    $validated = $request->validate([
+        'order_id'       => 'required|integer|exists:orders,id',
+        'first_name'     => 'nullable|string|max:100',
         'last_name'      => 'nullable|string|max:100',
         'phone'          => 'nullable|string|max:30',
         'email'          => 'nullable|email|max:100',
         'address'        => 'required|string|max:255',
         'city'           => 'nullable|string|max:100',
-        'state_province' => 'nullable|string|max:100',
-        'postcode'       => 'nullable|string|max:20',
+        'state'          => 'nullable|string|max:100',
+        'state_code'     => 'nullable|string|max:10',
+        'postal_code'    => 'nullable|string|max:20',
         'country'        => 'nullable|string|max:100',
         'country_iso'    => 'nullable|string|max:10',
         'street'         => 'nullable|string|max:255',
         'latitude'       => 'nullable|numeric',
         'longitude'      => 'nullable|numeric',
+        'place_id'       => 'nullable|string|max:255',
+        'area'           => 'nullable|string|max:255',
+        'sub_area'       => 'nullable|string|max:255',
+        'formatted_address' => 'nullable|string|max:512',
     ]);
 
-    $order = Order::find($request->order_id);
+    $order = \App\Models\Order::find($validated['order_id']);
 
     if (!$order) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Order not found.'
-        ], 404);
+        return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
     }
 
-    // ------------------------
-    // 🧩 Update delivery_meta_data
-    // ------------------------
+    // Build delivery_meta_data (store all useful pieces)
     $deliveryMeta = [
-        'address'        => $request->address,
-        'country'        => $request->country,
-        'country_iso'    => $request->country_iso,
-        'state_province' => $request->state,
-        'city'           => $request->city,
-        'street'         => $request->street,
-        'postcode'       => $request->postcode,
-        'latitude'       => $request->latitude,
-        'longitude'      => $request->longitude,
+        'address'        => $validated['address'] ?? null,
+        'street'         => $validated['street'] ?? null,
+        'formatted_address' => $validated['formatted_address'] ?? $validated['address'] ?? null,
+        'city'           => $validated['city'] ?? null,
+        'state_province' => $validated['state'] ?? null,
+        'province_code'  => $validated['state_code'] ?? null,
+        'country'        => $validated['country'] ?? null,
+        'country_iso'    => strtoupper($validated['country_iso'] ?? ($validated['country'] ? $validated['country'] : '')),
+        'postal_code'    => $validated['postal_code'] ?? null,
+        'latitude'       => $validated['latitude'] ?? null,
+        'longitude'      => $validated['longitude'] ?? null,
+        'place_id'       => $validated['place_id'] ?? null,
+        'area'           => $validated['area'] ?? null,
+        'sub_area'       => $validated['sub_area'] ?? null,
+        'updated_at'     => now()->toDateTimeString(),
     ];
-
-    // ------------------------
-    // 👤 Update user_meta_data
-    // ------------------------
+// dd($deliveryMeta);
+    // Build user_meta_data for contact name/phone/email
     $userMeta = [
-        'name'       => $request->first_name,
-        'last_name'  => $request->last_name,
-        'phone'      => $request->phone,
-        'email'      => $request->email ?? $order->email, // fallback if not passed
+        'name'       => $validated['first_name'] ?? null,
+        'last_name'  => $validated['last_name'] ?? null,
+        'phone'      => $validated['phone'] ?? $order->phone ?? null,
+        'email'      => $validated['email'] ?? $order->email ?? null,
     ];
 
-    // Assign JSONs
-    $order->delivery_meta_data = json_encode($deliveryMeta);
-    $order->user_meta_data     = json_encode($userMeta);
-
-    $order->save();
+    // Persist: prefer array assignment if your Order model casts to array/json
+    // If your model doesn't cast, you can use json_encode($deliveryMeta)
+    try {
+        $order->delivery_meta_data = json_encode($deliveryMeta);
+        $order->user_meta_data = json_encode($userMeta);
+        $order->save();
+    } catch (\Throwable $e) {
+        return response()->json(['success' => false, 'message' => 'Failed to save address.', 'error' => $e->getMessage()], 500);
+    }
 
     return response()->json([
         'success' => true,
         'message' => 'Address updated successfully.',
         'data' => [
-            'order_id'           => $order->id,
+            'order_id' => $order->id,
             'delivery_meta_data' => $deliveryMeta,
-            'user_meta_data'     => $userMeta,
+            'user_meta_data' => $userMeta,
         ],
     ]);
 }
+
 
 
 

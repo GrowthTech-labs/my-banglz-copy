@@ -472,4 +472,159 @@ if (section === 'resource') {
     });
 });
 </script>
+<script>
+  // Customize modal logic
+document.addEventListener('DOMContentLoaded', function() {
+  const openCustomizeBtns = document.querySelectorAll('.editCustomizeBtn');
+  const customizeModalEl = document.getElementById('customizeEditModal');
+  const bsCustomizeModal = new bootstrap.Modal(customizeModalEl);
+
+  // Elements to update/read
+  const previewHeading1 = document.querySelector('.customize-title');
+  const previewDesc1 = document.querySelector('.customize-desc');
+  const previewHeading2 = document.querySelector('.bundle-section h3');
+  const previewDesc2 = document.querySelector('.bundle-section p');
+
+  // Card DOM nodes (preview)
+  const cardPreviews = [
+    document.querySelectorAll('.custom-card .custom-card-img')[0],
+    document.querySelectorAll('.custom-card .custom-card-img')[1],
+    document.querySelectorAll('.custom-card .custom-card-img')[2]
+  ];
+  const cardTitles = document.querySelectorAll('.custom-card .card-title');
+  const cardSubs = document.querySelectorAll('.custom-card .card-sub');
+
+  // Modal inputs
+  const in_heading1 = document.getElementById('custom_heading1');
+  const in_desc1 = document.getElementById('custom_desc1');
+  const in_heading2 = document.getElementById('custom_heading2');
+  const in_desc2 = document.getElementById('custom_desc2');
+
+  const cardImageInputs = document.querySelectorAll('.card-image-input');
+  const cardPreviewImgs = [
+    document.getElementById('card_preview_0'),
+    document.getElementById('card_preview_1'),
+    document.getElementById('card_preview_2')
+  ];
+  const in_card_titles = [
+    document.getElementById('card_title_0'),
+    document.getElementById('card_title_1'),
+    document.getElementById('card_title_2')
+  ];
+  const in_card_subs = [
+    document.getElementById('card_sub_0'),
+    document.getElementById('card_sub_1'),
+    document.getElementById('card_sub_2')
+  ];
+
+  // open modal and populate current values
+  openCustomizeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      // fill headings/descriptions
+      in_heading1.value = previewHeading1 ? previewHeading1.textContent.trim() : '';
+      in_desc1.value = previewDesc1 ? previewDesc1.textContent.trim() : '';
+      in_heading2.value = previewHeading2 ? previewHeading2.textContent.trim() : '';
+      in_desc2.value = previewDesc2 ? previewDesc2.textContent.trim() : '';
+
+      // populate cards: titles, subs, preview images (use src attr)
+      for (let i=0;i<3;i++){
+        in_card_titles[i].value = cardTitles[i] ? cardTitles[i].textContent.trim() : '';
+        in_card_subs[i].value = cardSubs[i] ? cardSubs[i].textContent.trim() : '';
+        // set preview img src from existing DOM preview if available
+        if (cardPreviews[i] && cardPreviews[i].src) {
+          cardPreviewImgs[i].src = cardPreviews[i].src;
+        }
+        // clear file inputs
+        cardImageInputs[i].value = '';
+      }
+
+      bsCustomizeModal.show();
+    });
+  });
+
+  // preview chosen images inside modal
+  cardImageInputs.forEach(inp=>{
+    inp.addEventListener('change', function(e){
+      const idx = parseInt(this.dataset.index, 10);
+      const f = this.files[0];
+      if (f) {
+        cardPreviewImgs[idx].src = URL.createObjectURL(f);
+      }
+    });
+  });
+
+  // Save handler
+  document.getElementById('saveCustomizeBtn').addEventListener('click', function(){
+    // 1) update visible preview on page
+    if (previewHeading1) previewHeading1.textContent = in_heading1.value || '';
+    if (previewDesc1) previewDesc1.textContent = in_desc1.value || '';
+    if (previewHeading2) previewHeading2.textContent = in_heading2.value || '';
+    if (previewDesc2) previewDesc2.textContent = in_desc2.value || '';
+
+    // cards: update heading, subs, and images (if selected)
+    for (let i=0;i<3;i++){
+      if (cardTitles[i]) cardTitles[i].textContent = in_card_titles[i].value || '';
+      if (cardSubs[i]) cardSubs[i].textContent = in_card_subs[i].value || '';
+
+      const f = cardImageInputs[i].files[0];
+      if (f && cardPreviews[i]) {
+        // update visible card image with local preview
+        cardPreviews[i].src = URL.createObjectURL(f);
+
+        // append hidden file input to form so it submits with formData
+        let existingFileInput = document.querySelector(`#pageSettingForm input[name="customize[images][${i}]"]`);
+        if (!existingFileInput) {
+          existingFileInput = document.createElement('input');
+          existingFileInput.type = 'file';
+          existingFileInput.name = `customize[images][${i}]`;
+          existingFileInput.style.display = 'none';
+          document.getElementById('pageSettingForm').appendChild(existingFileInput);
+        }
+        // attach file via DataTransfer
+        const dt = new DataTransfer();
+        dt.items.add(f);
+        existingFileInput.files = dt.files;
+      }
+      // always set hidden title/sub inputs
+      let hiddenTitle = document.querySelector(`#pageSettingForm input[name="customize[titles][${i}]"]`);
+      if (!hiddenTitle) {
+        hiddenTitle = document.createElement('input');
+        hiddenTitle.type = 'hidden';
+        hiddenTitle.name = `customize[titles][${i}]`;
+        document.getElementById('pageSettingForm').appendChild(hiddenTitle);
+      }
+      hiddenTitle.value = in_card_titles[i].value || '';
+
+      let hiddenSub = document.querySelector(`#pageSettingForm input[name="customize[subs][${i}]"]`);
+      if (!hiddenSub) {
+        hiddenSub = document.createElement('input');
+        hiddenSub.type = 'hidden';
+        hiddenSub.name = `customize[subs][${i}]`;
+        document.getElementById('pageSettingForm').appendChild(hiddenSub);
+      }
+      hiddenSub.value = in_card_subs[i].value || '';
+    }
+
+    // create/replace hidden inputs for headings & descriptions
+    function setHidden(name, val) {
+      let el = document.querySelector(`#pageSettingForm input[name="${name}"]`);
+      if (!el) {
+        el = document.createElement('input');
+        el.type = 'hidden';
+        el.name = name;
+        document.getElementById('pageSettingForm').appendChild(el);
+      }
+      el.value = val || '';
+    }
+    setHidden('customize[heading1]', in_heading1.value);
+    setHidden('customize[desc1]', in_desc1.value);
+    setHidden('customize[heading2]', in_heading2.value);
+    setHidden('customize[desc2]', in_desc2.value);
+
+    bsCustomizeModal.hide();
+  });
+
+});
+
+</script>
 @endsection

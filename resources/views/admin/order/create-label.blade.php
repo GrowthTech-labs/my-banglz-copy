@@ -1024,10 +1024,20 @@
                             data-city="{{ $addr['city'] ?? '' }}"
                             data-state="{{ $addr['state_province'] ?? '' }}"
                             data-country="{{ $addr['country'] ?? '' }}"
-                            data-zip="{{ $addr['postal_code'] ?? '' }}"
+                            data-zip="{{ $addr['postcode'] ?? '' }}"
                             data-first_name="{{ $firstName }}"
                             data-last_name="{{ $lastName }}"
-                            data-phone="{{ $phone }}"></i>
+                            data-phone="{{ $phone }}"
+
+               data-country_iso="{{ $addr['country_iso'] ?? '' }}"
+               data-state_code="{{ $addr['province_code'] ?? '' }}"
+               data-formatted_address="{{ $addr['formatted_address'] ?? '' }}"
+               data-latitude="{{ $addr['latitude'] ?? '' }}"
+               data-longitude="{{ $addr['longitude'] ?? '' }}"
+               data-place_id="{{ $addr['place_id'] ?? '' }}"
+               data-area="{{ $addr['area'] ?? '' }}"
+               data-sub_area="{{ $addr['sub_area'] ?? '' }}"
+                            ></i>
                     </div>
 
                     <div class="card-body address-block">
@@ -1068,56 +1078,62 @@
                             </div>
 
                             <div class="modal-body">
-                                <form id="editAddressForm">
-                                    <input type="hidden" id="order_id" value="{{ $order->id ?? '' }}">
-                                    <input type="hidden" id="latitude">
-                                    <input type="hidden" id="longitude">
-                                    <input type="hidden" id="place_id">
-                                    <input type="hidden" id="area">
-                                    <input type="hidden" id="sub_area">
+                               <form id="editAddressForm">
+    <input type="hidden" id="order_id" value="{{ $order->id ?? '' }}">
+    <input type="hidden" id="latitude">
+    <input type="hidden" id="longitude">
+    <input type="hidden" id="place_id">
+    <input type="hidden" id="area">
+    <input type="hidden" id="sub_area">
 
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <label>First Name</label>
-                                            <input type="text" id="first_name" class="form-control" value="{{ $firstName ?? '' }}">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label>Last Name</label>
-                                            <input type="text" id="last_name" class="form-control" value="{{ $lastName ?? '' }}">
-                                        </div>
+    <!-- New hidden fields for codes + formatted -->
+    <input type="hidden" id="country_iso">
+    <input type="hidden" id="state_code">
+    <input type="hidden" id="formatted_address">
 
-                                        <div class="col-12">
-                                            <label>Search Address</label>
-                                            <input id="autocomplete" type="text" class="form-control" placeholder="Search your full address">
-                                            <span id="error-autocomplete" class="text-danger small"></span>
-                                        </div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label>First Name</label>
+            <input type="text" id="first_name" class="form-control" value="{{ $firstName ?? '' }}">
+        </div>
+        <div class="col-md-6">
+            <label>Last Name</label>
+            <input type="text" id="last_name" class="form-control" value="{{ $lastName ?? '' }}">
+        </div>
 
-                                        <div class="col-md-6">
-                                            <label>Country</label>
-                                            <input type="text" id="country" class="form-control" readonly>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label>State</label>
-                                            <input type="text" id="state" class="form-control" readonly>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label>City</label>
-                                            <input type="text" id="city" class="form-control" readonly>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label>ZIP Code</label>
-                                            <input type="text" id="zip" class="form-control" readonly>
-                                        </div>
-                                        <div class="col-12">
-                                            <label>Address</label>
-                                            <input type="text" id="address" class="form-control" readonly>
-                                        </div>
-                                        <div class="col-12">
-                                            <label>Phone</label>
-                                            <input type="text" id="phone" class="form-control">
-                                        </div>
-                                    </div>
-                                </form>
+        <div class="col-12">
+            <label>Search Address</label>
+            <input id="autocomplete" type="text" class="form-control" placeholder="Search your full address">
+            <span id="error-autocomplete" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label>Country</label>
+            <input type="text" id="country" class="form-control" readonly>
+        </div>
+        <div class="col-md-6">
+            <label>State</label>
+            <input type="text" id="state" class="form-control" readonly>
+        </div>
+        <div class="col-md-6">
+            <label>City</label>
+            <input type="text" id="city" class="form-control" readonly>
+        </div>
+        <div class="col-md-6">
+            <label>ZIP Code</label>
+            <input type="text" id="zip" class="form-control" readonly>
+        </div>
+        <div class="col-12">
+            <label>Address</label>
+            <input type="text" id="address" class="form-control" readonly>
+        </div>
+        <div class="col-12">
+            <label>Phone</label>
+            <input type="text" id="phone" class="form-control">
+        </div>
+    </div>
+</form>
+
 
                             </div>
 
@@ -1155,7 +1171,7 @@
                                 // Weight fallback — try line weight, product weight or 0
                                 $weightVal = $item['weight'] ?? $product['weight'] ?? ($item['weight_in_grams'] ?? 0);
                                 $weightVal = $weightVal ? (float)$weightVal : 0;
-                                $unit = 'g';
+                                $unit = $item['weight_unit'] ?? $product['weight_unit'] ?? 'g';
 
                                 // Variation fallback logic for size/color
                                 $variation = $item['variation'] ?? null;
@@ -1399,9 +1415,9 @@
                 <div class="card mb-3 package-card">
                     <div class="card-header">
                         <div>Package</div>
-                        <div class="header-actions">
+                        <!-- <div class="header-actions">
                             <button class="btn-add-package">Add package</button>
-                        </div>
+                        </div> -->
                     </div>
                     <div class="card-body">
                         <div class="package-select-wrap" style="position:relative;">
@@ -1511,6 +1527,7 @@
 
                             <!-- hidden select (keep for compatibility) -->
                             <select id="packageSelect" name="package" style="display:none;">
+                                <option value="Sample Box">Sample Box — 20 × 15 × 3 cm, 50 g</option>
                                 <option value="Small flat">Small flat — 20 × 15 × 3 cm, 50 g</option>
                                 <option value="Sample box">Sample box — 30 × 20 × 15 cm, 100 g</option>
                                 <option value="Medium box">Medium box — 30 × 40 × 5 cm, 200 g</option>
@@ -1579,8 +1596,7 @@
                                     <div class="ss-logo" aria-hidden="true">
                                         <!-- Use Laravel asset() to load the SVG from public/assets/images -->
                                         <img
-                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60
-.svg') }}"
+                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60.svg') }}"
                                             alt="DHL Express logo"
                                             class="ss-logo-img"
                                             width="28"
@@ -1613,8 +1629,7 @@
                                     <div class="ss-logo" aria-hidden="true">
                                         <!-- Use Laravel asset() to load the SVG from public/assets/images -->
                                         <img
-                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60
-.svg') }}"
+                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60.svg') }}"
                                             alt="DHL Express logo"
                                             class="ss-logo-img"
                                             width="28"
@@ -1648,8 +1663,7 @@
                                     <div class="ss-logo" aria-hidden="true">
                                         <!-- Use Laravel asset() to load the SVG from public/assets/images -->
                                         <img
-                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60
-.svg') }}"
+                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60.svg') }}"
                                             alt="DHL Express logo"
                                             class="ss-logo-img"
                                             width="28"
@@ -1691,11 +1705,11 @@
                                             loading="lazy" />
                                     </div>
                                     <!-- <div class="ss-logo" aria-hidden="true">
-            <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-              <rect width="28" height="20" rx="3" fill="#FFF4E6"></rect>
-              <text x="5" y="14" font-size="9" fill="#92400E" font-family="sans-serif">DHL</text>
-            </svg>
-          </div> -->
+                         <svg width="28" height="20" viewBox="0 0 28 20" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+                            <rect width="28" height="20" rx="3" fill="#FFF4E6"></rect>
+                                <text x="5" y="14" font-size="9" fill="#92400E" font-family="sans-serif">DHL</text>
+                                 </svg>
+                                 </div> -->
 
                                     <div class="ss-info-wrap">
                                         <div class="ss-name-row">
@@ -1723,8 +1737,7 @@
                                     <div class="ss-logo" aria-hidden="true">
                                         <!-- Use Laravel asset() to load the SVG from public/assets/images -->
                                         <img
-                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60
-.svg') }}"
+                                            src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60.svg') }}"
                                             alt="DHL Express logo"
                                             class="ss-logo-img"
                                             width="28"
@@ -1903,6 +1916,7 @@
             e.stopPropagation();
             if (isOpen) closeDropdown();
             else openDropdown();
+
         });
 
         display.addEventListener('keydown', function(e) {
@@ -1966,6 +1980,8 @@
                 }
 
                 closeDropdown();
+            requestRates();
+
                 const ev = new Event('packageChanged', {
                     bubbles: true
                 });
@@ -2048,10 +2064,12 @@
                         totalInput.value = Math.round(sum);
                     }
                 }
+                
                 const hint = document.getElementById('totalWeightHint');
                 if (hint) hint.textContent = Math.round(sum) + ' g';
             }, 80);
         }
+
 
         // ---------- Bundle dropdown handler ----------
         document.querySelectorAll('.bundleProductSelect').forEach(function(sel) {
@@ -2280,168 +2298,529 @@ document.querySelectorAll('.bangleProductSelect').forEach(function(sel) {
     })();
 </script>
 <script src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&libraries=places"></script>
-<!-- <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places"></script> -->
 <script>
+(function(){
     let autocomplete;
+
+    function getComponent(components, type, preferShort = false) {
+        const comp = components.find(c => c.types.includes(type));
+        if (!comp) return '';
+        return preferShort && comp.short_name ? comp.short_name : (comp.long_name || comp.short_name);
+    }
 
     function initAutocomplete() {
         const input = document.getElementById("autocomplete");
+        if (!input) return;
+
+        // prevent multiple inits
+        if (autocomplete) {
+            try { google.maps.event.clearInstanceListeners(autocomplete); } catch(e) {}
+            autocomplete = null;
+        }
 
         autocomplete = new google.maps.places.Autocomplete(input, {
-            fields: [
-                'address_components',
-                'formatted_address',
-                'geometry',
-                'place_id'
-            ],
+            fields: ['address_components','formatted_address','geometry','place_id'],
         });
 
         autocomplete.addListener("place_changed", fillInAddress);
     }
+async function fillInAddress() {
+    if (!autocomplete) return;
+    const place = autocomplete.getPlace();
+    const comp = place.address_components || [];
 
+    const countryLong = getComponent(comp, 'country', false);
+    const countryIso = getComponent(comp, 'country', true); // e.g. 'US'
+    const stateLong = getComponent(comp, 'administrative_area_level_1', false);
+    const stateCode = getComponent(comp, 'administrative_area_level_1', true);
+    const city = getComponent(comp, 'locality', false) || getComponent(comp, 'administrative_area_level_2', false);
+    let postal = getComponent(comp, 'postal_code', false);
 
-    function fillInAddress() {
-        const place = autocomplete.getPlace();
-        let country = '',
-            state = '',
-            city = '',
-            zip = '',
-            address = '',
-            lat = '',
-            lng = '',
-            place_id = '',
-            area = '',
-            sub_area = '';
+    // ✅ If postal code is missing, fetch via reverse geocoding
+    if (!postal && place.geometry) {
+        const lat = place.geometry.location.lat();
+        const lng = place.geometry.location.lng();
 
-        if (place.geometry && place.geometry.location) {
-            lat = place.geometry.location.lat();
-            lng = place.geometry.location.lng();
+        try {
+            const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key={{ config('services.google.maps_api_key') }}`);
+            const data = await res.json();
+            if (data.results?.length) {
+                const postalComp = data.results[0].address_components.find(c => c.types.includes('postal_code'));
+                if (postalComp) {
+                    postal = postalComp.long_name;
+                    console.log('✅ Found postal code via reverse geocoding:', postal);
+                }
+            }
+        } catch (err) {
+            console.error('Postal code lookup failed:', err);
         }
-
-        if (place.place_id) {
-            place_id = place.place_id;
-        }
-
-        place.address_components.forEach((component) => {
-            const types = component.types;
-            if (types.includes("country")) country = component.long_name;
-            if (types.includes("administrative_area_level_1")) state = component.long_name;
-            if (types.includes("administrative_area_level_2")) area = component.long_name;
-            if (types.includes("sublocality") || types.includes("sublocality_level_1")) sub_area = component.long_name;
-            if (types.includes("locality")) city = component.long_name;
-            if (types.includes("postal_code")) zip = component.long_name;
-        });
-
-        address = place.formatted_address || '';
-
-        // Fill inputs
-        document.getElementById("country").value = country;
-        document.getElementById("state").value = state;
-        document.getElementById("city").value = city;
-        document.getElementById("zip").value = zip;
-        document.getElementById("address").value = address;
-        document.getElementById("latitude").value = lat;
-        document.getElementById("longitude").value = lng;
-        document.getElementById("place_id").value = place_id;
-        document.getElementById("area").value = area;
-        document.getElementById("sub_area").value = sub_area;
     }
 
+    const sublocality = getComponent(comp, 'sublocality', false) || getComponent(comp, 'sublocality_level_1', false);
+    const route = getComponent(comp, 'route', false);
+    const street_number = getComponent(comp, 'street_number', false);
+
+    let address1 = '';
+    if (street_number && route) address1 = `${street_number} ${route}`;
+    else address1 = place.formatted_address ? (place.formatted_address.split(',')[0] || '') : '';
+
+    const formatted = place.formatted_address || '';
+    const lat = place.geometry?.location?.lat() || '';
+    const lng = place.geometry?.location?.lng() || '';
+    const place_id = place.place_id || '';
+
+    // ✅ Fill inputs AFTER postal is resolved
+    document.getElementById("country").value = countryLong || '';
+    document.getElementById("country_iso").value = countryIso || '';
+    document.getElementById("state").value = stateLong || '';
+    document.getElementById("state_code").value = stateCode || '';
+    document.getElementById("city").value = city || '';
+    document.getElementById("zip").value = postal || '';
+    document.getElementById("address").value = address1 || formatted || '';
+    document.getElementById("formatted_address").value = formatted || '';
+    document.getElementById("latitude").value = lat;
+    document.getElementById("longitude").value = lng;
+    document.getElementById("place_id").value = place_id;
+    document.getElementById("area").value = sublocality || '';
+    document.getElementById("sub_area").value = '';
+
+    console.log('📦 Final Postal Code:', postal);
+}
+
+//     function fillInAddress() {
+//         if (!autocomplete) return;
+//         const place = autocomplete.getPlace();
+//         const comp = place.address_components || [];
+
+//         const countryLong = getComponent(comp, 'country', false);
+//         const countryIso = getComponent(comp, 'country', true); // e.g. 'US'
+//         const stateLong = getComponent(comp, 'administrative_area_level_1', false);
+//         const stateCode = getComponent(comp, 'administrative_area_level_1', true); // e.g. 'ON','NM'
+//         const city = getComponent(comp, 'locality', false) || getComponent(comp, 'administrative_area_level_2', false);
+//         const postal = getComponent(comp, 'postal_code', false);
+//        window.postalCode = postal;
+//         // ✅ If postal code is missing, try to fetch via reverse geocoding
+// if (!postal && place.geometry) {
+//     const lat = place.geometry.location.lat();
+//     const lng = place.geometry.location.lng();
+    
+//     fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key={{ config('services.google.maps_api_key') }}`)
+//         .then(res => res.json())
+//         .then(data => {
+//             if (data.results?.length) {
+//                 const postalComp = data.results[0].address_components.find(c => c.types.includes('postal_code'));
+//                 if (postalComp) {
+//                     console.log('Found postal code:', postalComp['long_name']);
+//                     console.log('Short name:', postalComp['short_name']);
+//                     window.postalcode = postalComp['long_name'];
+//                 }
+//             }
+//         })
+//         .catch(err => console.error('Postal code lookup failed:', err));
+// }
+// // alert(postalcode);
+//         const sublocality = getComponent(comp, 'sublocality', false) || getComponent(comp, 'sublocality_level_1', false);
+//         const route = getComponent(comp, 'route', false);
+//         const street_number = getComponent(comp, 'street_number', false);
+
+//         // build address1
+//         let address1 = '';
+//         if (street_number && route) address1 = `${street_number} ${route}`;
+//         else address1 = place.formatted_address ? (place.formatted_address.split(',')[0] || '') : '';
+
+//         const formatted = place.formatted_address || '';
+//         const lat = place.geometry && place.geometry.location ? place.geometry.location.lat() : '';
+//         const lng = place.geometry && place.geometry.location ? place.geometry.location.lng() : '';
+//         const place_id = place.place_id || '';
+
+//         // Fill inputs (hidden + visible)
+//         document.getElementById("country").value = countryLong || '';
+//         document.getElementById("country_iso").value = countryIso || '';
+//         document.getElementById("state").value = stateLong || '';
+//         document.getElementById("state_code").value = stateCode || '';
+//         document.getElementById("city").value = city || '';
+//         console.log('Postal Code:', window.postalcode);
+//         // alert('djdj');
+//         document.getElementById("zip").value = window.postalcode;
+//         document.getElementById("address").value = address1 || formatted || '';
+//         document.getElementById("formatted_address").value = formatted || '';
+//         document.getElementById("latitude").value = lat;
+//         document.getElementById("longitude").value = lng;
+//         document.getElementById("place_id").value = place_id;
+//         document.getElementById("area").value = sublocality || '';
+//         document.getElementById("sub_area").value = '';
+//     }
+
     // Pre-fill modal when edit clicked
-    document.getElementById('editAddressBtn').addEventListener('click', function() {
-        const fields = ['first_name', 'last_name', 'address', 'city', 'state', 'country', 'zip', 'phone'];
-        fields.forEach(id => {
-            document.getElementById(id).value = this.dataset[id] || '';
+    const editBtn = document.getElementById('editAddressBtn');
+    if (editBtn) {
+        editBtn.addEventListener('click', function() {
+            // prefer dataset attributes if present; use getAttribute to be safe with underscores
+            const fields = ['first_name','last_name','address','city','state','country','zip','phone','country_iso','state_code','formatted_address','latitude','longitude','place_id','area','sub_area'];
+            fields.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                // try data- attribute: data-first_name etc.
+                const attr = this.getAttribute('data-' + id) || this.getAttribute('data-' + id.replace('_','-')) || '';
+                if (attr) el.value = attr;
+                // if not, leave existing value (so previously filled values remain)
+            });
+            // clear autocomplete input (so place_changed triggers next time)
+            const ac = document.getElementById('autocomplete');
+            if (ac) ac.value = document.getElementById('formatted_address').value || document.getElementById('address').value || '';
         });
-    });
+    }
 
     // Init Google Autocomplete on modal open
     document.addEventListener('shown.bs.modal', function(event) {
-        if (event.target.id === 'editAddressModal') {
+        if (event.target && event.target.id === 'editAddressModal') {
             initAutocomplete();
         }
     });
 
     // Save button -> AJAX
-    document.getElementById("saveAddressBtn").addEventListener("click", function() {
-        const data = {
-            _token: "{{ csrf_token() }}",
-            order_id: document.getElementById("order_id").value,
-            first_name: document.getElementById("first_name").value,
-            last_name: document.getElementById("last_name").value,
-            phone: document.getElementById("phone").value,
-            address: document.getElementById("address").value,
-            city: document.getElementById("city").value,
-            state: document.getElementById("state").value,
-            country: document.getElementById("country").value,
-            postal_code: document.getElementById("zip").value,
-            latitude: document.getElementById("latitude").value,
-            longitude: document.getElementById("longitude").value,
-            place_id: document.getElementById("place_id").value,
-            area: document.getElementById("area").value,
-            sub_area: document.getElementById("sub_area").value,
-        };
+    const saveBtn = document.getElementById("saveAddressBtn");
+    if (saveBtn) {
+        saveBtn.addEventListener("click", function() {
+            const data = {
+                _token: "{{ csrf_token() }}",
+                order_id: document.getElementById("order_id").value,
+                first_name: document.getElementById("first_name").value,
+                last_name: document.getElementById("last_name").value,
+                phone: document.getElementById("phone").value,
+                email: document.getElementById("email") ? document.getElementById("email").value : '',
+                address: document.getElementById("address").value,
+                city: document.getElementById("city").value,
+                state: document.getElementById("state").value,
+                state_code: document.getElementById("state_code").value || '',
+                country: document.getElementById("country").value,
+                country_iso: document.getElementById("country_iso").value || '',
+                postal_code: document.getElementById("zip").value,
+                latitude: document.getElementById("latitude").value,
+                longitude: document.getElementById("longitude").value,
+                place_id: document.getElementById("place_id").value,
+                area: document.getElementById("area").value,
+                sub_area: document.getElementById("sub_area").value,
+                formatted_address: document.getElementById("formatted_address").value || ''
+            };
 
-        console.log("📤 Sending to Laravel:", data);
+            console.log("📤 Sending to Laravel:", data);
 
-        $.ajax({
-            url: "{{ route('update-address') }}",
-            method: "POST",
-            data: data,
-            success: function(res) {
-                console.log("✅ Success:", res);
-                $('#editAddressModal').modal('hide');
-                // toastr.success(res.message);
+            $.ajax({
+                url: "{{ route('update-address') }}",
+                method: "POST",
+                data: data,
+                success: function(res) {
+                    console.log("✅ Success:", res);
+                    $('#editAddressModal').modal('hide');
+                    // toastr.success(res.message);
 
-                const data = res.data.delivery_meta_data || {};
-                const form = $('#editAddressForm');
+                    const saved = res.data.delivery_meta_data || {};
+                    console.log('📦 Saved Address:', saved);
+                    const form = $('#editAddressForm');
 
-                const firstName = form.find('#first_name').val();
-                const lastName = form.find('#last_name').val();
-                const phone = form.find('#phone').val();
+                    const firstName = form.find('#first_name').val();
+                    const lastName = form.find('#last_name').val();
+                    const phone = form.find('#phone').val();
 
-                // Build one-line address
-                const oneLine = [
-                    data.address,
-                    data.city,
-                    data.state_province,
-                    data.country
-                ].filter(Boolean).join(', ');
+                    // Build one-line address
+                    const oneLine = [
+                        saved.address || saved.street || '',
+                        saved.city || '',
+                        saved.state_province || saved.state || '',
+                        saved.country || ''
+                    ].filter(Boolean).join(', ');
 
-                // --- Update the UI dynamically ---
-                const addressBlock = $('.address-block');
-                addressBlock.html(`
-        ${oneLine ? `<p class="mb-1">${oneLine}</p>` : ''}
-        ${data.address ? `<p class="mb-1 text-muted">${data.address}</p>` : ''}
-        ${data.city ? `<p class="mb-1 text-muted">${data.city}${data.state_province ? ', ' + data.state_province : ''}</p>` : ''}
-        ${(data.country || data.country_iso) ? `<p class="mb-0 text-muted">${data.country || ''}${data.country_iso ? ' (' + data.country_iso + ')' : ''}</p>` : ''}
-        ${(firstName || lastName) ? `<p class="mb-1"><strong>${firstName} ${lastName}</strong></p>` : ''}
-        ${phone ? `<p class="mb-0 text-muted">${phone}</p>` : ''}
-           `);
+                    // --- Update the UI dynamically ---
+                    const addressBlock = $('.address-block');
+                    addressBlock.html(`
+                        ${oneLine ? `<p class="mb-1">${oneLine}</p>` : ''}
+                        ${saved.address ? `<p class="mb-1 text-muted">${saved.address}</p>` : ''}
+                        ${saved.city ? `<p class="mb-1 text-muted">${saved.city}${saved.state_province ? ', ' + saved.state_province : ''}</p>` : ''}
+                        ${(saved.country || saved.country_iso) ? `<p class="mb-0 text-muted">${saved.country || ''}${saved.country_iso ? ' (' + saved.country_iso + ')' : ''}</p>` : ''}
+                        ${(firstName || lastName) ? `<p class="mb-1"><strong>${firstName} ${lastName}</strong></p>` : ''}
+                        ${phone ? `<p class="mb-0 text-muted">${phone}</p>` : ''}
+                    `);
 
-const editBtn = document.getElementById('editAddressBtn');
-editBtn.setAttribute('data-address', data.address || '');
-editBtn.setAttribute('data-city', data.city || '');
-editBtn.setAttribute('data-state', data.state_province || '');
-editBtn.setAttribute('data-country', data.country || '');
-editBtn.setAttribute('data-zip', data.postal_code || '');
-editBtn.setAttribute('data-first_name', firstName || '');
-editBtn.setAttribute('data-last_name', lastName || '');
-editBtn.setAttribute('data-phone', phone || '');
+                    // update edit button data attributes (so modal prefill works next time)
+                    const eb = document.getElementById('editAddressBtn');
+                    if (eb) {
+                        eb.setAttribute('data-address', saved.address || saved.street || '');
+                        eb.setAttribute('data-city', saved.city || '');
+                        eb.setAttribute('data-state', saved.state_province || saved.state || '');
+                        eb.setAttribute('data-state_code', saved.province_code || saved.state_code || '');
+                        eb.setAttribute('data-country', saved.country || '');
+                        eb.setAttribute('data-country_iso', saved.country_iso || '');
+                        eb.setAttribute('data-zip', saved.postal_code || '');
+                        eb.setAttribute('data-first_name', firstName || '');
+                        eb.setAttribute('data-last_name', lastName || '');
+                        eb.setAttribute('data-phone', phone || '');
+                        eb.setAttribute('data-place_id', saved.place_id || '');
+                    }
+                      requestRates();
+                },
 
-            },
-
-            error: function(xhr) {
-                // console.error("❌ Error:", xhr.responseJSON);
-                toastr.error(xhr.responseJSON?.message || "Update failed!");
-            }
+                error: function(xhr) {
+                    console.error("❌ Error:", xhr.responseJSON || xhr.responseText);
+                    toastr.error(xhr.responseJSON?.message || "Update failed!");
+                }
+            });
         });
-    });
+    }
+})();
 </script>
 
 
 
+<script>
+    const btnLoad = document.querySelector('#loadShippingRatesBtn'); // create a button or call automatically
+    const container = document.querySelector('.shipping-service-card .ss-options');
+    const selDesc = document.querySelector('.ss-selected-by .ss-sel-desc');
+    const hiddenInput = document.getElementById('selectedShippingService');
+    const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    function collectItems() {
+        const rows = Array.from(document.querySelectorAll('.items-body .item-row'));
+        const items = rows.map(row => {
+            const desc = (row.querySelector('.prod-name') && row.querySelector('.prod-name').textContent.trim()) || 'Item';
+            const qty = Number((row.querySelector('.col-qty') && row.querySelector('.col-qty').textContent.trim()) || 1);
+            // weight field may be input inside .col-weight
+            let weightInput = row.querySelector('.weight-field') || row.querySelector('.bundle-weight-field') || row.querySelector('.bangle-weight-field');
+            let weight = weightInput ? Number(weightInput.value || 0) : 0;
+            // assume currency CAD and a default value per item — ideally you have price in DOM/data attributes
+            let value = Number(row.dataset.price || (row.querySelector('.prod-price') && row.querySelector('.prod-price').textContent.replace(/[^0-9.]/g,'')) || 1);
 
-@endsection
+            return {
+                description: desc,
+                quantity: qty,
+                value: value,
+                currency: "{{ $order->currency ?? 'CAD' }}",
+                country_of_origin: 'CN' // optional: set per product if available
+            };
+        });
+        return items;
+    }
+
+    function collectToAddress() {
+        // Prefer the address block data (server-rendered) — fallback to modal inputs if user edited
+        // Modify selectors to match your inputs; these are examples from your modal
+        const name = (document.querySelector('#first_name')?.value || '{{ $firstName ?? '' }}') + ' ' + (document.querySelector('#last_name')?.value || '{{ $lastName ?? '' }}');
+        return {
+            name: name.trim(),
+            address1: document.querySelector('#address')?.value || '{{ $addr["address"] ?? "" }}',
+            city: document.querySelector('#city')?.value || '{{ $addr["city"] ?? "" }}',
+            province_code: document.querySelector('#state_code')?.value || '{{ $addr["province_code"] ?? "" }}',
+            postal_code: document.querySelector('#zip')?.value || '{{ $addr["postcode"] ?? "" }}',
+            country_code: document.querySelector('#country_iso')?.value || '{{ $addr["country_iso"] ?? $addr["country"] ?? "" }}',
+            phone: document.querySelector('#phone')?.value || '{{ $phone ?? "" }}',
+            email: '{{ $order->email ?? "" }}',
+            is_residential: true
+        };
+    }
+
+function collectPackage() {
+    const sel = document.querySelector('#packageDropdown .package-option[aria-selected="true"]')
+        || document.querySelector('#packageDropdown .package-option.selected')
+        || document.querySelector('#packageDropdown .package-option'); // fallback
+
+    if (!sel) {
+        console.warn("⚠️ No package selected");
+        return { length: 9, width: 12, height: 1, size_unit: 'cm', package_type: 'Parcel' };
+    }
+
+    // Parse "30 × 20 × 15 cm" → ["30", "20", "15"]
+    const dimText = sel.dataset.dim || '';
+    console.log('📦 Selected Package:', dimText);
+    const numbers = dimText.match(/\d+(\.\d+)?/g) || [];
+    const unit = dimText.includes('in') ? 'in' : 'cm';
+
+    const label = sel.dataset.label || '';
+    const typeMap = {
+        'Small flat': 'Parcel',
+        'Sample box': 'Parcel',
+        'Medium box': 'Parcel',
+        'Large box': 'Parcel',
+        'Custom box': 'Parcel'
+    };
+
+    return {
+        length: Number(numbers[0] || 9),
+        width: Number(numbers[1] || 12),
+        height: Number(numbers[2] || 1),
+        size_unit: unit,
+        package_type: typeMap[label] || 'Parcel'
+    };
+}
+
+
+
+ function collectWeight() {
+    const selected = document.querySelector('#packageDropdown .package-option[aria-selected="true"]');
+    let grams = selected ? Number(selected.dataset.wgrams || 0) : 0;
+
+    // If no predefined package weight, fall back to manual input
+    if (grams === 0) {
+        const input = document.getElementById('totalWeightInput');
+        const unitSelect = document.getElementById('totalUnitSelect');
+        let value = Number(input?.value || 100);
+        const unit = unitSelect?.value || 'g';
+
+        // Convert manual input to grams
+        if (unit === 'kg') {
+            grams = value * 1000;
+        } else {
+            grams = value;
+        }
+    }
+
+    // Convert grams → pounds (1 lb = 453.592 g)
+    const lbs = +(grams / 453.592).toFixed(2);
+
+    return { weight: lbs > 0 ? lbs : 0.5, weight_unit: 'lbs' };
+}
+
+
+
+    async function requestRates() {
+        if (!container) return;
+        container.innerHTML = '<div class="loading">Loading shipping options…</div>';
+        const payload = {};
+        payload.to_address = collectToAddress();
+        payload.return_address = null; 
+        const pkg = collectPackage();
+        const wt = collectWeight();
+        payload.weight_unit = wt.weight_unit;
+        payload.weight = wt.weight;
+        payload.length = pkg.length;
+        payload.width = pkg.width;
+        payload.height = pkg.height;
+        payload.size_unit = pkg.size_unit;
+        payload.package_type = pkg.package_type;
+        payload.items = collectItems();
+        payload.signature_confirmation = false;
+        payload.insured = false;
+
+  try {
+    const res = await fetch("{{ route('shipping.rates.post') }}", {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrf
+        },
+        body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!data.success || !data.rates) {
+        container.innerHTML = '<div class="error">No shipping options found.</div>';
+        return;
+    }
+    const optionsHtml = data.rates.map((rate, i) => {
+        const selected = i === 0 ? 'ss-selected' : '';
+        const ariaChecked = i === 0 ? 'true' : 'false';
+        const detailsHidden = i === 0 ? 'false' : 'true';
+        const badge = rate.delivery_days ? `<span class="ss-badge">${rate.delivery_days} days</span>` : '';
+
+        return `
+            <button type="button" role="radio" aria-checked="${ariaChecked}"
+                class="ss-option ${selected}"
+                data-id="${rate.postage_type_id}"
+                data-name="${rate.postage_type}"
+                data-price="${rate.total} ${rate.currency}">
+                <div class="ss-grid">
+                    <div class="ss-logo" aria-hidden="true">
+                        <img src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60.svg') }}"
+                             alt="Carrier logo" class="ss-logo-img"
+                             width="28" height="20" loading="lazy" />
+                    </div>
+                    <div class="ss-info-wrap">
+                        <div class="ss-name-row">
+                            <div class="ss-name">${rate.postage_type}</div>
+                            <div class="ss-price">${rate.total.toFixed(2)} ${rate.currency}</div>
+                        </div>
+                        <div class="ss-meta-row">
+                            ${badge}
+                            <div class="ss-subtext">${rate.trackable ? 'Includes tracking' : 'No tracking'}${rate.add_ons?.length ? ', ' + rate.add_ons.map(a => a.name).join(', ') : ''}</div>
+                        </div>
+                        <div class="ss-details" aria-hidden="${detailsHidden}">
+                            <ul class="ss-check-list">
+                                ${rate.trackable ? '<li><span class="ss-checkmark">✓</span> Tracking</li>' : ''}
+                                ${rate.add_ons?.map(a => `<li><span class="ss-checkmark">✓</span> ${a.name}</li>`).join('') || ''}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </button>`;
+    }).join('');
+
+    container.innerHTML = optionsHtml;
+    initShippingSelector();
+    
+} catch (err) {
+    console.error(err);
+    container.innerHTML = '<div class="error">Failed to load shipping options.</div>';
+}
+    }
+document.addEventListener('DOMContentLoaded', function () {
+
+    requestRates();
+});
+function initShippingSelector() {
+    const container = document.querySelector('.shipping-service-card .ss-options');
+    if (!container) return;
+
+    const options = Array.from(container.querySelectorAll('.ss-option'));
+    const hiddenInput = document.getElementById('selectedShippingService');
+
+    function selectOption(opt) {
+        options.forEach(o => {
+            const isSelected = o === opt;
+            o.classList.toggle('ss-selected', isSelected);
+            o.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+            const details = o.querySelector('.ss-details');
+            if (details) details.setAttribute('aria-hidden', isSelected ? 'false' : 'true');
+        });
+
+        if (hiddenInput) {
+            const name = opt.dataset.name || opt.getAttribute('data-name') || '';
+            hiddenInput.value = name;
+        }
+
+        opt.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    // Default select first one
+    if (options.length > 0) selectOption(options[0]);
+
+    // Click handler
+    container.addEventListener('click', e => {
+        const btn = e.target.closest('.ss-option');
+        if (btn) selectOption(btn);
+    });
+
+    // Keyboard navigation
+    container.addEventListener('keydown', e => {
+        const active = document.activeElement.closest('.ss-option');
+        if (!active) return;
+        const index = options.indexOf(active);
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectOption(active);
+        } else if (['ArrowDown', 'ArrowRight'].includes(e.key)) {
+            e.preventDefault();
+            options[(index + 1) % options.length].focus();
+        } else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) {
+            e.preventDefault();
+            options[(index - 1 + options.length) % options.length].focus();
+        }
+    });
+
+    // Make each focusable
+    options.forEach(o => o.setAttribute('tabindex', '0'));
+}
+
+</script>
+
+
 
 @endsection

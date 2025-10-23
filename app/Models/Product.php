@@ -39,6 +39,7 @@ class Product extends Model
         'images_details',
         'is_pre_order',
         'weight',
+        'weight_unit'
     ];
 
     protected $casts = [

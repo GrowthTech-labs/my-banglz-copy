@@ -416,6 +416,7 @@ class ProductController extends Controller
                 $productData['member_price'] = null;
                 $productData['unavailable_quantity'] = null;
                 $productData['weight'] = null;
+                $productData['weight_unit'] = null;
             } elseif ($banglesCount == 1) {
                 $single = $bangles[0];
                 $productData['color_id'] = $single['color_id'] ?? null;
@@ -426,6 +427,7 @@ class ProductController extends Controller
                 $productData['member_price'] = $single['member_price'] ?? null;
                 $productData['unavailable_quantity'] = $single['unavailable_quantity'] ?? 0;
                 $productData['weight'] = $single['weight'] ?? null;
+                $productData['weight_unit'] = $single['weight_unit'] ?? null;
             }
 
             if (!$request->input('id')) {
@@ -489,6 +491,7 @@ class ProductController extends Controller
                                 'member_price' => $bangle['member_price'] ?? null,
                                 'color_id' => $bangle['color_id'] ?? null,
                                 'weight' => $bangle['weight'] ?? null,
+                                'weight_unit' => $bangle['weight_unit'] ?? null
                             ]);
 
                             $submittedIds[] = $variation->id;
@@ -503,6 +506,7 @@ class ProductController extends Controller
                                 'member_price' => $bangle['member_price'] ?? null,
                                 'color_id' => $bangle['color_id'] ?? null,
                                 'weight' => $bangle['weight'] ?? null,
+                                'weight_unit' => $bangle['weight_unit'] ?? null
                                 
                             ]);
                             $submittedIds[] = $variation->id;
@@ -521,6 +525,7 @@ class ProductController extends Controller
                             'member_price' => $bangle['member_price'] ?? null,
                             'color_id' => $bangle['color_id'] ?? null,
                                 'weight' => $bangle['weight'] ?? null,
+                                'weight_unit' => $bangle['weight_unit'] ?? null
 
                         ]);
 

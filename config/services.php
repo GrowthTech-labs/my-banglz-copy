@@ -44,4 +44,9 @@ return [
             return [(int) $id => (int) $price];
         })
         ->toArray(),
+        'stallion' => [
+    'base_url' => env('STALLION_API_URL', 'https://ship.stallionexpress.ca/api/v4/'),
+    'api_token' => env('STALLION_API_TOKEN'),
+],
+
 ];

@@ -18,6 +18,7 @@ class ProductVariation extends Model
         'member_price',
         'color_id',
         'weight',
+        'weight_unit'
         
     ];
 

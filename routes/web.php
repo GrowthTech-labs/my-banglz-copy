@@ -25,6 +25,7 @@ use App\Http\Controllers\admin\BangleSize;
 use App\Http\Controllers\admin\BoxSize;
 use App\Http\Controllers\admin\CustomersController;
 use App\Http\Controllers\admin\OrderController as AdminOrderController;
+use App\Http\Controllers\admin\ShippingController;
 use App\Http\Controllers\BanglzBox;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\GiftCardController;
@@ -279,6 +280,8 @@ Route::prefix('admin')->group(function () {
     Route::post('bangle-color-store', [BangleColor::class, 'store'])->name('admin.bangle-color.store');
     Route::get('bangle-color-edit/{id}', [BangleColor::class, 'edit'])->name('admin.banglez-color.edit');
     Route::delete('bangle-color-delete/{id}', [BangleColor::class, 'destroy'])->name('admin.bangle-color.delete');
+Route::post('/shipping/rates', [ShippingController::class, 'postRates'])
+    ->name('shipping.rates.post');
 });
 
 Route::get('/shop-all/{slug}/{subcategory?}', [ProductsController::class, 'shopAll'])->name('shop-all');

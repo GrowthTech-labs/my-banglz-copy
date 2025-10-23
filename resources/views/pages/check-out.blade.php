@@ -246,6 +246,12 @@
 <input type="hidden" id="latitude" name="latitude">
 <input type="hidden" id="longitude" name="longitude">
 <input type="hidden" id="country_iso" name="country_iso">
+<input type="hidden" name="formatted_address" id="formatted_address">
+<input type="hidden" name="province_code" id="province_code">
+<input type="hidden" name="place_id" id="place_id">
+<input type="hidden" name="area" id="area">
+<input type="hidden" name="sub_area" id="sub_area">
+
 
 
                             <h1>Payment:</h1>
@@ -660,17 +666,23 @@
                             phone: $('input[name="phone"]').val() || '',
                             email: $('input[name="user_email"]').val() || '',
                         },
-                        delivery_meta_data: {
-                      address: $('#autocomplete').val() || '',   // full selected address
-            country: $('input[name="country"]').val() || '',
-            country_iso: $('input[name="country_iso"]').val() || '',
-            state_province: $('input[name="state"]').val() || '',
-            city: $('input[name="city"]').val() || '',
-            street: $('input[name="street"]').val() || '',
-            postcode: $('input[name="postcode"]').val() || '',
-            latitude: $('input[name="latitude"]').val() || '',
-            longitude: $('input[name="longitude"]').val() || ''
-                        }
+                     delivery_meta_data: {
+    address: $('#autocomplete').val() || '',   // full selected address
+    formatted_address: $('input[name="formatted_address"]').val() || '',
+    street: $('input[name="street"]').val() || '',
+    area: $('input[name="area"]').val() || '',
+    sub_area: $('input[name="sub_area"]').val() || '',
+    city: $('input[name="city"]').val() || '',
+    state_province: $('input[name="state"]').val() || '',
+    province_code: $('input[name="province_code"]').val() || '',
+    country: $('input[name="country"]').val() || '',
+    country_iso: $('input[name="country_iso"]').val() || '',
+    postcode: $('input[name="postcode"]').val() || '',
+    latitude: $('input[name="latitude"]').val() || '',
+    longitude: $('input[name="longitude"]').val() || '',
+    place_id: $('input[name="place_id"]').val() || ''
+}
+
                     };
                 }
 
@@ -1260,38 +1272,130 @@
 
       <script src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&libraries=places"></script>
 <script>
-    function initAutocomplete() {
-        const input = document.getElementById('autocomplete');
-        const autocomplete = new google.maps.places.Autocomplete(input, { types: ['address'] });
+//     function initAutocomplete() {
+//         const input = document.getElementById('autocomplete');
+//         const autocomplete = new google.maps.places.Autocomplete(input, { types: ['address'] });
 
-        autocomplete.setFields(['address_components', 'geometry']);
+//         autocomplete.setFields(['address_components', 'geometry']);
 
-        autocomplete.addListener('place_changed', function() {
-            const place = autocomplete.getPlace();
-            if (!place.address_components) return;
+//         autocomplete.addListener('place_changed', function() {
+//             const place = autocomplete.getPlace();
+//             if (!place.address_components) return;
 
-            let comp = {};
-            place.address_components.forEach(c => {
-                c.types.forEach(t => {
-                    comp[t] = c.long_name;
-                    comp[t + '_short'] = c.short_name;
-                });
+//             let comp = {};
+//             place.address_components.forEach(c => {
+//                 c.types.forEach(t => {
+//                     comp[t] = c.long_name;
+//                     comp[t + '_short'] = c.short_name;
+//                 });
+//             });
+//              window.postalcode= comp['postal_code'];
+//             if (!comp['postal_code'] && place.geometry) {
+//     const lat = place.geometry.location.lat();
+//     const lng = place.geometry.location.lng();
+    
+//     fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key={{ config('services.google.maps_api_key') }}`)
+//         .then(res => res.json())
+//         .then(data => {
+//             if (data.results?.length) {
+//                 const postalComp = data.results[0].address_components.find(c => c.types.includes('postal_code'));
+//                 if (postalComp) {
+//                     console.log('Found postal code:', postalComp['long_name']);
+//                     console.log('Short name:', postalComp['short_name']);
+//                     window.postalcode = postalComp['long_name'];
+//                 }
+//             }
+//         })
+//         .catch(err => console.error('Postal code lookup failed:', err));
+// }
+//             // Fill fields
+//             document.getElementById('country').value   = comp['country'] || '';
+//             document.getElementById('city').value      = comp['locality'] || comp['administrative_area_level_2'] || '';
+//             document.getElementById('state').value     = comp['administrative_area_level_1'] || '';
+//             document.getElementById('postcode').value  = postalcode || '';
+            
+//             document.getElementById('street').value    = (comp['street_number'] ? comp['street_number'] + ' ' : '') + (comp['route'] || '');
+//             document.getElementById('latitude').value  = place.geometry?.location?.lat() || '';
+//             document.getElementById('longitude').value = place.geometry?.location?.lng() || '';
+//             document.getElementById('country_iso').value = comp['country_short'] || '';
+//            // ✅ Added missing ones
+// document.getElementById('formatted_address').value = place.formatted_address || '';
+// document.getElementById('province_code').value     = comp['administrative_area_level_1_short'] || '';
+// document.getElementById('place_id').value          = place.place_id || '';
+// document.getElementById('area').value              = comp['sublocality'] || comp['neighborhood'] || '';
+// document.getElementById('sub_area').value          = comp['sublocality_level_1'] || comp['sublocality_level_2'] || '';
+//             // ✅ Handle Import Duties
+//             handleImportDuties(comp['country_short']);
+//         });
+//     }
+function initAutocomplete() {
+    const input = document.getElementById('autocomplete');
+    const autocomplete = new google.maps.places.Autocomplete(input, { types: ['address'] });
+
+    autocomplete.setFields(['address_components', 'geometry']);
+
+    // ✅ Make callback async so we can use await
+    autocomplete.addListener('place_changed', async function() {
+        const place = autocomplete.getPlace();
+        if (!place.address_components) return;
+
+        let comp = {};
+        place.address_components.forEach(c => {
+            c.types.forEach(t => {
+                comp[t] = c.long_name;
+                comp[t + '_short'] = c.short_name;
             });
-
-            // Fill fields
-            document.getElementById('country').value   = comp['country'] || '';
-            document.getElementById('city').value      = comp['locality'] || comp['administrative_area_level_2'] || '';
-            document.getElementById('state').value     = comp['administrative_area_level_1'] || '';
-            document.getElementById('postcode').value  = comp['postal_code'] || '';
-            document.getElementById('street').value    = (comp['street_number'] ? comp['street_number'] + ' ' : '') + (comp['route'] || '');
-            document.getElementById('latitude').value  = place.geometry?.location?.lat() || '';
-            document.getElementById('longitude').value = place.geometry?.location?.lng() || '';
-            document.getElementById('country_iso').value = comp['country_short'] || '';
-
-            // ✅ Handle Import Duties
-            handleImportDuties(comp['country_short']);
         });
-    }
+
+        // Extract postal
+        let postal = comp['postal_code'] || '';
+        window.postalcode = postal;
+
+        // ✅ Reverse geocode if postal missing
+        if (!postal && place.geometry) {
+            const lat = place.geometry.location.lat();
+            const lng = place.geometry.location.lng();
+
+            try {
+                const res = await fetch(
+                    `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key={{ config('services.google.maps_api_key') }}`
+                );
+                const data = await res.json();
+                if (data.results?.length) {
+                    const postalComp = data.results[0].address_components.find(c => c.types.includes('postal_code'));
+                    if (postalComp) {
+                        postal = postalComp.long_name;
+                        window.postalcode = postal;
+                        console.log('✅ Found postal code via reverse geocoding:', postal);
+                    }
+                }
+            } catch (err) {
+                console.error('Postal code lookup failed:', err);
+            }
+        }
+
+        // ✅ Fill fields only after postal is resolved
+        document.getElementById('country').value = comp['country'] || '';
+        document.getElementById('country_iso').value = comp['country_short'] || '';
+        document.getElementById('state').value = comp['administrative_area_level_1'] || '';
+        document.getElementById('city').value = comp['locality'] || comp['administrative_area_level_2'] || '';
+document.getElementById('province_code').value     = comp['administrative_area_level_1_short'] || '';
+
+        document.getElementById('postcode').value = window.postalcode || '';
+        document.getElementById('street').value = (comp['street_number'] ? comp['street_number'] + ' ' : '') + (comp['route'] || '');
+        document.getElementById('latitude').value = place.geometry?.location?.lat() || '';
+        document.getElementById('longitude').value = place.geometry?.location?.lng() || '';
+
+        // ✅ Optional: log to verify
+        console.log('📦 Final Postal Code:', postal);
+
+        // Optionally call duties handler
+        handleImportDuties(comp['country_short']);
+    });
+}
+
+google.maps.event.addDomListener(window, 'load', initAutocomplete);
+
 
     function handleImportDuties(countryCode) {
         const subtotalEl = document.getElementById('subtotal-amount');
@@ -1361,17 +1465,23 @@ function gatherFormData() {
             phone: $('input[name="phone"]').val()?.trim() || '',
             email: $('input[name="email"]').val()?.trim() || '',
         },
-        delivery_meta_data: {
-            address: $('#autocomplete').val()?.trim() || '',
-            country: $('input[name="country"]').val()?.trim() || '',
-            country_iso: $('input[name="country_iso"]').val()?.trim() || '',
-            state_province: $('input[name="state"]').val()?.trim() || '',
-            city: $('input[name="city"]').val()?.trim() || '',
-            street: $('input[name="street"]').val()?.trim() || '',
-            postcode: $('input[name="postcode"]').val()?.trim() || '',
-            latitude: $('input[name="latitude"]').val()?.trim() || '',
-            longitude: $('input[name="longitude"]').val()?.trim() || ''
-        }
+      delivery_meta_data: {
+    address: $('#autocomplete').val()?.trim() || '',
+    formatted_address: $('input[name="formatted_address"]').val()?.trim() || '',
+    street: $('input[name="street"]').val()?.trim() || '',
+    area: $('input[name="area"]').val()?.trim() || '',
+    sub_area: $('input[name="sub_area"]').val()?.trim() || '',
+    city: $('input[name="city"]').val()?.trim() || '',
+    state_province: $('input[name="state"]').val()?.trim() || '',
+    province_code: $('input[name="province_code"]').val()?.trim() || '',
+    country: $('input[name="country"]').val()?.trim() || '',
+    country_iso: $('input[name="country_iso"]').val()?.trim() || '',
+    postcode: $('input[name="postcode"]').val()?.trim() || '',
+    latitude: $('input[name="latitude"]').val()?.trim() || '',
+    longitude: $('input[name="longitude"]').val()?.trim() || '',
+    place_id: $('input[name="place_id"]').val()?.trim() || ''
+}
+
     };
 }
 </script>
