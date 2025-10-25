@@ -166,6 +166,7 @@ public function updateAddress(Request $request)
     // Persist: prefer array assignment if your Order model casts to array/json
     // If your model doesn't cast, you can use json_encode($deliveryMeta)
     try {
+        // $order->delivery_meta_data->postcode = $validated['postal_code'] ?? null;
         $order->delivery_meta_data = json_encode($deliveryMeta);
         $order->user_meta_data = json_encode($userMeta);
         $order->save();

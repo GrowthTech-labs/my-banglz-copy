@@ -962,10 +962,10 @@
                             <p class="mb-2"><strong>City:</strong> {{ $addr['city'] }}</p>
                             @endif
 
-                            {{-- Street --}}
+                            <!-- {{-- Street --}}
                             @if(!empty($addr['address']) || !empty($addr['line1']))
                             <p class="mb-2"><strong>Street:</strong> {{ $addr['address'] ?? $addr['line1'] ?? '' }}</p>
-                            @endif
+                            @endif -->
 
                             {{-- Postcode --}}
                             @if(!empty($addr['postcode']))

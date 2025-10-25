@@ -1024,7 +1024,7 @@
                             data-city="{{ $addr['city'] ?? '' }}"
                             data-state="{{ $addr['state_province'] ?? '' }}"
                             data-country="{{ $addr['country'] ?? '' }}"
-                            data-zip="{{ $addr['postcode'] ?? '' }}"
+                            data-zip="{{ $addr['postcode'] ?? $addr['postal_code'] ?? '' }}"
                             data-first_name="{{ $firstName }}"
                             data-last_name="{{ $lastName }}"
                             data-phone="{{ $phone }}"
@@ -1777,20 +1777,20 @@
                     <div class="card-body">
                         <div class="summary-row">
                             <div class="text-muted">Subtotal</div>
-                            <div>${{ number_format($order->sub_total ?? 0, 2) }}</div>
+                            <div></div>
                         </div>
 
                         <div class="summary-row">
                             <div class="text-muted">Total</div>
-                            <div>${{ number_format($order->total_amount ?? 0, 2) }} CAD</div>
+                            <div></div>
                         </div>
 
                         <div class="summary-row">
                             <div class="text-muted">Billing conversion</div>
-                            <div class="text-muted small-muted">${{ number_format(($order->billing_conversion_amount ?? $order->total_amount ?? 0) * 0.72, 2) }} USD</div>
+                            <div class="text-muted small-muted"></div>
                         </div>
 
-                        <div class="summary-row" style="border-bottom:0;">
+                        <!-- <div class="summary-row" style="border-bottom:0;">
                             <div>
                                 <label class="small-muted">Shipping date</label>
                                 <select class="form-select form-select-sm">
@@ -1798,7 +1798,7 @@
                                     <option>Tomorrow</option>
                                 </select>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="mt-2">
                             <div class="form-check">
@@ -1806,10 +1806,10 @@
                                 <label class="form-check-label small-muted" for="emailShipping">Email shipping information to customers now</label>
                             </div>
 
-                            <div class="form-check mt-2">
+                            <!-- <div class="form-check mt-2">
                                 <input class="form-check-input" type="checkbox" id="agreeTos">
                                 <label class="form-check-label small-muted" for="agreeTos">I agree to the Shopify Shipping terms of service</label>
-                            </div>
+                            </div> -->
                         </div>
 
                         <div class="mt-3">
@@ -2229,74 +2229,106 @@ document.querySelectorAll('.bangleProductSelect').forEach(function(sel) {
     });
 </script>
 <script>
-    (function() {
-        const container = document.querySelector('.shipping-service-card .ss-options');
-        if (!container) return;
+(function() {
+    const container = document.querySelector('.shipping-service-card .ss-options');
+    if (!container) return;
 
-        const options = Array.from(container.querySelectorAll('.ss-option'));
-        const hiddenInput = document.getElementById('selectedShippingService');
+    const options = Array.from(container.querySelectorAll('.ss-option'));
+    const hiddenInput = document.getElementById('selectedShippingService');
 
-        // helper to select an option
-        function selectOption(opt) {
-            options.forEach(o => {
-                const is = o === opt;
-                o.classList.toggle('ss-selected', is);
-                o.setAttribute('aria-checked', is ? 'true' : 'false');
+    // --- Summary elements ---
+    const summaryCard = document.querySelector('.summary-card');
+    const subtotalEl = summaryCard?.querySelector('.summary-row:nth-child(1) div:last-child');
+    const totalEl = summaryCard?.querySelector('.summary-row:nth-child(2) div:last-child');
+    const conversionEl = summaryCard?.querySelector('.summary-row:nth-child(3) div:last-child');
+    const buyBtn = summaryCard?.querySelector('.btn-buy');
 
-                // set details aria-hidden for screen readers
-                const details = o.querySelector('.ss-details');
-                if (details) details.setAttribute('aria-hidden', is ? 'false' : 'true');
-            });
+    function parseRateData(opt) {
+        // You should attach full rate data in data attributes, e.g.:
+        // data-rate="13.09" data-gst="0" data-pst="0" data-hst="0" data-qst="0" data-duty="0" data-duty-tax="0" data-total="13.09" data-currency="CAD"
+        return {
+            rate: parseFloat(opt.dataset.rate || 0),
+            gst: parseFloat(opt.dataset.gst || 0),
+            pst: parseFloat(opt.dataset.pst || 0),
+            hst: parseFloat(opt.dataset.hst || 0),
+            qst: parseFloat(opt.dataset.qst || 0),
+            duty: parseFloat(opt.dataset.duty || 0),
+            duty_tax: parseFloat(opt.dataset.dutyTax || 0),
+            total: parseFloat(opt.dataset.total || 0),
+            currency: opt.dataset.currency || "CAD",
+        };
+    }
 
-            // update hidden input
-            if (hiddenInput) {
-                const name = opt.dataset.name || opt.getAttribute('data-name') || opt.dataset.id || '';
-                hiddenInput.value = name;
-            }
+    function formatCurrency(amount, currency) {
+        return `${amount.toFixed(2)} ${currency}`;
+    }
 
-            // ensure selected option is in view (optional)
-            opt.scrollIntoView({
-                block: 'nearest',
-                inline: 'nearest'
-            });
+    function updateSummary(opt) {
+        const data = parseRateData(opt);
+        const {
+            rate, gst, pst, hst, qst, duty, duty_tax, total, currency
+        } = data;
+
+        const taxSum = gst + pst + hst + qst + duty + duty_tax;
+        const finalTotal = +(rate + taxSum).toFixed(2);
+
+        // Update Summary Fields
+        if (subtotalEl) subtotalEl.textContent = formatCurrency(rate, currency);
+        if (totalEl) totalEl.textContent = formatCurrency(finalTotal, currency);
+        if (conversionEl) conversionEl.textContent = formatCurrency(total, currency);
+
+        hiddenInput.value = opt.dataset.name || "";
+        if (buyBtn) buyBtn.removeAttribute('disabled');
+    }
+
+    function selectOption(opt) {
+        options.forEach(o => {
+            const is = o === opt;
+            o.classList.toggle('ss-selected', is);
+            o.setAttribute('aria-checked', is ? 'true' : 'false');
+            const details = o.querySelector('.ss-details');
+            if (details) details.setAttribute('aria-hidden', is ? 'false' : 'true');
+        });
+
+        updateSummary(opt);
+        opt.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    // --- Default select first one ---
+    let initially = options.find(o => o.classList.contains('ss-selected')) || options[0];
+    if (initially) selectOption(initially);
+
+    // --- Click handling ---
+    container.addEventListener('click', e => {
+        const btn = e.target.closest('.ss-option');
+        if (!btn) return;
+        selectOption(btn);
+    });
+
+    // --- Keyboard navigation ---
+    container.addEventListener('keydown', e => {
+        const active = document.activeElement.closest('.ss-option');
+        if (!active) return;
+
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectOption(active);
+        } else if (['ArrowDown', 'ArrowRight'].includes(e.key)) {
+            e.preventDefault();
+            const idx = (options.indexOf(active) + 1) % options.length;
+            options[idx].focus();
+        } else if (['ArrowUp', 'ArrowLeft'].includes(e.key)) {
+            e.preventDefault();
+            const idx = (options.indexOf(active) - 1 + options.length) % options.length;
+            options[idx].focus();
         }
+    });
 
-        // initial state: make sure one selected (first) if none
-        let initially = options.find(o => o.classList.contains('ss-selected')) || options[0];
-        if (initially) selectOption(initially);
-
-        // click handling
-        container.addEventListener('click', e => {
-            const btn = e.target.closest('.ss-option');
-            if (!btn) return;
-            selectOption(btn);
-        });
-
-        // keyboard support (Enter/Space), and arrow up/down to move
-        container.addEventListener('keydown', e => {
-            const active = document.activeElement.closest && document.activeElement.closest('.ss-option') ? document.activeElement.closest('.ss-option') : null;
-            if (e.key === 'Enter' || e.key === ' ') {
-                if (active) {
-                    e.preventDefault();
-                    selectOption(active);
-                }
-            } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-                e.preventDefault();
-                let idx = options.indexOf(active);
-                idx = (idx + 1) % options.length;
-                options[idx].focus();
-            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-                e.preventDefault();
-                let idx = options.indexOf(active);
-                idx = (idx <= 0 ? options.length - 1 : idx - 1);
-                options[idx].focus();
-            }
-        });
-
-        // ensure buttons are focusable
-        options.forEach(o => o.setAttribute('tabindex', '0'));
-    })();
+    // --- Accessibility ---
+    options.forEach(o => o.setAttribute('tabindex', '0'));
+})();
 </script>
+
 <script src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&libraries=places"></script>
 <script>
 (function(){
@@ -2387,71 +2419,7 @@ async function fillInAddress() {
     console.log('📦 Final Postal Code:', postal);
 }
 
-//     function fillInAddress() {
-//         if (!autocomplete) return;
-//         const place = autocomplete.getPlace();
-//         const comp = place.address_components || [];
 
-//         const countryLong = getComponent(comp, 'country', false);
-//         const countryIso = getComponent(comp, 'country', true); // e.g. 'US'
-//         const stateLong = getComponent(comp, 'administrative_area_level_1', false);
-//         const stateCode = getComponent(comp, 'administrative_area_level_1', true); // e.g. 'ON','NM'
-//         const city = getComponent(comp, 'locality', false) || getComponent(comp, 'administrative_area_level_2', false);
-//         const postal = getComponent(comp, 'postal_code', false);
-//        window.postalCode = postal;
-//         // ✅ If postal code is missing, try to fetch via reverse geocoding
-// if (!postal && place.geometry) {
-//     const lat = place.geometry.location.lat();
-//     const lng = place.geometry.location.lng();
-    
-//     fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key={{ config('services.google.maps_api_key') }}`)
-//         .then(res => res.json())
-//         .then(data => {
-//             if (data.results?.length) {
-//                 const postalComp = data.results[0].address_components.find(c => c.types.includes('postal_code'));
-//                 if (postalComp) {
-//                     console.log('Found postal code:', postalComp['long_name']);
-//                     console.log('Short name:', postalComp['short_name']);
-//                     window.postalcode = postalComp['long_name'];
-//                 }
-//             }
-//         })
-//         .catch(err => console.error('Postal code lookup failed:', err));
-// }
-// // alert(postalcode);
-//         const sublocality = getComponent(comp, 'sublocality', false) || getComponent(comp, 'sublocality_level_1', false);
-//         const route = getComponent(comp, 'route', false);
-//         const street_number = getComponent(comp, 'street_number', false);
-
-//         // build address1
-//         let address1 = '';
-//         if (street_number && route) address1 = `${street_number} ${route}`;
-//         else address1 = place.formatted_address ? (place.formatted_address.split(',')[0] || '') : '';
-
-//         const formatted = place.formatted_address || '';
-//         const lat = place.geometry && place.geometry.location ? place.geometry.location.lat() : '';
-//         const lng = place.geometry && place.geometry.location ? place.geometry.location.lng() : '';
-//         const place_id = place.place_id || '';
-
-//         // Fill inputs (hidden + visible)
-//         document.getElementById("country").value = countryLong || '';
-//         document.getElementById("country_iso").value = countryIso || '';
-//         document.getElementById("state").value = stateLong || '';
-//         document.getElementById("state_code").value = stateCode || '';
-//         document.getElementById("city").value = city || '';
-//         console.log('Postal Code:', window.postalcode);
-//         // alert('djdj');
-//         document.getElementById("zip").value = window.postalcode;
-//         document.getElementById("address").value = address1 || formatted || '';
-//         document.getElementById("formatted_address").value = formatted || '';
-//         document.getElementById("latitude").value = lat;
-//         document.getElementById("longitude").value = lng;
-//         document.getElementById("place_id").value = place_id;
-//         document.getElementById("area").value = sublocality || '';
-//         document.getElementById("sub_area").value = '';
-//     }
-
-    // Pre-fill modal when edit clicked
     const editBtn = document.getElementById('editAddressBtn');
     if (editBtn) {
         editBtn.addEventListener('click', function() {
@@ -2594,22 +2562,21 @@ async function fillInAddress() {
                 quantity: qty,
                 value: value,
                 currency: "{{ $order->currency ?? 'CAD' }}",
-                country_of_origin: 'CN' // optional: set per product if available
+                country_of_origin: 'CA',
+                hs_code: '7117907500' 
             };
         });
         return items;
     }
 
     function collectToAddress() {
-        // Prefer the address block data (server-rendered) — fallback to modal inputs if user edited
-        // Modify selectors to match your inputs; these are examples from your modal
-        const name = (document.querySelector('#first_name')?.value || '{{ $firstName ?? '' }}') + ' ' + (document.querySelector('#last_name')?.value || '{{ $lastName ?? '' }}');
+       const name = (document.querySelector('#first_name')?.value || '{{ $firstName ?? '' }}') + ' ' + (document.querySelector('#last_name')?.value || '{{ $lastName ?? '' }}');
         return {
             name: name.trim(),
             address1: document.querySelector('#address')?.value || '{{ $addr["address"] ?? "" }}',
             city: document.querySelector('#city')?.value || '{{ $addr["city"] ?? "" }}',
             province_code: document.querySelector('#state_code')?.value || '{{ $addr["province_code"] ?? "" }}',
-            postal_code: document.querySelector('#zip')?.value || '{{ $addr["postcode"] ?? "" }}',
+            postal_code: document.querySelector('#zip')?.value || '{{ $addr["postcode"] ?? $addr["postal_codes"] ?? "" }}' ,
             country_code: document.querySelector('#country_iso')?.value || '{{ $addr["country_iso"] ?? $addr["country"] ?? "" }}',
             phone: document.querySelector('#phone')?.value || '{{ $phone ?? "" }}',
             email: '{{ $order->email ?? "" }}',
@@ -2681,86 +2648,138 @@ function collectPackage() {
 
 
     async function requestRates() {
-        if (!container) return;
-        container.innerHTML = '<div class="loading">Loading shipping options…</div>';
-        const payload = {};
-        payload.to_address = collectToAddress();
-        payload.return_address = null; 
-        const pkg = collectPackage();
-        const wt = collectWeight();
-        payload.weight_unit = wt.weight_unit;
-        payload.weight = wt.weight;
-        payload.length = pkg.length;
-        payload.width = pkg.width;
-        payload.height = pkg.height;
-        payload.size_unit = pkg.size_unit;
-        payload.package_type = pkg.package_type;
-        payload.items = collectItems();
-        payload.signature_confirmation = false;
-        payload.insured = false;
+    if (!container) return;
+    container.innerHTML = '<div class="loading">Loading shipping options…</div>';
 
-  try {
-    const res = await fetch("{{ route('shipping.rates.post') }}", {
-        method: 'POST',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': csrf
-        },
-        body: JSON.stringify(payload)
-    });
+    const payload = {};
+    payload.to_address = collectToAddress();
+    payload.return_address = null;
+    const pkg = collectPackage();
+    const wt = collectWeight();
+    payload.weight_unit = wt.weight_unit;
+    payload.weight = wt.weight;
+    payload.length = pkg.length;
+    payload.width = pkg.width;
+    payload.height = pkg.height;
+    payload.size_unit = pkg.size_unit;
+    payload.package_type = pkg.package_type;
+    payload.items = collectItems();
+    payload.signature_confirmation = false;
+    payload.insured = false;
 
-    const data = await res.json();
-    if (!data.success || !data.rates) {
-        container.innerHTML = '<div class="error">No shipping options found.</div>';
-        return;
+    try {
+        const res = await fetch("{{ route('shipping.rates.post') }}", {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!data.success || !data.rates?.length) {
+            container.innerHTML = '<div class="error">No shipping options found.</div>';
+            return;
+        }
+
+        // --- Build HTML for rates ---
+        const optionsHtml = data.rates.map((rate, i) => {
+            const selected = i === 0 ? 'ss-selected' : '';
+            const ariaChecked = i === 0 ? 'true' : 'false';
+            const detailsHidden = i === 0 ? 'false' : 'true';
+            const badge = rate.delivery_days ? `<span class="ss-badge">${rate.delivery_days} days</span>` : '';
+
+            return `
+                <button type="button" role="radio" aria-checked="${ariaChecked}"
+                    class="ss-option ${selected}"
+                    data-id="${rate.postage_type_id || ''}"
+                    data-name="${rate.postage_type || ''}"
+                    data-rate="${rate.rate || 0}"
+                    data-gst="${rate.gst || 0}"
+                    data-pst="${rate.pst || 0}"
+                    data-hst="${rate.hst || 0}"
+                    data-qst="${rate.qst || 0}"
+                    data-duty="${rate.duty || 0}"
+                    data-duty-tax="${rate.duty_tax || 0}"
+                    data-total="${rate.total || 0}"
+                    data-currency="${rate.currency || 'CAD'}">
+                    <div class="ss-grid">
+                        <div class="ss-logo" aria-hidden="true">
+                            <img src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60.svg') }}"
+                                 alt="Carrier logo" class="ss-logo-img"
+                                 width="28" height="20" loading="lazy" />
+                        </div>
+                        <div class="ss-info-wrap">
+                            <div class="ss-name-row">
+                                <div class="ss-name">${rate.postage_type}</div>
+                                <div class="ss-price">${rate.total.toFixed(2)} ${rate.currency}</div>
+                            </div>
+                            <div class="ss-meta-row">
+                                ${badge}
+                                <div class="ss-subtext">
+                                    ${rate.trackable ? 'Includes tracking' : 'No tracking'}
+                                    ${rate.add_ons?.length ? ', ' + rate.add_ons.map(a => a.name).join(', ') : ''}
+                                </div>
+                            </div>
+                            <div class="ss-details" aria-hidden="${detailsHidden}">
+                                <ul class="ss-check-list">
+                                    ${rate.trackable ? '<li><span class="ss-checkmark">✓</span> Tracking</li>' : ''}
+                                    ${rate.add_ons?.map(a => `<li><span class="ss-checkmark">✓</span> ${a.name}</li>`).join('') || ''}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </button>`;
+        }).join('');
+
+        container.innerHTML = optionsHtml;
+
+        // --- Initialize selection + summary updates ---
+        initShippingSelector();
+
+        // --- Automatically select first rate ---
+        const firstRate = data.rates[0];
+        if (firstRate) {
+            window.selectedRate = firstRate;
+            updateSummaryCard(firstRate);
+            enableBuyButton(firstRate);
+        }
+
+    } catch (err) {
+        console.error(err);
+        container.innerHTML = '<div class="error">Failed to load shipping options.</div>';
     }
-    const optionsHtml = data.rates.map((rate, i) => {
-        const selected = i === 0 ? 'ss-selected' : '';
-        const ariaChecked = i === 0 ? 'true' : 'false';
-        const detailsHidden = i === 0 ? 'false' : 'true';
-        const badge = rate.delivery_days ? `<span class="ss-badge">${rate.delivery_days} days</span>` : '';
-
-        return `
-            <button type="button" role="radio" aria-checked="${ariaChecked}"
-                class="ss-option ${selected}"
-                data-id="${rate.postage_type_id}"
-                data-name="${rate.postage_type}"
-                data-price="${rate.total} ${rate.currency}">
-                <div class="ss-grid">
-                    <div class="ss-logo" aria-hidden="true">
-                        <img src="{{ asset('assets/images/carrier-canada-post-BHstWYmP7K60.svg') }}"
-                             alt="Carrier logo" class="ss-logo-img"
-                             width="28" height="20" loading="lazy" />
-                    </div>
-                    <div class="ss-info-wrap">
-                        <div class="ss-name-row">
-                            <div class="ss-name">${rate.postage_type}</div>
-                            <div class="ss-price">${rate.total.toFixed(2)} ${rate.currency}</div>
-                        </div>
-                        <div class="ss-meta-row">
-                            ${badge}
-                            <div class="ss-subtext">${rate.trackable ? 'Includes tracking' : 'No tracking'}${rate.add_ons?.length ? ', ' + rate.add_ons.map(a => a.name).join(', ') : ''}</div>
-                        </div>
-                        <div class="ss-details" aria-hidden="${detailsHidden}">
-                            <ul class="ss-check-list">
-                                ${rate.trackable ? '<li><span class="ss-checkmark">✓</span> Tracking</li>' : ''}
-                                ${rate.add_ons?.map(a => `<li><span class="ss-checkmark">✓</span> ${a.name}</li>`).join('') || ''}
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </button>`;
-    }).join('');
-
-    container.innerHTML = optionsHtml;
-    initShippingSelector();
-    
-} catch (err) {
-    console.error(err);
-    container.innerHTML = '<div class="error">Failed to load shipping options.</div>';
 }
-    }
+
+/**
+ * Updates the Summary Card when a rate is selected
+ */
+function updateSummaryCard(rate) {
+    const subtotalEl = document.querySelector('.summary-row:nth-child(1) div:last-child');
+    const totalEl = document.querySelector('.summary-row:nth-child(2) div:last-child');
+    const billingEl = document.querySelector('.summary-row:nth-child(3) div:last-child');
+
+    const currency = rate.currency || 'CAD';
+    const subtotal = parseFloat(rate.rate || 0);
+    const tax = (parseFloat(rate.gst || 0) + parseFloat(rate.pst || 0) + parseFloat(rate.hst || 0) + parseFloat(rate.qst || 0) + parseFloat(rate.duty || 0) + parseFloat(rate.duty_tax || 0));
+    const total = parseFloat(rate.total || subtotal + tax);
+
+    subtotalEl.textContent = `${subtotal.toFixed(2)} ${currency}`;
+    totalEl.textContent = `${(subtotal + tax).toFixed(2)} ${currency}`;
+    billingEl.textContent = `${total.toFixed(2)} ${currency}`;
+}
+
+/**
+ * Enable the Buy Label button and store selected rate
+ */
+function enableBuyButton(rate) {
+    const btn = document.querySelector('.btn-buy');
+    btn.disabled = false;
+    btn.title = `Buy ${rate.postage_type} Label — ${rate.total.toFixed(2)} ${rate.currency}`;
+    window.selectedRate = rate;
+}
 document.addEventListener('DOMContentLoaded', function () {
 
     requestRates();
