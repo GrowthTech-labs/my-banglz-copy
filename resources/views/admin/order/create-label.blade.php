@@ -2354,7 +2354,7 @@ document.querySelectorAll('.bangleProductSelect').forEach(function(sel) {
         }
 
         autocomplete = new google.maps.places.Autocomplete(input, {
-            fields: ['address_components','formatted_address','geometry','place_id'],
+            fields: ['address_components','formatted_address','geometry','place_id',],
         });
 
         autocomplete.addListener("place_changed", fillInAddress);
@@ -2362,6 +2362,7 @@ document.querySelectorAll('.bangleProductSelect').forEach(function(sel) {
 async function fillInAddress() {
     if (!autocomplete) return;
     const place = autocomplete.getPlace();
+    console.log('Selected Place:', place);
     const comp = place.address_components || [];
 
     // Extract main fields
@@ -2370,31 +2371,52 @@ async function fillInAddress() {
     const stateLong = getComponent(comp, 'administrative_area_level_1', false);
     const stateCode = getComponent(comp, 'administrative_area_level_1', true);
     const city = getComponent(comp, 'locality', false) || getComponent(comp, 'administrative_area_level_2', false);
+    
     let postal = getComponent(comp, 'postal_code', false);
-
+console.log('Selected Adress:', comp['postal_code'] || '');
     // Fallback: get postal code by reverse geocoding if missing
-    if ((!postal || postal === '') && place.geometry) {
-        const lat = place.geometry.location.lat();
-        const lng = place.geometry.location.lng();
+  if (!postal && place.geometry) {
+    const lat = place.geometry.location.lat();
+    const lng = place.geometry.location.lng();
 
-        try {
-            const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key={{ config('services.google.maps_api_key') }}`);
-            const data = await res.json();
+    try {
+        // Try Google Reverse Geocoding first
+        const googleRes = await fetch(
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key={{ config('services.google.maps_api_key') }}`
+        );
+        const googleData = await googleRes.json();
 
-            if (data.results?.length) {
-                for (const r of data.results) {
-                    const postalComp = r.address_components.find(c => c.types.includes('postal_code'));
-                    if (postalComp) {
-                        postal = postalComp.long_name;
-                        console.log('✅ Found postal code via reverse geocoding:', postal);
-                        break;
-                    }
+        if (googleData.results?.length) {
+            for (const r of googleData.results) {
+                const postalComp = r.address_components.find(c => c.types.includes('postal_code'));
+                if (postalComp) {
+                    postal = postalComp.long_name;
+                    console.log('✅ Found postal code via Google reverse geocoding:', postal);
+                    break;
                 }
             }
-        } catch (err) {
-            console.error('Postal code lookup failed:', err);
         }
+
+        // 🔸 If still no postal code, use Nominatim (OpenStreetMap)
+        if (!postal) {
+            const nominatimRes = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+                { headers: { 'User-Agent': 'MyLaravelApp/1.0 (tahir@example.com)' } }
+            );
+            const nominatimData = await nominatimRes.json();
+
+            if (nominatimData?.address?.postcode) {
+                postal = nominatimData.address.postcode;
+                console.log('✅ Found postal code via Nominatim:', postal);
+            } else {
+                console.warn('⚠️ No postal code found via Nominatim either.');
+            }
+        }
+    } catch (err) {
+        console.error('Postal code lookup failed:', err);
     }
+}
+
 
     const finalAddress = {
         city: city || '',
@@ -2402,7 +2424,8 @@ async function fillInAddress() {
         postal_code: postal || '',
         country_code: countryIso || ''
     };
-
+   console.log('Latitude:', place.geometry.location.lat());
+    console.log('Longitude:', place.geometry.location.lng());
     console.log("📦 Final destination:", finalAddress);
 
     // Fill your form fields
@@ -2410,6 +2433,13 @@ async function fillInAddress() {
     document.getElementById("state_code").value = finalAddress.province_code;
     document.getElementById("zip").value = finalAddress.postal_code;
     document.getElementById("country_iso").value = finalAddress.country_code;
+    document.getElementById("address").value = place.formatted_address;
+    document.getElementById("latitude").value = place.geometry.location.lat();
+    document.getElementById("longitude").value = place.geometry.location.lng();
+    document.getElementById("country").value = countryLong;
+    document.getElementById("state").value = stateLong;
+    document.getElementById("autocomplete").value = place.formatted_address;
+    document.getElementById("formatted_address").value = place.formatted_address;
 
     // (Optional) store as JSON if you need in hidden field
     const destField = document.getElementById("to_address_json");
@@ -2522,6 +2552,9 @@ async function fillInAddress() {
                         eb.setAttribute('data-last_name', lastName || '');
                         eb.setAttribute('data-phone', phone || '');
                         eb.setAttribute('data-place_id', saved.place_id || '');
+                        eb.setAttribute('data-area', saved.area || '');
+                        eb.setAttribute('data-sub_area', saved.sub_area || '');
+                        eb.setAttribute('data-formatted_address', saved.formatted_address || '');
                     }
                       requestRates();
                 },

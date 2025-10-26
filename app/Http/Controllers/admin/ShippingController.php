@@ -88,7 +88,7 @@ class ShippingController extends Controller
 
         $validated = $request->validate([
             'to_address.name' => 'required|string',
-            'to_address.address1' => 'required|string',
+            'to_address.address1' => 'nullable|string',
             'to_address.city' => 'required|string',
             'to_address.postal_code' => 'nullable|string',
             'to_address.country_code' => 'required|string',
@@ -110,7 +110,7 @@ class ShippingController extends Controller
             'items.*.value' => 'required|numeric|min:0',
             'items.*.currency' => 'required|string|in:USD,CAD',
         ]);
-$validated['package_contents'] = $validated['package_contents'] ?? 'Merchandise';
+        $validated['package_contents'] = $validated['package_contents'] ?? 'Merchandise';
 
         // ✅ Always use jewellery defaults
         foreach ($validated['items'] as &$item) {
@@ -123,7 +123,7 @@ $validated['package_contents'] = $validated['package_contents'] ?? 'Merchandise'
         $payload = [
             'to_address' => [
                 'name' => $validated['to_address']['name'],
-                'address1' => $validated['to_address']['address1'],
+                // 'address1' => $validated['to_address']['address1'],
                 'city' => $validated['to_address']['city'],
                 'province_code' => $validated['to_address']['province_code'] ?? null,
                 'postal_code' => $validated['to_address']['postal_code'] ?? null,
