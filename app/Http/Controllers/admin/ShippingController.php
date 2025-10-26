@@ -83,97 +83,98 @@ class ShippingController extends Controller
         }
     }
 
- public function CreateLabel(Request $request)
-{
-    $validated = $request->validate([
-        'to_address.name' => 'required|string',
-        'to_address.address1' => 'required|string',
-        'to_address.city' => 'required|string',
-        'to_address.postal_code' => 'nullable|string',
-        'to_address.country_code' => 'required|string',
-        'to_address.province_code' => 'nullable|string',
-        'to_address.phone' => 'nullable|string',
-        'to_address.email' => 'nullable|email',
-        'weight' => 'required|numeric',
-        'weight_unit' => 'required|string',
-        'length' => 'required|numeric|min:0.01',
-        'width' => 'required|numeric|min:0.01',
-        'height' => 'required|numeric|min:0.01',
-        'size_unit' => 'nullable|string|in:cm,in',
-        'package_type' => 'required|string',
-        'postage_type' => 'required|string',
-        'package_contents' => 'nullable|string|default:Merchandise',
-        'items' => 'required|array|min:1',
-        'items.*.description' => 'required|string',
-        'items.*.quantity' => 'required|integer|min:1',
-        'items.*.value' => 'required|numeric|min:0',
-        'items.*.currency' => 'required|string|in:USD,CAD',
-    ]);
+    public function BuyLabel(Request $request)
+    {
 
-    // ✅ Always use jewellery defaults
-    foreach ($validated['items'] as &$item) {
-        $item['country_of_origin'] = 'CA';
-        $item['hs_code'] = '7117907500';
-        $item['description'] = $item['description'] ?? 'Jewellery';
-    }
+        $validated = $request->validate([
+            'to_address.name' => 'required|string',
+            'to_address.address1' => 'required|string',
+            'to_address.city' => 'required|string',
+            'to_address.postal_code' => 'nullable|string',
+            'to_address.country_code' => 'required|string',
+            'to_address.province_code' => 'nullable|string',
+            'to_address.phone' => 'nullable|string',
+            'to_address.email' => 'nullable|email',
+            'weight' => 'required|numeric',
+            'weight_unit' => 'required|string',
+            'length' => 'required|numeric|min:0.01',
+            'width' => 'required|numeric|min:0.01',
+            'height' => 'required|numeric|min:0.01',
+            'size_unit' => 'nullable|string|in:cm,in',
+            'package_type' => 'required|string',
+            'postage_type' => 'required|string',
+            'package_contents' => 'nullable|string',
+            'items' => 'required|array|min:1',
+            'items.*.description' => 'required|string',
+            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.value' => 'required|numeric|min:0',
+            'items.*.currency' => 'required|string|in:USD,CAD',
+        ]);
+$validated['package_contents'] = $validated['package_contents'] ?? 'Merchandise';
 
-    // ✅ Build payload
-    $payload = [
-        'to_address' => [
-            'name' => $validated['to_address']['name'],
-            'address1' => $validated['to_address']['address1'],
-            'city' => $validated['to_address']['city'],
-            'province_code' => $validated['to_address']['province_code'] ?? null,
-            'postal_code' => $validated['to_address']['postal_code'] ?? null,
-            'country_code' => $validated['to_address']['country_code'],
-            'phone' => $validated['to_address']['phone'] ?? '0000000000',
-            'email' => $validated['to_address']['email'] ?? 'no-reply@banglez.ca',
-            'is_residential' => true,
-        ],
-        'weight_unit' => $validated['weight_unit'],
-        'weight' => (float) $validated['weight'],
-        'length' => (float) $validated['length'],
-        'width' => (float) $validated['width'],
-        'height' => (float) $validated['height'],
-        'size_unit' => $validated['size_unit'] ?? 'cm',
-        'package_type' => $validated['package_type'],
-        'package_contents' => $validated['package_contents'] ?? 'Jewellery',
-        'items' => $validated['items'],
-        'postage_type' => $validated['postage_type'],
-    ];
-
-    // ✅ Stallion Mock URL
-    $base = 'https://stallionexpress.redocly.app/_mock/stallionexpress-v4';
-    $token = env('STALLION_API_TOKEN');
-
-    try {
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $token,
-            'Accept' => 'application/json',
-            'Content-Type' => 'application/json',
-            'Idempotency-Key' => uniqid('label_', true),
-        ])->retry(3, 5000)
-          ->post($base . '/shipments', $payload);
-
-        $data = $response->json();
-
-        if (!$response->successful()) {
-            return response()->json([
-                'success' => false,
-                'errors' => $data['errors'] ?? ['Failed to create label'],
-            ], $response->status());
+        // ✅ Always use jewellery defaults
+        foreach ($validated['items'] as &$item) {
+            $item['country_of_origin'] = 'CA';
+            $item['hs_code'] = '7117907500';
+            $item['description'] = $item['description'] ?? 'Jewellery';
         }
 
-        return response()->json([
-            'success' => true,
-            'shipment' => $data,
-        ]);
-    } catch (\Throwable $e) {
-        return response()->json([
-            'success' => false,
-            'errors' => [$e->getMessage()],
-        ], 500);
-    }
-}
+        // ✅ Build payload
+        $payload = [
+            'to_address' => [
+                'name' => $validated['to_address']['name'],
+                'address1' => $validated['to_address']['address1'],
+                'city' => $validated['to_address']['city'],
+                'province_code' => $validated['to_address']['province_code'] ?? null,
+                'postal_code' => $validated['to_address']['postal_code'] ?? null,
+                'country_code' => $validated['to_address']['country_code'],
+                'phone' => $validated['to_address']['phone'] ?? '0000000000',
+                'email' => $validated['to_address']['email'] ?? 'no-reply@banglez.ca',
+                'is_residential' => true,
+            ],
+            'weight_unit' => $validated['weight_unit'],
+            'weight' => (float) $validated['weight'],
+            'length' => (float) $validated['length'],
+            'width' => (float) $validated['width'],
+            'height' => (float) $validated['height'],
+            'size_unit' => $validated['size_unit'] ?? 'cm',
+            'package_type' => $validated['package_type'],
+            'package_contents' => $validated['package_contents'] ?? 'Jewellery',
+            'items' => $validated['items'],
+            'postage_type' => $validated['postage_type'],
+        ];
+        // dd($payload);
+        // ✅ Stallion Mock URL
+        $base = 'https://stallionexpress.redocly.app/_mock/stallionexpress-v4';
+        $token = env('STALLION_API_TOKEN');
 
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $token,
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'Idempotency-Key' => uniqid('label_', true),
+            ])->retry(3, 5000)
+                ->post($base . '/shipments', $payload);
+
+            $data = $response->json();
+
+            if (!$response->successful()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $data['errors'] ?? ['Failed to create label'],
+                ], $response->status());
+            }
+
+            return response()->json([
+                'success' => true,
+                'shipment' => $data,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'errors' => [$e->getMessage()],
+            ], 500);
+        }
+    }
 }

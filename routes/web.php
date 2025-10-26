@@ -282,6 +282,7 @@ Route::prefix('admin')->group(function () {
     Route::delete('bangle-color-delete/{id}', [BangleColor::class, 'destroy'])->name('admin.bangle-color.delete');
 Route::post('/shipping/rates', [ShippingController::class, 'postRates'])
     ->name('shipping.rates.post');
+    Route::post('/buy/shipping/rates', [ShippingController::class, 'BuyLabel'])->name('buy.shipping.rates.post');
 });
 
 Route::get('/shop-all/{slug}/{subcategory?}', [ProductsController::class, 'shopAll'])->name('shop-all');

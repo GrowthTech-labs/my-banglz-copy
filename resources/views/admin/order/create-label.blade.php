@@ -1813,7 +1813,10 @@
                         </div>
 
                         <div class="mt-3">
-                            <button class="btn-buy" disabled title="Buy shipping label (disabled)">Buy shipping label</button>
+                            <!-- <button class="btn-buy" disabled title="Buy shipping label (disabled)">Buy shipping label</button> -->
+                                           <button type="button" class="btn-buy" onclick="buyShippingLabel()" disabled>
+    Buy Shipping Label
+</button>
                         </div>
                     </div>
                 </div>
@@ -2361,26 +2364,31 @@ async function fillInAddress() {
     const place = autocomplete.getPlace();
     const comp = place.address_components || [];
 
+    // Extract main fields
     const countryLong = getComponent(comp, 'country', false);
-    const countryIso = getComponent(comp, 'country', true); // e.g. 'US'
+    const countryIso = getComponent(comp, 'country', true);
     const stateLong = getComponent(comp, 'administrative_area_level_1', false);
     const stateCode = getComponent(comp, 'administrative_area_level_1', true);
     const city = getComponent(comp, 'locality', false) || getComponent(comp, 'administrative_area_level_2', false);
     let postal = getComponent(comp, 'postal_code', false);
 
-    // ✅ If postal code is missing, fetch via reverse geocoding
-    if (!postal && place.geometry) {
+    // Fallback: get postal code by reverse geocoding if missing
+    if ((!postal || postal === '') && place.geometry) {
         const lat = place.geometry.location.lat();
         const lng = place.geometry.location.lng();
 
         try {
             const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key={{ config('services.google.maps_api_key') }}`);
             const data = await res.json();
+
             if (data.results?.length) {
-                const postalComp = data.results[0].address_components.find(c => c.types.includes('postal_code'));
-                if (postalComp) {
-                    postal = postalComp.long_name;
-                    console.log('✅ Found postal code via reverse geocoding:', postal);
+                for (const r of data.results) {
+                    const postalComp = r.address_components.find(c => c.types.includes('postal_code'));
+                    if (postalComp) {
+                        postal = postalComp.long_name;
+                        console.log('✅ Found postal code via reverse geocoding:', postal);
+                        break;
+                    }
                 }
             }
         } catch (err) {
@@ -2388,36 +2396,26 @@ async function fillInAddress() {
         }
     }
 
-    const sublocality = getComponent(comp, 'sublocality', false) || getComponent(comp, 'sublocality_level_1', false);
-    const route = getComponent(comp, 'route', false);
-    const street_number = getComponent(comp, 'street_number', false);
+    const finalAddress = {
+        city: city || '',
+        province_code: stateCode || '',
+        postal_code: postal || '',
+        country_code: countryIso || ''
+    };
 
-    let address1 = '';
-    if (street_number && route) address1 = `${street_number} ${route}`;
-    else address1 = place.formatted_address ? (place.formatted_address.split(',')[0] || '') : '';
+    console.log("📦 Final destination:", finalAddress);
 
-    const formatted = place.formatted_address || '';
-    const lat = place.geometry?.location?.lat() || '';
-    const lng = place.geometry?.location?.lng() || '';
-    const place_id = place.place_id || '';
+    // Fill your form fields
+    document.getElementById("city").value = finalAddress.city;
+    document.getElementById("state_code").value = finalAddress.province_code;
+    document.getElementById("zip").value = finalAddress.postal_code;
+    document.getElementById("country_iso").value = finalAddress.country_code;
 
-    // ✅ Fill inputs AFTER postal is resolved
-    document.getElementById("country").value = countryLong || '';
-    document.getElementById("country_iso").value = countryIso || '';
-    document.getElementById("state").value = stateLong || '';
-    document.getElementById("state_code").value = stateCode || '';
-    document.getElementById("city").value = city || '';
-    document.getElementById("zip").value = postal || '';
-    document.getElementById("address").value = address1 || formatted || '';
-    document.getElementById("formatted_address").value = formatted || '';
-    document.getElementById("latitude").value = lat;
-    document.getElementById("longitude").value = lng;
-    document.getElementById("place_id").value = place_id;
-    document.getElementById("area").value = sublocality || '';
-    document.getElementById("sub_area").value = '';
-
-    console.log('📦 Final Postal Code:', postal);
+    // (Optional) store as JSON if you need in hidden field
+    const destField = document.getElementById("to_address_json");
+    if (destField) destField.value = JSON.stringify(finalAddress);
 }
+
 
 
     const editBtn = document.getElementById('editAddressBtn');
@@ -2571,12 +2569,13 @@ async function fillInAddress() {
 
     function collectToAddress() {
        const name = (document.querySelector('#first_name')?.value || '{{ $firstName ?? '' }}') + ' ' + (document.querySelector('#last_name')?.value || '{{ $lastName ?? '' }}');
-        return {
+      console.log('{{ $addr["address"] ?? "" }}');
+       return {
             name: name.trim(),
             address1: document.querySelector('#address')?.value || '{{ $addr["address"] ?? "" }}',
             city: document.querySelector('#city')?.value || '{{ $addr["city"] ?? "" }}',
             province_code: document.querySelector('#state_code')?.value || '{{ $addr["province_code"] ?? "" }}',
-            postal_code: document.querySelector('#zip')?.value || '{{ $addr["postcode"] ?? $addr["postal_codes"] ?? "" }}' ,
+            postal_code: document.querySelector('#zip')?.value || '{{ $addr["postcode"] ?? $addr["postal_code"] ?? "" }}' ,
             country_code: document.querySelector('#country_iso')?.value || '{{ $addr["country_iso"] ?? $addr["country"] ?? "" }}',
             phone: document.querySelector('#phone')?.value || '{{ $phone ?? "" }}',
             email: '{{ $order->email ?? "" }}',
@@ -2837,6 +2836,73 @@ function initShippingSelector() {
     // Make each focusable
     options.forEach(o => o.setAttribute('tabindex', '0'));
 }
+/**
+ * Handle Buy Label button click
+ */
+async function buyShippingLabel() {
+    const btn = document.querySelector('.btn-buy');
+    if (!btn || !window.selectedRate) {
+        alert('Please select a shipping option first.');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Buying label...';
+
+    try {
+        // 📨 Reuse your helper functions
+        const toAddr = collectToAddress();
+        const pkg = collectPackage();
+        const wt = collectWeight();
+        const items = collectItems();
+
+        const payload = {
+            to_address: toAddr,
+            weight: wt.weight,
+            weight_unit: wt.weight_unit,
+            length: pkg.length,
+            width: pkg.width,
+            height: pkg.height,
+            size_unit: pkg.size_unit,
+            package_type: pkg.package_type,
+            package_contents: 'Jewellery',
+            items: items,
+            postage_type: window.selectedRate.postage_type || window.selectedRate.postage_type_id || ''
+        };
+
+        console.log('📤 Sending BuyLabel payload:', payload);
+
+        const res = await fetch("{{ route('buy.shipping.rates.post') }}", {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        console.log('📦 BuyLabel response:', data);
+
+        if (!data.success) {
+            const errMsg = Array.isArray(data.errors)
+                ? data.errors.join(', ')
+                : (typeof data.errors === 'string' ? data.errors : 'Label creation failed');
+            throw new Error(errMsg);
+        }
+
+        btn.textContent = 'Label Purchased ✅';
+        alert('✅ Shipping label created successfully!');
+    } catch (err) {
+        console.error('❌ BuyLabel Error:', err);
+        alert('Error: ' + err.message);
+        btn.textContent = 'Buy Label';
+    } finally {
+        btn.disabled = false;
+    }
+}
+
 
 </script>
 
