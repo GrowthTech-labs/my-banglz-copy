@@ -1828,6 +1828,8 @@
 </main>
 
 @section('admininsertjavascript')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const display = document.getElementById('packageSelectDisplay');
@@ -2509,6 +2511,8 @@ console.log('Selected Adress:', comp['postal_code'] || '');
                 success: function(res) {
                     console.log("✅ Success:", res);
                     $('#editAddressModal').modal('hide');
+                    document.getElementById('latitude').value = res.data.delivery_meta_data.latitude;
+                    document.getElementById('longitude').value = res.data.delivery_meta_data.longitude;
                     // toastr.success(res.message);
 
                     const saved = res.data.delivery_meta_data || {};
@@ -2603,6 +2607,8 @@ console.log('Selected Adress:', comp['postal_code'] || '');
     function collectToAddress() {
        const name = (document.querySelector('#first_name')?.value || '{{ $firstName ?? '' }}') + ' ' + (document.querySelector('#last_name')?.value || '{{ $lastName ?? '' }}');
       console.log('{{ $addr["address"] ?? "" }}');
+    //   console.log('lat:', place.geometry.location.lat());
+    //   console.log('lng:', place.geometry.location.lng());
        return {
             name: name.trim(),
             address1: document.querySelector('#address')?.value || '{{ $addr["address"] ?? "" }}',
@@ -2612,7 +2618,9 @@ console.log('Selected Adress:', comp['postal_code'] || '');
             country_code: document.querySelector('#country_iso')?.value || '{{ $addr["country_iso"] ?? $addr["country"] ?? "" }}',
             phone: document.querySelector('#phone')?.value || '{{ $phone ?? "" }}',
             email: '{{ $order->email ?? "" }}',
-            is_residential: true
+            is_residential: true,
+            lat:document.querySelector('#latitude')?.value || '{{ $addr["latitude"] ?? "" }}',
+            lng:document.querySelector('#longitude')?.value || '{{ $addr["longitude"] ?? "" }}'
         };
     }
 
@@ -2698,6 +2706,7 @@ function collectPackage() {
     payload.items = collectItems();
     payload.signature_confirmation = false;
     payload.insured = false;
+    // payload.order_id= '{{ $order->id }}';
 
     try {
         const res = await fetch("{{ route('shipping.rates.post') }}", {
@@ -2832,12 +2841,31 @@ function initShippingSelector() {
             if (details) details.setAttribute('aria-hidden', isSelected ? 'false' : 'true');
         });
 
+        // Update hidden input
         if (hiddenInput) {
             const name = opt.dataset.name || opt.getAttribute('data-name') || '';
             hiddenInput.value = name;
         }
 
-        opt.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        // 🔹 Build selected rate object from button dataset
+        const selectedRate = {
+            postage_type_id: opt.dataset.id,
+            postage_type: opt.dataset.name,
+            rate: parseFloat(opt.dataset.rate || 0),
+            gst: parseFloat(opt.dataset.gst || 0),
+            pst: parseFloat(opt.dataset.pst || 0),
+            hst: parseFloat(opt.dataset.hst || 0),
+            qst: parseFloat(opt.dataset.qst || 0),
+            duty: parseFloat(opt.dataset.duty || 0),
+            duty_tax: parseFloat(opt.dataset.dutyTax || 0),
+            total: parseFloat(opt.dataset.total || 0),
+            currency: opt.dataset.currency || 'CAD'
+        };
+
+        // 🔹 Update globals + UI
+        window.selectedRate = selectedRate;
+        updateSummaryCard(selectedRate);
+        enableBuyButton(selectedRate);
     }
 
     // Default select first one
@@ -2869,13 +2897,18 @@ function initShippingSelector() {
     // Make each focusable
     options.forEach(o => o.setAttribute('tabindex', '0'));
 }
+
 /**
  * Handle Buy Label button click
  */
 async function buyShippingLabel() {
     const btn = document.querySelector('.btn-buy');
     if (!btn || !window.selectedRate) {
-        alert('Please select a shipping option first.');
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Please select a shipping service first.',
+      })
         return;
     }
 
@@ -2900,7 +2933,8 @@ async function buyShippingLabel() {
             package_type: pkg.package_type,
             package_contents: 'Jewellery',
             items: items,
-            postage_type: window.selectedRate.postage_type || window.selectedRate.postage_type_id || ''
+            postage_type: window.selectedRate.postage_type || window.selectedRate.postage_type_id || '',
+    order_id: '{{ $order->id }}'
         };
 
         console.log('📤 Sending BuyLabel payload:', payload);
@@ -2926,14 +2960,27 @@ async function buyShippingLabel() {
         }
 
         btn.textContent = 'Label Purchased ✅';
-        alert('✅ Shipping label created successfully!');
-    } catch (err) {
-        console.error('❌ BuyLabel Error:', err);
-        alert('Error: ' + err.message);
-        btn.textContent = 'Buy Label';
-    } finally {
-        btn.disabled = false;
-    }
+     Swal.fire({
+    icon: 'success',
+    title: 'Label Created!',
+    text: '✅ Shipping label created successfully!',
+    confirmButtonColor: '#3085d6',
+    confirmButtonText: 'OK'
+});
+} catch (err) {
+    console.error('❌ BuyLabel Error:', err);
+    Swal.fire({
+        icon: 'error',
+        title: 'Label Creation Failed',
+        text: err.message || 'Something went wrong while buying the label.',
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Try Again'
+    });
+    btn.textContent = 'Buy Label';
+} finally {
+    btn.disabled = false;
+}
+
 }
 
 

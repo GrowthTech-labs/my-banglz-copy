@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -95,6 +96,9 @@ class ShippingController extends Controller
             'to_address.province_code' => 'nullable|string',
             'to_address.phone' => 'nullable|string',
             'to_address.email' => 'nullable|email',
+            'to_address.is_residential' => 'nullable|boolean',
+            'to_address.lat' => 'nullable|numeric',
+            'to_address.lng' => 'nullable|numeric',
             'weight' => 'required|numeric',
             'weight_unit' => 'required|string',
             'length' => 'required|numeric|min:0.01',
@@ -109,6 +113,7 @@ class ShippingController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
             'items.*.value' => 'required|numeric|min:0',
             'items.*.currency' => 'required|string|in:USD,CAD',
+
         ]);
         $validated['package_contents'] = $validated['package_contents'] ?? 'Merchandise';
 
@@ -118,14 +123,42 @@ class ShippingController extends Controller
             $item['hs_code'] = '7117907500';
             $item['description'] = $item['description'] ?? 'Jewellery';
         }
+$provinceCode = $validated['to_address']['province_code'] ?? null;
+            //    dd($validated['to_address']);
 
+if (strlen($provinceCode) > 2 && !empty($validated['to_address']['lat']) && !empty($validated['to_address']['lng'])) {
+    try {
+
+            $geoResponse = Http::withHeaders([
+                'User-Agent' => 'MyLaravelApp/1.0 (tahir@example.com)',
+            ])->get('https://nominatim.openstreetmap.org/reverse', [
+                'lat' => $validated['to_address']['lat'],
+                'lon' => $validated['to_address']['lng'],
+                'format' => 'json',
+            ]);
+
+            if ($geoResponse->successful()) {
+                $geoData = $geoResponse->json();
+                $isoCode = $geoData['address']['ISO3166-2-lvl4'] ?? null;
+                // dd($isoCode);
+                // ✅ Extract last 2 letters if code is valid (e.g. "PK-SD" → "SD")
+                if (!empty($isoCode) && strlen($isoCode) > 2) {
+                    $parts = explode('-', $isoCode);
+                    $provinceCode = strtoupper(end($parts)); // e.g. "SD"
+                }
+            }
+        } catch (\Throwable $e) {
+            // just skip if lookup fails
+        }
+    }
         // ✅ Build payload
+
         $payload = [
             'to_address' => [
                 'name' => $validated['to_address']['name'],
                 // 'address1' => $validated['to_address']['address1'],
                 'city' => $validated['to_address']['city'],
-                'province_code' => $validated['to_address']['province_code'] ?? null,
+                'province_code' => $provinceCode ?? null,
                 'postal_code' => $validated['to_address']['postal_code'] ?? null,
                 'country_code' => $validated['to_address']['country_code'],
                 'phone' => $validated['to_address']['phone'] ?? '0000000000',
@@ -165,7 +198,10 @@ class ShippingController extends Controller
                     'errors' => $data['errors'] ?? ['Failed to create label'],
                 ], $response->status());
             }
-
+$order=Order::where('id','=',$request['order_id'])->first();
+            $order->update([
+                'status' => 'processing',
+            ]);
             return response()->json([
                 'success' => true,
                 'shipment' => $data,

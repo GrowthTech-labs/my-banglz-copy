@@ -679,8 +679,11 @@
                             @endphp
 
                             <!-- <a href="#" class="btn btn-sm btn-fulfill {{ $isFulfilled ? 'btn-disabled' : '' }}">Fulfill items</a> -->
+                            @if($order->status == 'pending')
                             <a href="{{ route('admin.create-label', $order->id) }}" class="btn btn-sm btn-shipping {{ $isFulfilled ? 'btn-disabled' : '' }}">Create shipping label</a>
-                        </div>
+                           @endif
+                              
+                              </div>
 
                         {{-- Status update form kept for admin usage --}}
                         <form id="updateStatusForm" class="mt-3 d-flex align-items-center gap-2">
