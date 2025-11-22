@@ -162,7 +162,7 @@
 
                             <div class="mb-3">
                                 <label class="form-label">Heading</label>
-                                <input type="text" id="hero_heading_input" class="form-control" required>
+                                <input type="text" id="hero_heading_input" class="form-control">
                             </div>
 
                             <div class="mb-3" id="descriptionRow">
@@ -277,6 +277,18 @@ document.addEventListener("DOMContentLoaded", function () {
         if (resourceHero) resourceHero.style.display = val === 'resource' ? 'block' : 'none';
         const customizePreview = document.getElementById('customizePreview');
         if (customizePreview) customizePreview.style.display = val === 'home' ? 'block' : 'none';
+        if (val === 'home') {
+            const heroHeadingEl = document.getElementById('hero_heading');
+            const heroDescEl = document.getElementById('hero_description');
+            const heroButtonEl = document.getElementById('hero_button');
+            const sizeLabelEl = document.getElementById('size_label_el');
+            const styleLabelEl = document.getElementById('style_label_el');
+            document.getElementById('home_heading_input_hidden').value = (heroHeadingEl?.textContent || '').trim();
+            document.getElementById('home_description_input_hidden').value = (heroDescEl?.textContent || '').trim();
+            document.getElementById('home_button_label_input_hidden').value = (heroButtonEl?.textContent || '').trim();
+            document.getElementById('home_size_label_input_hidden').value = (sizeLabelEl?.textContent || '').trim();
+            document.getElementById('home_style_label_input_hidden').value = (styleLabelEl?.textContent || '').trim();
+        }
     }
     toggleHeroSections();
     pageSelect.addEventListener('change', toggleHeroSections);
