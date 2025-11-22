@@ -17,24 +17,26 @@
         <div class="hero-section">
             <div class="left-hero-section">
                 @php
-                    $homePage = $pageData->where('page_name', 'home')->first();
+                    $homePage = $pageData->where('page_type', 'home')->first() ?? $pageData->where('page_name', 'home')->first();
+                    $meta = $homePage && $homePage->meta_data ? (is_array($homePage->meta_data) ? $homePage->meta_data : json_decode($homePage->meta_data, true)) : [];
+                    $hero = $meta['sections']['hero'] ?? [];
                 @endphp
 
                     <div class="left-inner-hero-sec">
-                        <h1>{{ $homePage->heading ?? 'Create Bangle box for all Styles' }}</h1>
+                        <h1>{{ $hero['heading'] ?? ($homePage->heading ?? 'Create Bangle box for all Styles') }}</h1>
 
-                        <p>{{ $homePage->sub_heading ?? 'Explore our diverse selection of bangles designed for every occasion. Personalize your choice with unique styles and finishes.' }}</p>
+                        <p>{{ $hero['description'] ?? ($homePage->sub_heading ?? 'Explore our diverse selection of bangles designed for every occasion. Personalize your choice with unique styles and finishes.') }}</p>
 
                         <div class="selection-sec">
                             <div class="circle-section">1</div>
-                            <p>Select Your Size</p>
+                            <p>{{ $hero['size_label'] ?? 'Select Your Size' }}</p>
                             <div class="line-section"></div>
                             <div class="circle-section">2</div>
-                            <p>Select Your Style</p>
+                            <p>{{ $hero['style_label'] ?? 'Select Your Style' }}</p>
                         </div>
 
                         <a href="{{ url('banglz-box') }}">
-                            Start building your bangle box
+                            {{ $hero['button_label'] ?? 'Start building your bangle box' }}
                         </a>
                     </div>
                 </div>
@@ -43,7 +45,12 @@
            @php
                 $images = [];
 
-                if ($homePage && !empty($homePage->images)) {
+                if ($hero && isset($hero['images'])) {
+                    $decoded = is_array($hero['images']) ? $hero['images'] : [];
+                    if (is_array($decoded) && count($decoded) > 0) {
+                        $images = $decoded;
+                    }
+                } elseif ($homePage && !empty($homePage->images)) {
                     $decoded = json_decode($homePage->images, true);
                     if (is_array($decoded) && count($decoded) > 0) {
                         $images = $decoded;
@@ -328,39 +335,35 @@
 
 
 
-    <div class="container">
+        @php
+            $customize = $meta['sections']['customize'] ?? null;
+        @endphp
+        <div class="container">
                 {{-- banglez box --}}
                 <div class="Customize-section">
                     <div class="customize-sec-content">
-                        <h1>Create bangle box for all styles</h1>
-                        <p>Select pieces marked with the Complete Your Look tag to build your perfect set. Add three eligible items and unlock exclusive perks, including free styling services and more.</p>
+                        <h1>{{ $customize['heading1'] ?? 'Create bangle box for all styles' }}</h1>
+                        <p>{{ $customize['desc1'] ?? 'Select pieces marked with the Complete Your Look tag to build your perfect set. Add three eligible items and unlock exclusive perks, including free styling services and more.' }}</p>
                     </div>
                     <div class="customize-card-main video-servies">
                         <div class="row">
+                            @php
+                                $cards = $customize['cards'] ?? [];
+                            @endphp
+                            @for($i=0;$i<3;$i++)
+                            @php
+                                $card = $cards[$i] ?? [];
+                                $cardImg = isset($card['image']) ? asset('assets/images/pages/'.$card['image']) : null;
+                            @endphp
                             <div class="col-12 col-md-6 col-lg-4 mt-3">
-                                <div class="category-iner-section bg1">
+                                <div class="category-iner-section" style="background-image: url('{{ $cardImg ?? asset('assets/images/about-head.jpg') }}'); background-size: cover; background-position: center;">
                                     <div class="category-content-two">
-                                        <h1>Choose your Stack</h1>
-                                        <p>Pick 6 or 9 bangles from over 250 colors to create your own custom set.</p>
+                                        <h1>{{ $card['title'] ?? 'Choose your Stack' }}</h1>
+                                        <p>{{ $card['sub'] ?? 'Pick 6 or 9 bangles from over 250 colors to create your own custom set.' }}</p>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12 col-md-6 col-lg-4 mt-3">
-                                <div class="category-iner-section bg2">
-                                    <div class="category-content-two">
-                                        <h1>Choose your Stack</h1>
-                                        <p>Pick 6 or 9 bangles from over 250 colors to create your own custom set.</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-6 col-lg-4 mt-3">
-                                <div class="category-iner-section bg3">
-                                    <div class="category-content-two">
-                                        <h1>Choose your Stack</h1>
-                                        <p>Pick 6 or 9 bangles from over 250 colors to create your own custom set.</p>
-                                    </div>
-                                </div>
-                            </div>
+                            @endfor
 
                         </div>
 
@@ -375,9 +378,8 @@
                 {{-- customization Buttons --}}
                 <div class="Customize-section">
                     <div class="customize-sec-content">
-                        <h1>Bundle your Look. Unlock Rewards</h1>
-                        <p>Select pieces marked with the Complete Your Look tag to build your perfect set.
-                            Add three eligible items and unlock exclusive perks, including free styling services and more.</p>
+                        <h1>{{ $customize['heading2'] ?? 'Bundle your Look. Unlock Rewards' }}</h1>
+                        <p>{{ $customize['desc2'] ?? 'Select pieces marked with the Complete Your Look tag to build your perfect set. Add three eligible items and unlock exclusive perks, including free styling services and more.' }}</p>
                     </div>
                 </div>
             </div>

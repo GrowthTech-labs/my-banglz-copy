@@ -11,15 +11,18 @@ class PageSetting extends Model
 
 
      protected $fillable = [
+        'page_type',
+        'page_name',
+        'meta_data',
         'image',
         'images',
         'heading',
         'sub_heading',
         'description',
-        'page_name,'
     ];
 
     protected $casts = [
-        'images' => 'array', // decode/encode JSON automatically
+        'images' => 'array',
+        'meta_data' => 'array',
     ];
 }

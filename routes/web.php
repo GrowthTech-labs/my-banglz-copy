@@ -231,7 +231,6 @@ Route::prefix('admin')->group(function () {
         Route::get('/setting-details/{id}', [PageSettingController::class, 'details'])->name('admin.page-settings.details');
         Route::delete('/setting-delete/{id}', [PageSettingController::class, 'delete'])->name('admin.page-settings.delete');
         Route::get('/setting-edit/{id}', [PageSettingController::class, 'edit'])->name('admin.page-settings.edit');
-        Route::get('/setting-edit/{id}', [PageSettingController::class, 'createOrEdit'])->name('admin.page-settings.edit');
 
         Route::get('customers', function () {
             return view('admin.customer.customer');

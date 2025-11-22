@@ -51,12 +51,18 @@ class PageSettingController extends Controller
             </a>
         ';
 
+        $meta = is_array($row->meta_data) ? $row->meta_data : (is_string($row->meta_data) ? json_decode($row->meta_data, true) : []);
+        $hero = $meta['sections']['hero'] ?? [];
+        $images = $hero['images'] ?? (is_array($row->images) ? $row->images : (is_string($row->images) ? json_decode($row->images, true) : []));
+        $firstImage = $images[0]['src'] ?? $row->image ?? null;
+
+        $imgTag = $firstImage ? '<img src="' . asset('assets/images/pages/'.$firstImage) . '" class="setting-image-thumb"/>' : '';
         $result[] = [
-            'image'       => $row->image,
-            'heading'     => $row->heading,
-            'sub_heading' => $row->sub_heading,
-            'description' => $row->description ?? 'null',
-            'page_name'   => $row->page_name,
+            'image'       => $imgTag,
+            'heading'     => $hero['heading'] ?? $row->heading,
+            'sub_heading' => $hero['sub_heading'] ?? $row->sub_heading,
+            'description' => $hero['description'] ?? ($row->description ?? 'null'),
+            'page_name'   => $row->page_type ?? $row->page_name,
             'action'      => $actions,
         ];
     }
@@ -69,7 +75,7 @@ class PageSettingController extends Controller
     ]);
 }
 
-     public function create()
+    public function create()
     {
         $pages = PageSetting::all()->keyBy('page_name');
         return view('admin.pages-settings.add-setting', compact('pages'));
@@ -88,17 +94,7 @@ public function store(Request $request)
     $id = $request->input('id');
     $pageName = $request->input('page_name');
 
-    // ✅ Prevent duplicate page names
-    $exists = PageSetting::where('page_name', $pageName)
-        ->when($id, fn($q) => $q->where('id', '!=', $id))
-        ->exists();
-
-    if ($exists) {
-        return response()->json([
-            'status' => false,
-            'message' => "Page '{$pageName}' already exists. You cannot save duplicate pages."
-        ], 422);
-    }
+    $existingByName = PageSetting::where('page_name', $pageName)->first();
 
     // Map key
     $pageKeyMap = [
@@ -110,17 +106,17 @@ public function store(Request $request)
     $key = $pageKeyMap[$pageName] ?? $pageName;
 
     // Create or update
-    $page = $id ? PageSetting::findOrFail($id) : new PageSetting();
+    $page = $id ? PageSetting::findOrFail($id) : ($existingByName ?? new PageSetting());
     $page->page_name   = $pageName;
+    $page->page_type   = $key;
     $page->heading     = $request->input("$key.heading") ?? '';
     $page->sub_heading = $request->input("$key.sub_heading") ?? '';
     $page->description = $request->input("$key.description") ?? '';
 
     // ✅ Handle Home Page (2 images with positions)
     if ($pageName === 'home') {
-        $images = $page->images ? json_decode($page->images, true) : [];
+        $images = $page->images ? (is_array($page->images) ? $page->images : json_decode($page->images, true)) : [];
 
-        // Image1
         if ($request->hasFile("$key.image1")) {
             $file1 = $request->file("$key.image1");
             $filename1 = time().'_'.Str::random(5).'.'.$file1->getClientOriginalExtension();
@@ -130,10 +126,8 @@ public function store(Request $request)
             $images[0]['src'] = 'default-placeholder.png';
         }
 
-        // ✅ Save transform (drag/zoom/rotate)
         $images[0]['transform'] = $request->input("$key.image1_transform") ?? ($images[0]['transform'] ?? '');
 
-        // Image2
         if ($request->hasFile("$key.image2")) {
             $file2 = $request->file("$key.image2");
             $filename2 = time().'_'.Str::random(5).'.'.$file2->getClientOriginalExtension();
@@ -145,11 +139,23 @@ public function store(Request $request)
 
         $images[1]['transform'] = $request->input("$key.image2_transform") ?? ($images[1]['transform'] ?? '');
 
-        $page->images = json_encode($images);
-        $page->image = 'home-placeholder.png'; // satisfy column
+        $page->images = $images;
+        $page->image = $images[0]['src'] ?? null;
+
+        $customize = $request->input('customize') ?? [];
+        $sections = [];
+        $sections['hero'] = [
+            'heading' => $request->input('home.heading') ?? '',
+            'description' => $request->input('home.description') ?? '',
+            'button_label' => $request->input('home.button_label') ?? '',
+            'size_label' => $request->input('home.size_label') ?? '',
+            'style_label' => $request->input('home.style_label') ?? '',
+            'images' => $images,
+        ];
+        $page->meta_data = [ 'sections' => $sections ];
     } else {
          // Other pages: single image with transform
-    $images = $page->images ? json_decode($page->images, true) : [];
+    $images = $page->images ? (is_array($page->images) ? $page->images : json_decode($page->images, true)) : [];
 
     if ($request->hasFile("$key.image")) {
         $file = $request->file("$key.image");
@@ -162,10 +168,17 @@ public function store(Request $request)
 
     $images[0]['transform'] = $request->input("$key.image_transform") ?? ($images[0]['transform'] ?? '');
 
-    $page->images = json_encode($images);
-
-    // ✅ Set a placeholder for the image column to satisfy DB constraint
-    $page->image = $images[0]['src'];
+    $page->images = $images;
+    $page->image = $images[0]['src'] ?? null;
+    $page->meta_data = [
+        'sections' => [
+            'hero' => [
+                'heading' => $request->input("$key.heading") ?? '',
+                'description' => $request->input("$key.description") ?? '',
+                'images' => $images,
+            ]
+        ]
+    ];
     }
 
     $page->save();
@@ -194,7 +207,7 @@ public function store(Request $request)
     }
 
 
-     public function delete($id)
+    public function delete($id)
     {
         try {
             $collection = PageSetting::findOrFail($id);
@@ -218,14 +231,21 @@ public function store(Request $request)
     }
 
 
-public function createOrEdit()
-{
-    // Fetch all page settings and key them by page_name
-    $pages = PageSetting::all()->keyBy('page_name');
+    public function edit($id)
+    {
+        $current = PageSetting::findOrFail($id);
+        $pages = PageSetting::all()->keyBy('page_name');
+        return view('admin.pages-settings.add-setting', compact('pages', 'current'));
+    }
 
-    // Pass $pages to the view
-    return view('admin.pages-settings.add-setting', compact('pages'));
-}
+    public function createOrEdit()
+    {
+        // Fetch all page settings and key them by page_name
+        $pages = PageSetting::all()->keyBy('page_name');
+
+        // Pass $pages to the view
+        return view('admin.pages-settings.add-setting', compact('pages'));
+    }
 
 
 
