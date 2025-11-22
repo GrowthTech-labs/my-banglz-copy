@@ -3,12 +3,14 @@
     </x-slot>
     <x-slot name="content">
         <div class="product-detail-main-wrapper">
-         @php
-    $heroImage = $pageData && $pageData->image
-        ? asset('assets/images/pages/' . $pageData->image)
-        : asset('assets/images/about-head.jpg');
-
-    $heroHeading = $pageData->heading ?? 'Welcome To Banglez';
+        @php
+    $meta = $pageData && $pageData->meta_data ? (is_array($pageData->meta_data) ? $pageData->meta_data : json_decode($pageData->meta_data, true)) : [];
+    $hero = $meta['sections']['hero'] ?? [];
+    $images = isset($hero['images']) ? (is_array($hero['images']) ? $hero['images'] : [])
+             : ($pageData && $pageData->images ? (is_array($pageData->images) ? $pageData->images : (is_string($pageData->images) ? json_decode($pageData->images, true) : [])) : []);
+    $heroImageFile = $images[0]['src'] ?? ($pageData->image ?? 'about-head.jpg');
+    $heroImage = asset('assets/images/pages/' . $heroImageFile);
+    $heroHeading = $hero['heading'] ?? ($pageData->heading ?? 'Welcome To Banglez');
 @endphp
 
 <div class="about-hero-section position-relative" style="height: 400px; overflow:hidden;">

@@ -104,13 +104,12 @@
 
             {{-- About --}}
            <div class="about-hero-section editable-bg w-100 mb-3 p-5" style="background:none; display:none; position:relative; overflow:hidden;">
-                @if(optional($about)->image)
-                    <img src="{{ asset('assets/images/pages/'.optional($about)->image) }}"
+                    <img src="{{ optional($about)->image ? asset('assets/images/pages/'.optional($about)->image) : asset('assets/images/about-head.jpg') }}"
                         class="draggable-image bg-like"
                         data-transform="{{ optional($about)->transform }}"
                         style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;">
                     <input type="hidden" name="about[image_transform]" id="about_img_transform" value="{{ optional($about)->transform }}">
-                @endif
+                    <button type="button" class="btn btn-sm btn-secondary crop-img-btn-single" data-key="about" style="position:absolute; top:8px; right:8px; z-index:10;">Crop</button>
 
                 <div class="content position-relative text-white" style="height: 60%">
                     <h1 id="about_hero_heading">{{ optional($about)->heading ?? 'About Us Heading' }}</h1>
@@ -126,6 +125,7 @@
                         data-transform="{{ optional($contact)->transform }}"
                         style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;">
                     <input type="hidden" name="contact[image_transform]" id="contact_img_transform" value="{{ optional($contact)->transform }}">
+                    <button type="button" class="btn btn-sm btn-secondary crop-img-btn-single" data-key="contact" style="position:absolute; top:8px; right:8px; z-index:10;">Crop</button>
 
                     <div class="content position-relative text-white">
                         <h1 id="contact_heading">{{ optional($contact)->heading ?? 'Welcome To Contact Us' }}</h1>
@@ -141,6 +141,7 @@
                     data-transform="{{ optional($resource)->transform }}"
                     style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;">
                 <input type="hidden" name="resource[image_transform]" id="resource_img_transform" value="{{ optional($resource)->transform }}">
+                <button type="button" class="btn btn-sm btn-secondary crop-img-btn-single" data-key="resource" style="position:absolute; top:8px; right:8px; z-index:10;">Crop</button>
 
                 <div class="content position-relative text-white">
                     <h1 id="resource_heading">{{ optional($resource)->heading ?? 'Welcome To Resources' }}</h1>
@@ -288,6 +289,15 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById('home_button_label_input_hidden').value = (heroButtonEl?.textContent || '').trim();
             document.getElementById('home_size_label_input_hidden').value = (sizeLabelEl?.textContent || '').trim();
             document.getElementById('home_style_label_input_hidden').value = (styleLabelEl?.textContent || '').trim();
+        } else if (val === 'about_us') {
+            const aboutHeadingEl = document.getElementById('about_hero_heading');
+            document.getElementById('about_heading_input_hidden').value = (aboutHeadingEl?.textContent || '').trim();
+        } else if (val === 'contact_us') {
+            const contactHeadingEl = document.getElementById('contact_heading');
+            document.getElementById('contact_heading_input_hidden').value = (contactHeadingEl?.textContent || '').trim();
+        } else if (val === 'resource') {
+            const resourceHeadingEl = document.getElementById('resource_heading');
+            document.getElementById('resource_heading_input_hidden').value = (resourceHeadingEl?.textContent || '').trim();
         }
     }
     toggleHeroSections();
@@ -436,6 +446,41 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    document.querySelectorAll('.crop-img-btn-single').forEach(btn => {
+        btn.addEventListener('click', function(){
+            const key = this.dataset.key;
+            const sectionMap = {
+                about: { imgSelector: '.about-hero-section img.draggable-image', hiddenName: 'about[image]' },
+                contact: { imgSelector: '.contact-us-section img.draggable-image', hiddenName: 'contact[image]' },
+                resource: { imgSelector: '.resource-section img.draggable-image', hiddenName: 'resource[image]' },
+            };
+            const conf = sectionMap[key];
+            if (!conf) return;
+            const imgEl = document.querySelector(conf.imgSelector);
+            if (!imgEl) return;
+            cropperImgEl.src = imgEl.src;
+            bsCropModal.show();
+            setTimeout(()=>{
+                if (cropper) { cropper.destroy(); }
+                cropper = new Cropper(cropperImgEl, { viewMode: 1, aspectRatio: NaN });
+            }, 150);
+            cropResolve = function(cropped){
+                let hidden = document.querySelector(`#pageSettingForm input[name="${conf.hiddenName}"]`);
+                if (!hidden) {
+                    hidden = document.createElement('input');
+                    hidden.type = 'file';
+                    hidden.name = conf.hiddenName;
+                    hidden.style.display = 'none';
+                    document.getElementById('pageSettingForm').appendChild(hidden);
+                }
+                const dt = new DataTransfer();
+                dt.items.add(cropped);
+                hidden.files = dt.files;
+                imgEl.src = URL.createObjectURL(cropped);
+            }
+        });
+    });
+
     const heroHeadingEl = document.getElementById('hero_heading');
     const heroDescEl = document.getElementById('hero_description');
     const heroButtonEl = document.getElementById('hero_button');
@@ -569,7 +614,9 @@ document.addEventListener("DOMContentLoaded", function () {
             const dt = new DataTransfer();
             dt.items.add(cropped);
             existing.files = dt.files;
-            aboutHero.querySelector('img').src = URL.createObjectURL(cropped);
+            if (aboutHero && aboutHero.querySelector('img')) {
+                aboutHero.querySelector('img').src = URL.createObjectURL(cropped);
+            }
         });
     }
 }
@@ -595,7 +642,9 @@ if (section === 'contact') {
             const dt = new DataTransfer();
             dt.items.add(cropped);
             existing.files = dt.files;
-            contactHero.querySelector('img').src = URL.createObjectURL(cropped);
+            if (contactHero && contactHero.querySelector('img')) {
+                contactHero.querySelector('img').src = URL.createObjectURL(cropped);
+            }
         });
     }
 }
@@ -621,7 +670,9 @@ if (section === 'resource') {
             const dt = new DataTransfer();
             dt.items.add(cropped);
             existing.files = dt.files;
-            resourceHero.querySelector('img').src = URL.createObjectURL(cropped);
+            if (resourceHero && resourceHero.querySelector('img')) {
+                resourceHero.querySelector('img').src = URL.createObjectURL(cropped);
+            }
         });
     }
 }
