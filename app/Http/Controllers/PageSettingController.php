@@ -123,7 +123,7 @@ public function store(Request $request)
             $file1->move(public_path('assets/images/pages'), $filename1);
             $images[0]['src'] = $filename1;
         } elseif (!isset($images[0]['src'])) {
-            $images[0]['src'] = 'default-placeholder.png';
+            $images[0]['src'] = '';
         }
 
         $images[0]['transform'] = $request->input("$key.image1_transform") ?? ($images[0]['transform'] ?? '');
@@ -134,7 +134,7 @@ public function store(Request $request)
             $file2->move(public_path('assets/images/pages'), $filename2);
             $images[1]['src'] = $filename2;
         } elseif (!isset($images[1]['src'])) {
-            $images[1]['src'] = 'default-placeholder.png';
+            $images[1]['src'] = '';
         }
 
         $images[1]['transform'] = $request->input("$key.image2_transform") ?? ($images[1]['transform'] ?? '');
@@ -163,7 +163,7 @@ public function store(Request $request)
         $file->move(public_path('assets/images/pages'), $filename);
         $images[0]['src'] = $filename;
     } elseif (!isset($images[0]['src'])) {
-        $images[0]['src'] = 'default-placeholder.png';
+        $images[0]['src'] = '';
     }
 
     $images[0]['transform'] = $request->input("$key.image_transform") ?? ($images[0]['transform'] ?? '');
