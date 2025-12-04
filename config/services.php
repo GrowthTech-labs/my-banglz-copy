@@ -49,4 +49,8 @@ return [
     'api_token' => env('STALLION_API_TOKEN'),
 ],
 
+    'yotpo' => [
+        'app_key' => env('YOTPO_APP_KEY'),
+    ],
+
 ];

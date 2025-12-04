@@ -16,6 +16,10 @@
 
     <x-includes.user.header />
 
+    @if (config('services.yotpo.app_key'))
+        <script async src="https://staticw2.yotpo.com/{{ config('services.yotpo.app_key') }}/widget.js"></script>
+    @endif
+
     {{ $insertstyle ?? '' }}
 </head>
 

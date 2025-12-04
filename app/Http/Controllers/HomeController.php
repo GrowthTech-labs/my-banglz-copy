@@ -7,9 +7,21 @@ use App\Models\Collection;
 use App\Models\Product;
 use App\Models\PageSetting;
 use App\Models\Tag;
+use Illuminate\Support\Facades\Http;
 
 class HomeController extends Controller
 {
+        public function reviews()
+    {
+        $appKey = config('services.yotpo.app_key');
+        $response = Http::get("https://api.yotpo.com/v1/widget/$appKey/reviews");
+
+        if ($response->failed()) {
+            return [];
+        }
+
+        return $response->json()['reviews'] ?? [];
+    }
     public function index()
     {
         $data['featuredCategories'] = Category::where('is_featured', true)

@@ -104,6 +104,7 @@ Route::get('/reset-database', function (Request $request) {
     return 'All operations completed successfully.';
 });
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/yotpo/reviews', [HomeController::class, 'reviews']);
 
 Route::get('/product-detail/{slug}', [ProductsController::class, 'show'])->name('product.detail');
 Route::post('/bundle/add', [BundleController::class, 'addProductToBundle'])->name('bundle.add');
