@@ -354,6 +354,17 @@
             {{-- feedback-section --}}
         <div class="userfeed-back-section">
             <h1>What our Customers Say</h1>
+            
+            @if (config('services.yotpo.app_key'))
+                <div class="yotpo yotpo-reviews-carousel"
+                     data-background-color="transparent"
+                     data-mode="top_rated"
+                     data-type="site"
+                     data-count="8"
+                     data-show-bottomline="true"
+                     data-autoplay-enabled="true">
+                </div>
+            @else
             <div class="slider center">
                 <div class="first slider-card">
                     <div class="slider-main-imager">
@@ -476,6 +487,7 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
         </div>
     </x-slot>

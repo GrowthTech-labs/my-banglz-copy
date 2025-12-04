@@ -521,128 +521,140 @@
             {{-- feedback-section --}}
             <div class="userfeed-back-section">
                 <h1>What our Customers Say</h1>
-                <div class="slider center">
-                    <div class="first slider-card">
-                        <div class="slider-main-imager">
-                            <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
-                        </div>
-                        <div class="start-images">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                        </div>
-                        <h1>"The customization options are simply amazing!"</h1>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
-                        <div class="user-info">
-                            <div class="feed-user-image">
-                                <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
-                            </div>
-                            <h2>Name</h2>
-                        </div>
+                
+            @if (config('services.yotpo.app_key'))
+                <div class="yotpo yotpo-reviews-carousel"
+                     data-background-color="transparent"
+                     data-mode="top_rated"
+                     data-type="site"
+                     data-count="8"
+                     data-show-bottomline="true"
+                     data-autoplay-enabled="true">
+                </div>
+            @else
+            <div class="slider center">
+                <div class="first slider-card">
+                    <div class="slider-main-imager">
+                        <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
                     </div>
-                    <div class="first1 slider-card">
-                        <div class="slider-main-imager">
-                            <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
-                        </div>
-                        <div class="start-images">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                        </div>
-                        <h1>"The customization options are simply amazing!"</h1>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
-                        <div class="user-info">
-                            <div class="feed-user-image">
-                                <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
-                            </div>
-                            <h2>Name</h2>
-                        </div>
+                    <div class="start-images">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
                     </div>
-                    <div class="first2 slider-card">
-                        <div class="slider-main-imager">
-                            <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
+                    <h1>"The customization options are simply amazing!"</h1>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
+                    <div class="user-info">
+                        <div class="feed-user-image">
+                            <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
                         </div>
-                        <div class="start-images">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                        </div>
-                        <h1>"The customization options are simply amazing!"</h1>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
-                        <div class="user-info">
-                            <div class="feed-user-image">
-                                <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
-                            </div>
-                            <h2>Name</h2>
-                        </div>
-                    </div>
-                    <div class="first3 slider-card">
-                        <div class="slider-main-imager">
-                            <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
-                        </div>
-                        <div class="start-images">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                        </div>
-                        <h1>"The customization options are simply amazing!"</h1>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
-                        <div class="user-info">
-                            <div class="feed-user-image">
-                                <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
-                            </div>
-                            <h2>Name</h2>
-                        </div>
-                    </div>
-                    <div class="first4 slider-card">
-                        <div class="slider-main-imager">
-                            <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
-                        </div>
-                        <div class="start-images">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                        </div>
-                        <h1>"The customization options are simply amazing!"</h1>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
-                        <div class="user-info">
-                            <div class="feed-user-image">
-                                <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
-                            </div>
-                            <h2>Name</h2>
-                        </div>
-                    </div>
-                    <div class="first5 slider-card">
-                        <div class="slider-main-imager">
-                            <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
-                        </div>
-                        <div class="start-images">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                            <img src="{{ asset('assets/images/star.png') }}" alt="missing">
-                        </div>
-                        <h1>"The customization options are simply amazing!"</h1>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
-                        <div class="user-info">
-                            <div class="feed-user-image">
-                                <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
-                            </div>
-                            <h2>Name</h2>
-                        </div>
+                        <h2>Name</h2>
                     </div>
                 </div>
+                <div class="first1 slider-card">
+                    <div class="slider-main-imager">
+                        <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
+                    </div>
+                    <div class="start-images">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                    </div>
+                    <h1>"The customization options are simply amazing!"</h1>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
+                    <div class="user-info">
+                        <div class="feed-user-image">
+                            <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
+                        </div>
+                        <h2>Name</h2>
+                    </div>
+                </div>
+                <div class="first2 slider-card">
+                    <div class="slider-main-imager">
+                        <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
+                    </div>
+                    <div class="start-images">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                    </div>
+                    <h1>"The customization options are simply amazing!"</h1>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
+                    <div class="user-info">
+                        <div class="feed-user-image">
+                            <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
+                        </div>
+                        <h2>Name</h2>
+                    </div>
+                </div>
+                <div class="first3 slider-card">
+                    <div class="slider-main-imager">
+                        <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
+                    </div>
+                    <div class="start-images">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                    </div>
+                    <h1>"The customization options are simply amazing!"</h1>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
+                    <div class="user-info">
+                        <div class="feed-user-image">
+                            <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
+                        </div>
+                        <h2>Name</h2>
+                    </div>
+                </div>
+                <div class="first4 slider-card">
+                    <div class="slider-main-imager">
+                        <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
+                    </div>
+                    <div class="start-images">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                    </div>
+                    <h1>"The customization options are simply amazing!"</h1>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
+                    <div class="user-info">
+                        <div class="feed-user-image">
+                            <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
+                        </div>
+                        <h2>Name</h2>
+                    </div>
+                </div>
+                <div class="first5 slider-card">
+                    <div class="slider-main-imager">
+                        <img src="{{ asset('assets/images/quates.png') }}" alt="missing">
+                    </div>
+                    <div class="start-images">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                        <img src="{{ asset('assets/images/star.png') }}" alt="missing">
+                    </div>
+                    <h1>"The customization options are simply amazing!"</h1>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla.</p>
+                    <div class="user-info">
+                        <div class="feed-user-image">
+                            <img src="{{ asset('assets/images/fake-user.png') }}" alt="missing">
+                        </div>
+                        <h2>Name</h2>
+                    </div>
+                </div>
+            </div>
+            @endif
             </div>
 
 
