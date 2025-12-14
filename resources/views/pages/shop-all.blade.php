@@ -471,7 +471,7 @@
             }
 
             // currentSubSlug defaults to requested subcategory if present, otherwise first subcategory slug (server-side)
-            let currentSubSlug = @json(request('subcategory') ?? ($subcategories - > first() - > slug ?? ''));
+            let currentSubSlug = @json(request('subcategory') ?? ($subcategories -> first() -> slug ?? ''));
 
             // Attach tab click handlers
             shopTabs.forEach(tab => {
@@ -545,7 +545,7 @@
             }
 
             // Base URL for AJAX calls
-            const baseUrl = @json(url('shop-all/'.$category - > slug));
+            const baseUrl = @json(url('shop-all/'.$category -> slug));
 
             // Load products via AJAX
             // append: if true, append results for Load More, otherwise replace
@@ -583,7 +583,7 @@
 
                     // Determine if there are more products to load:
                     const returnedCards = (new DOMParser()).parseFromString(html, 'text/html').querySelectorAll('.card').length;
-                    const perPage = @json($products - > perPage() ?? 10);
+                    const perPage = @json($products -> perPage() ?? 10);
                     const loadMoreBtn = document.getElementById('loadMoreBtn');
                     if (loadMoreBtn) {
                         if (!returnedCards || returnedCards < perPage) {
@@ -608,7 +608,7 @@
 
             // On first load - replace server-rendered list with first subcategory products (if there are subcategories)
             (function init() {
-                const hasSubcategories = @json($subcategories - > count() > 0);
+                const hasSubcategories = @json($subcategories -> count() > 0);
 
                 // Ensure the tab matching currentSubSlug is selected (if present), otherwise first tab remains active
                 if (hasSubcategories && currentSubSlug) {
@@ -624,7 +624,7 @@
                 } else {
                     // no subcategories: keep server rendered list, but still handle load more visibility
                     const initialCards = document.querySelectorAll('#productList .card').length;
-                    const perPage = @json($products - > perPage() ?? 10);
+                    const perPage = @json($products -> perPage() ?? 10);
                     const loadMoreBtn = document.getElementById('loadMoreBtn');
                     if (loadMoreBtn && initialCards < perPage) {
                         loadMoreBtn.style.display = 'none';
